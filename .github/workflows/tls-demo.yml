@@ -1,0 +1,92 @@
+name: TLS handshake demo
+
+# Real TLS 1.3 handshakes between openssl s_server and s_client on a clean Linux machine,
+# captured with tcpdump. Run it from the Actions tab ("Run workflow"); with "commit" ticked,
+# the new results replace docs/data/tls.json and the website updates.
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Commit the new results to the repository"
+        type: boolean
+        default: true
+  pull_request:
+    paths: ["tls-demo/**", ".github/workflows/tls-demo.yml"]
+
+permissions:
+  contents: write
+
+env:
+  # 3.5 is the first OpenSSL release with ML-KEM, ML-DSA and X25519MLKEM768 built in,
+  # and a long-term-support release. Ubuntu 24.04 ships 3.0, so it is built from source.
+  OPENSSL_VERSION: "3.5.10"
+
+jobs:
+  handshake:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Restore OpenSSL build
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: ~/openssl
+          key: openssl-${{ env.OPENSSL_VERSION }}-${{ runner.os }}-${{ runner.arch }}-v2
+
+      - name: Build OpenSSL ${{ env.OPENSSL_VERSION }}
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch "openssl-$OPENSSL_VERSION" https://github.com/openssl/openssl /tmp/openssl
+          cd /tmp/openssl
+          # Static build: the system's libssl.so.3 (OpenSSL 3.0) has the same soname, and a
+          # dynamically linked binary can silently pick it up instead of ours.
+          ./Configure --prefix="$HOME/openssl" --libdir=lib no-shared no-docs no-tests enable-ssl-trace
+          make -j"$(nproc)"
+          make install_sw install_ssldirs
+
+      - name: Check OpenSSL
+        run: |
+          ~/openssl/bin/openssl version -a
+          ~/openssl/bin/openssl list -kem-algorithms | grep -i ml-kem
+          ~/openssl/bin/openssl list -signature-algorithms | grep -i ml-dsa
+          ~/openssl/bin/openssl list -tls-groups -tls1_3
+
+      - name: Prepare loopback and tcpdump
+        run: |
+          sudo apt-get update && sudo apt-get install -y tcpdump ethtool iproute2 libcap2-bin
+          # Make loopback behave like an Ethernet path: 1,500-byte packets and no segmentation
+          # offload, so the capture shows the TCP segments a real network would carry.
+          sudo ip link set dev lo mtu 1500
+          sudo ethtool -K lo tso off gso off gro off
+          ethtool -k lo | grep -E '^(tcp-segmentation|generic-segmentation|generic-receive)-offload'
+          # Let tcpdump capture without root, so the script can start and stop it.
+          sudo setcap cap_net_raw,cap_net_admin=eip "$(command -v tcpdump)"
+          # tc netem emulates a network round trip for the second set of runs.
+          sudo modprobe sch_netem || echo "sch_netem not available; round-trip runs will be skipped"
+
+      - name: Run handshakes
+        env:
+          TLS_NOTE: "GitHub Actions, ubuntu-24.04 runner"
+        run: |
+          python3 tls-demo/handshake.py --openssl "$HOME/openssl/bin/openssl" \
+            --out results/tls.json --work results/tls-work --runs 200 --rtt-ms 50 --rtt-runs 20
+          cp results/tls.json docs/data/tls.json
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: tls-demo
+          path: |
+            results/tls.json
+            results/tls-work
+            !results/tls-work/**/*.key
+
+      - name: Commit results
+        if: github.event_name == 'workflow_dispatch' && inputs.commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/tls.json docs/data/tls.json
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Update TLS handshake results" && git push; fi

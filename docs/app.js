@@ -11,6 +11,7 @@ const RUNS = {
   main: { file: "data/results.json" },
   "windows-portable-c": { file: "data/windows-portable-c.json", label: "Windows PC, portable C build" },
 };
+const TLS_FILE = "data/tls.json"; // real handshakes, from tls-demo/handshake.py
 
 const GROUP_ORDER = { classical: 0, hybrid: 1, pq: 2 };
 const GROUP_LABEL = {
@@ -60,6 +61,8 @@ const state = {
   unit: "kem-pk",
   anat: { kem: "768", sig: "65" },
   tls: { kem: "X25519 + ML-KEM-768", sig: "ML-DSA-65", sct: true },
+  tlsData: null,
+  hs: { scale: "bytes", pick: "hybrid-mldsa65", time: "rtt" },
 };
 
 // ---------------------------------------------------------------------------
@@ -239,11 +242,11 @@ function barPath(x0, x1, y, hgt, r = 4) {
 function barChart(host, cfg) {
   const W = Math.max(300, Math.floor(host.clientWidth));
   const narrow = W < 560;
-  const labelW = narrow ? 118 : 200;
+  const labelW = narrow ? 118 : cfg.labelW || 200;
   const valueW = narrow ? 62 : 132;
   const rowH = narrow ? 30 : 40;
   const barH = narrow ? 14 : 16;
-  const top = 6;
+  const top = cfg.refs ? 24 : 6; // room for reference-line labels
   const plotX = labelW;
   const plotW = W - labelW - valueW;
 
@@ -258,7 +261,9 @@ function barChart(host, cfg) {
   const H = plotBottom + 26;
 
   const vals = cfg.rows.map((r) => r.value).filter((v) => v > 0);
-  const scale = cfg.scale === "log" ? logScale(Math.min(...vals), Math.max(...vals)) : linScale(Math.max(...vals), narrow ? 3 : 5);
+  const refs = cfg.refs || [];
+  const hiVal = Math.max(...vals, ...refs.map((r) => r.v));
+  const scale = cfg.scale === "log" ? logScale(Math.min(...vals), hiVal) : linScale(hiVal, narrow ? cfg.narrowTicks || 3 : 5);
   const X = (v) => plotX + scale.map(v) * plotW;
 
   const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": cfg.ariaLabel });
@@ -269,6 +274,12 @@ function barChart(host, cfg) {
     svgText(grid, x, plotBottom + 17, cfg.fmtTick(tk, scale.hi), "t2", tk === scale.lo ? "start" : "middle");
   }
   svgEl("line", { x1: plotX, x2: plotX, y1: top - 2, y2: plotBottom, class: "axis" }, grid);
+  for (const ref of refs) {
+    // labels sit left of their line, so neighbouring labels and the value column stay clear
+    const x = X(ref.v);
+    svgEl("line", { x1: x, x2: x, y1: 14, y2: plotBottom, class: "refline" }, grid);
+    svgText(grid, x - 4, 11, narrow && ref.short ? ref.short : ref.label, "t2", "end");
+  }
 
   const rowsG = svgEl("g", { role: "list" }, svg);
   cfg.rows.forEach((r, i) => {
@@ -625,14 +636,14 @@ function anatomyBlock(item, measuredRow) {
     });
     seg.dataset.full = `${p.name}  ${nf.format(p.bytes)}`;
     seg.dataset.short = p.name;
-    attachTip(seg, () => ({ value: fmtBytesLong(p.bytes), name: `${p.name}: ${p.desc}`, keyClass: `bg-${cls}`, lines: [`= ${p.formula}`, `${Math.round((100 * p.bytes) / total)}% of the ${item.title.toLowerCase()}`] }));
+    attachTip(seg, () => ({ value: fmtBytesLong(p.bytes), name: `${p.name}: ${p.desc}`, keyClass: `bg-${cls}`, lines: [p.formula ? `= ${p.formula}` : null, ...(p.lines || []), `${Math.round((100 * p.bytes) / total)}% of the ${item.of || item.title.toLowerCase()}`] }));
     bar.append(seg);
   });
   wrap.append(bar);
   const ul = h("ul", { class: "anat-legend" });
   item.parts.forEach((p, i) => {
     ul.append(
-      h("li", {}, h("i", { class: `bg-${RAMP[i % RAMP.length]}` }), h("span", {}, h("strong", { text: `${p.name} ` }), document.createTextNode(p.desc)), h("span", { class: "num", text: fmtBytes(p.bytes) }), h("span", { class: "formula", text: `= ${p.formula}` })),
+      h("li", {}, h("i", { class: `bg-${RAMP[i % RAMP.length]}` }), h("span", {}, h("strong", { text: `${p.name} ` }), document.createTextNode(p.desc)), h("span", { class: "num", text: fmtBytes(p.bytes) }), p.formula ? h("span", { class: "formula", text: `= ${p.formula}` }) : null),
     );
   });
   wrap.append(ul);
@@ -867,7 +878,15 @@ function renderTls() {
 
   // Status lines
   const items = [];
-  if (sel.client > 1000) {
+  // A lean ClientHello's other fields, from the measured OpenSSL handshakes in section 6.
+  const measuredHello = state.tlsData && state.tlsData.configs.find((c) => c.kex !== "X25519");
+  const helloOther = measuredHello ? measuredHello.tls_framing.client_hello_other + 5 : 201;
+  const lean = sel.client + helloOther;
+  const dch = state.tlsData && state.tlsData.default_client_hello;
+  if (sel.client > 1000 && lean <= 1448) {
+    const dflt = dch && dch.segments > 1 ? ` OpenSSL's default ClientHello, which adds an X25519 share as a fallback, is ${nf.format(dch.bytes)} bytes and needs ${dch.segments} packets, as do browsers'.` : " Browsers send more extensions and need two packets.";
+    items.push(statusItem("warn", `The client's key share alone is ${fmtBytesLong(sel.client)}. Offered on its own it still just fits in one packet (a ${nf.format(lean)}-byte ClientHello from OpenSSL, measured in section 6).${dflt} The hybrid rollout found servers and middleboxes that assumed one.`));
+  } else if (sel.client > 1000) {
     items.push(statusItem("warn", `The client's key share alone is ${fmtBytesLong(sel.client)}, so the ClientHello no longer fits in one packet. The standard allows this, but the hybrid rollout found servers and middleboxes that assumed it would.`));
   } else {
     items.push(statusItem("good", `The client's key share is ${fmtBytesLong(sel.client)}; the ClientHello still fits in one packet.`));
@@ -885,6 +904,338 @@ function renderTls() {
     items.push(statusItem(diff > 8000 ? "warn" : "good", `${diff >= 0 ? "+" : "−"}${fmtBytesLong(Math.abs(diff))} compared with X25519 + ECDSA P-256 (${fmtRatio(sel.total / today.total)} the bytes).`));
   }
   $("#tls-status").replaceChildren(...items);
+}
+
+// ---------------------------------------------------------------------------
+// 6. Real handshakes (data/tls.json, written by tls-demo/handshake.py)
+// ---------------------------------------------------------------------------
+const HS_PARTS = [
+  { id: "key_exchange", name: "Key shares", cls: "r1", counted: true, desc: "the client's and server's key shares" },
+  { id: "keys_signatures", name: "Keys and signatures", cls: "r2", counted: true, desc: "2 public keys and 2 signatures in the certificates, plus the CertificateVerify signature" },
+  { id: "certificate_fields", name: "Other certificate fields", cls: "r3", counted: false, desc: "names, validity, extensions, algorithm identifiers, ASN.1 encoding" },
+  { id: "tls_framing", name: "TLS framing", cls: "r4", counted: false, desc: "the rest of the hellos, Finished messages, record headers, encryption tags" },
+];
+const HS_SHORT = {
+  "x25519-ecdsa": "X25519+ECDSA",
+  "x25519-rsa": "X25519+RSA",
+  "hybrid-ecdsa": "Hybrid+ECDSA",
+  "mlkem-ecdsa": "ML-KEM+ECDSA",
+  "hybrid-mldsa44": "Hybrid+ML-DSA-44",
+  "hybrid-mldsa65": "Hybrid+ML-DSA-65",
+  "hybrid-mldsa87": "Hybrid+ML-DSA-87",
+};
+const HS_GROUP_LABEL = { classical: "Classical", hybrid: "Post-quantum key exchange", pq: "Post-quantum key exchange and certificates" };
+const EXT_LABEL = {
+  subjectAltName: "host names",
+  authorityInfoAccess: "issuer URL",
+  cRLDistributionPoints: "revocation list URL",
+  authorityKeyIdentifier: "issuer key ID",
+  subjectKeyIdentifier: "key ID",
+  certificatePolicies: "policy",
+  extKeyUsage: "extended key usage",
+  keyUsage: "key usage",
+  basicConstraints: "basic constraints",
+};
+const PACKETS_IW = 10; // initial congestion window, RFC 6928 and the Linux default
+
+function hsGroup(c) {
+  if (/ML-DSA/.test(c.cert)) return "pq";
+  return c.kex === "X25519" ? "classical" : "hybrid";
+}
+const hsShort = (c) => HS_SHORT[c.id] || c.label;
+const hsCounted = (c) => c.parts.key_exchange + c.parts.keys_signatures;
+const pct = (a, b) => `${Math.round((100 * a) / b)}%`;
+const plural = (n, word) => `${nf.format(n)} ${word}${n === 1 ? "" : "s"}`;
+
+// The section 5 calculator's figure for the same algorithms, without Certificate Transparency
+// signatures (the demo certificates have none).
+function hsEstimate(c) {
+  const kem = find("kem", c.kem_ref);
+  const sig = find("sig", c.sig_ref);
+  return kem && sig ? tlsBytes(kem, sig, false).total : null;
+}
+function hsLegend(host, groups) {
+  host.replaceChildren(...groups.map((g) => h("span", {}, h("i", { class: `bg-${g}` }), document.createTextNode(HS_GROUP_LABEL[g]))));
+}
+
+// Stacked horizontal bars, one per configuration.
+function hsStackChart(host, rows, share) {
+  const W = Math.max(300, Math.floor(host.clientWidth));
+  const narrow = W < 560;
+  const labelW = narrow ? 118 : 232;
+  const valueW = narrow ? 52 : 136;
+  const rowH = narrow ? 30 : 42;
+  const barH = narrow ? 14 : 18;
+  const top = 6;
+  const plotW = W - labelW - valueW;
+  const pos = [];
+  let y = top;
+  rows.forEach((r, i) => {
+    if (i > 0 && r.group !== rows[i - 1].group) y += 10;
+    pos.push(y);
+    y += rowH;
+  });
+  const plotBottom = y;
+  const H = plotBottom + 26;
+  const scale = share
+    ? { map: (v) => v, ticks: [0, 0.25, 0.5, 0.75, 1], lo: 0, hi: 1 }
+    : linScale(Math.max(...rows.map((r) => r.total)), narrow ? 3 : 5);
+  const X = (v) => labelW + scale.map(v) * plotW;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": share ? "Share of each handshake that the estimate counts" : "Measured handshake bytes by part" });
+  for (const tk of scale.ticks) {
+    const x = X(tk);
+    if (tk > 0) svgEl("line", { x1: x, x2: x, y1: top - 2, y2: plotBottom, class: "grid" }, svg);
+    svgText(svg, x, plotBottom + 17, share ? `${tk * 100}%` : tickBytes(tk, scale.hi), "t2", tk === 0 ? "start" : "middle");
+  }
+  svgEl("line", { x1: labelW, x2: labelW, y1: top - 2, y2: plotBottom, class: "axis" }, svg);
+  rows.forEach((r, i) => {
+    const cy = pos[i] + rowH / 2;
+    if (narrow) {
+      svgText(svg, labelW - 8, cy + 4, r.short, "t1 lbl", "end");
+    } else {
+      svgText(svg, labelW - 12, cy - 3, r.label, "t1 lbl", "end");
+      svgText(svg, labelW - 12, cy + 12, r.sub, "t2", "end");
+    }
+    let x = labelW;
+    r.parts.forEach((p, j) => {
+      const last = j === r.parts.length - 1;
+      const v = share ? p.bytes / r.total : p.bytes;
+      const w = scale.map(v) * plotW;
+      const x1 = x + w;
+      const drawEnd = last ? x1 : Math.max(x + 0.5, x1 - 2);
+      const g = svgEl("g", { class: "seg-part", tabindex: 0, role: "img", "aria-label": `${r.label}, ${p.name}: ${fmtBytesLong(p.bytes)}, ${pct(p.bytes, r.total)}` }, svg);
+      if (last) svgEl("path", { d: barPath(x, drawEnd, cy - barH / 2, barH), class: `f-${p.cls}` }, g);
+      else svgEl("rect", { x, y: cy - barH / 2, width: Math.max(0.5, drawEnd - x), height: barH, class: `f-${p.cls}` }, g);
+      svgEl("rect", { x, y: cy - rowH / 2 + 2, width: Math.max(4, w), height: rowH - 4, fill: "transparent" }, g);
+      attachTip(g, () => ({
+        value: fmtBytesLong(p.bytes),
+        name: `${p.name}: ${p.desc}`,
+        keyClass: `bg-${p.cls}`,
+        lines: [r.label, `${pct(p.bytes, r.total)} of ${fmtBytesLong(r.total)}`, p.counted ? "Counted by the section 5 calculator" : "Not in the calculator's estimate"],
+      }));
+      x = x1;
+    });
+    const vt = svgText(svg, x + 6, cy + 4, share ? pct(r.counted, r.total) : fmtBytes(r.total), "t1 val");
+    if (!narrow) {
+      const ts = svgEl("tspan", { class: "t2" }, vt);
+      ts.textContent = share ? "  in estimate" : `  est. ${fmtBytes(r.estimate ?? r.counted)}`;
+    }
+  });
+  host.replaceChildren(svg);
+}
+
+function hsBreakdown(c) {
+  const f = c.certificate_fields;
+  const t = c.tls_framing;
+  const leafExt = [...c.certificates[0].extensions_list].sort((a, b) => b.bytes - a.bytes).slice(0, 3);
+  const chExt = c.client_hello_extensions.filter((e) => e.name !== "key_share").sort((a, b) => b.bytes - a.bytes).slice(0, 3);
+  const certs = {
+    title: "Certificate fields, both certificates",
+    of: "certificate fields",
+    parts: [
+      { name: "Names", desc: "issuer and subject of each certificate", bytes: f.names },
+      { name: "Extensions", desc: "host names, key usage, issuer and revocation URLs, policy, key identifiers", bytes: f.extensions, lines: [`Largest in the leaf: ${leafExt.map((e) => `${EXT_LABEL[e.name] || e.name} ${e.bytes} B`).join(", ")}`] },
+      { name: "IDs and dates", desc: "algorithm identifiers (3 per certificate), version, serial number, validity period", bytes: f.algorithm_ids + f.serial_version + f.validity },
+      { name: "ASN.1", desc: c.cert.startsWith("ECDSA") ? "tag and length of every field, and ECDSA's r and s as DER integers" : "tag and length of every field", bytes: f.encoding },
+    ],
+  };
+  const framing = {
+    title: "TLS framing",
+    of: "TLS framing",
+    parts: [
+      { name: "Hellos", desc: "random values, session ID, cipher suites, and every extension except the key itself", bytes: t.client_hello_other + t.server_hello_other, lines: [`Largest ClientHello extensions: ${chExt.map((e) => `${e.name} ${e.bytes} B`).join(", ")}`] },
+      { name: "Headers", desc: "EncryptedExtensions, certificate list lengths, the CertificateVerify algorithm and length", bytes: t.encrypted_extensions + t.certificate_list + t.certificate_verify_header },
+      { name: "Finished", desc: "a MAC over the whole handshake from each side", bytes: t.finished },
+      { name: "Records", desc: "5-byte record headers, ChangeCipherSpec, 16-byte encryption tags", bytes: t.record_layer },
+    ],
+  };
+  return { certs, framing };
+}
+
+function renderHsSizes() {
+  const d = state.tlsData;
+  const s = state.hs;
+  seg("hs-scale", null, s.scale, (v) => {
+    s.scale = v;
+    renderHsSizes();
+  });
+  const share = s.scale === "share";
+  $("#hs-title").textContent = share ? "Share of each handshake that the estimate counts" : "Bytes in the whole handshake, both directions";
+  $("#hs-legend").replaceChildren(...HS_PARTS.map((p) => h("span", {}, h("i", { class: `bg-${p.cls}` }), document.createTextNode(p.name))));
+  const rows = d.configs.map((c) => ({
+    label: c.label,
+    short: hsShort(c),
+    sub: c.role,
+    group: hsGroup(c),
+    total: c.bytes.total,
+    counted: hsCounted(c),
+    estimate: hsEstimate(c),
+    parts: HS_PARTS.map((p) => ({ ...p, bytes: c.parts[p.id] })),
+  }));
+  hsStackChart($("#hs-chart"), rows, share);
+
+  const first = d.configs[0];
+  const pq = d.configs.find((c) => c.id === "hybrid-mldsa65") || d.configs[d.configs.length - 1];
+  const mismatch = rows.filter((r) => r.estimate !== null && r.estimate !== r.counted);
+  let note = `The two darker parts are exactly what the section 5 calculator counts (without Certificate Transparency signatures, which the demo certificates do not have). For ${first.label} that is ${nf.format(hsCounted(first))} of ${fmtBytesLong(first.bytes.total)} (${pct(hsCounted(first), first.bytes.total)}); for ${pq.label}, ${nf.format(hsCounted(pq))} of ${fmtBytesLong(pq.bytes.total)} (${pct(hsCounted(pq), pq.bytes.total)}).`;
+  if (mismatch.length) note += ` For ${mismatch.map((r) => r.label).join(", ")} the calculator's figure differs from the measured key and signature bytes.`;
+  note += " Totals are TLS record bytes from the ClientHello to the client's Finished; TCP/IP headers add about 50 bytes per packet (see the table).";
+  $("#hs-note").textContent = note;
+}
+
+function renderHsBreakdown() {
+  const d = state.tlsData;
+  const sel = $('[data-control="hs-pick"]');
+  if (!d.configs.some((c) => c.id === state.hs.pick)) state.hs.pick = d.configs[0].id;
+  sel.replaceChildren(...d.configs.map((c) => h("option", { value: c.id, text: c.label })));
+  sel.value = state.hs.pick;
+  sel.onchange = () => {
+    state.hs.pick = sel.value;
+    renderHsBreakdown();
+  };
+  const c = d.configs.find((x) => x.id === state.hs.pick);
+  const b = hsBreakdown(c);
+  $("#hs-certs").replaceChildren(anatomyBlock(b.certs, null));
+  $("#hs-framing").replaceChildren(anatomyBlock(b.framing, null));
+  fitSegLabels($("#hs-certs"));
+  fitSegLabels($("#hs-framing"));
+
+  const over = d.configs.map((x) => x.parts.certificate_fields + x.parts.tls_framing);
+  const lo = Math.min(...over);
+  const hi = Math.max(...over);
+  const leaf = c.certificates[0];
+  $("#hs-fixed").textContent = `For ${c.label}, certificate fields and framing add ${fmtBytesLong(c.parts.certificate_fields + c.parts.tls_framing)} to the ${fmtBytesLong(hsCounted(c))} the calculator counts; the leaf certificate alone is ${fmtBytesLong(leaf.der)}, of which ${nf.format(leaf.public_key + leaf.signature)} are its key and signature. Across all ${d.configs.length} combinations this overhead stays between ${fmtBytes(lo)} and ${fmtBytes(hi)}.`;
+}
+
+function renderHsTime() {
+  const d = state.tlsData;
+  const s = state.hs;
+  const rtt = d.settings.rtt_ms;
+  const hasRtt = rtt && d.configs.every((c) => c.latency.rtt);
+  const modes = [];
+  if (hasRtt) modes.push({ id: "rtt", label: `${rtt} ms round trip` });
+  modes.push({ id: "loopback", label: "No network delay" });
+  if (!modes.some((m) => m.id === s.time)) s.time = modes[0].id;
+  seg("hs-time", modes, s.time, (v) => {
+    s.time = v;
+    renderHsTime();
+  });
+  const mode = s.time;
+  const rows = d.configs.map((c) => {
+    const L = c.latency[mode];
+    const us = L.median_ms * 1000;
+    const rts = mode === "rtt" ? Math.round(L.round_trips) : null;
+    const lines = [
+      `Middle half of ${nf.format(L.runs)} runs: ${fmtTime(L.p25_ms * 1000)} – ${fmtTime(L.p75_ms * 1000)}`,
+      `Server's first flight: ${fmtBytesLong(c.bytes.server_flight)} in ${plural(c.segments.server_flight, "packet")}`,
+    ];
+    if (mode === "rtt") lines.push(`It left the server in ${plural(L.server_flight_bursts, "burst")}`);
+    lines.push(`Including the TCP connection: ${fmtTime(L.with_tcp_median_ms * 1000)}`);
+    return {
+      label: c.label,
+      short: hsShort(c),
+      sub: c.role,
+      value: us,
+      group: hsGroup(c),
+      valueText: fmtTime(us),
+      valueSub: rts ? `${rts} round trip${rts === 1 ? "" : "s"}` : null,
+      tip: () => ({ value: fmtTime(us), name: c.label, keyClass: `bg-${hsGroup(c)}`, lines }),
+    };
+  });
+  $("#hs-time-title").textContent = mode === "rtt" ? `Handshake time with a ${rtt} ms round trip, median` : "Handshake time on loopback (no network delay), median";
+  hsLegend($("#hs-time-legend"), Object.keys(GROUP_ORDER).filter((g) => rows.some((r) => r.group === g)));
+  barChart($("#hs-time-chart"), {
+    scale: "linear",
+    fmtTick: tickTime,
+    ariaLabel: `Median handshake time for ${rows.length} combinations`,
+    labelW: 232,
+    narrowTicks: 2,
+    rows,
+    refs: mode === "rtt" ? [{ v: rtt * 1000, label: "1 round trip", short: "1 RTT" }, { v: 2 * rtt * 1000, label: "2 round trips", short: "2 RTT" }] : null,
+  });
+
+  // Status lines: ClientHello size, and which server flights overflow the initial window.
+  const items = [];
+  const seen = new Set();
+  for (const c of d.configs) {
+    if (seen.has(c.kex)) continue;
+    seen.add(c.kex);
+    const n = c.segments.client_hello;
+    if (n > 1) items.push(statusItem("warn", `With ${c.kex} the ClientHello is ${fmtBytesLong(c.bytes.client_hello)}, so it takes ${n} packets instead of one.`));
+  }
+  const dch = d.default_client_hello;
+  const pinned = d.configs.find((c) => c.kex === "X25519MLKEM768");
+  if (dch && pinned) {
+    const shares = dch.key_shares.map((k) => k.group).join(" and ");
+    items.push(statusItem(dch.segments > 1 ? "warn" : "good", `OpenSSL 3.5's default ClientHello sends two key shares, ${shares}, so a server that only knows X25519 needs no extra round trip. That makes it ${fmtBytesLong(dch.bytes)} and ${plural(dch.segments, "packet")}; offering only X25519MLKEM768, as in these measurements, keeps it to ${fmtBytesLong(pinned.bytes.client_hello)} and ${plural(pinned.segments.client_hello, "packet")}.`));
+  }
+  const fits = d.configs.filter((c) => c.segments.server_flight <= PACKETS_IW);
+  const over = d.configs.filter((c) => c.segments.server_flight > PACKETS_IW);
+  if (fits.length) {
+    const maxFit = Math.max(...fits.map((c) => c.segments.server_flight));
+    const oneRt = hasRtt && fits.every((c) => Math.round(c.latency.rtt.round_trips) === 1);
+    items.push(statusItem("good", `${fits.length} of ${d.configs.length} combinations send the server's first flight in ${maxFit} packets or fewer, inside the ${PACKETS_IW}-packet initial window${oneRt ? ", and finish in one round trip" : ""}.`));
+  }
+  for (const c of over) {
+    const L = hasRtt ? c.latency.rtt : null;
+    let text = `${c.label}: the server's first flight is ${plural(c.segments.server_flight, "packet")}, past the ${PACKETS_IW}-packet initial window.`;
+    if (L) text += ` It went out in ${plural(L.server_flight_bursts, "burst")} and the handshake took ${fmtTime(L.median_ms * 1000)}, ${plural(Math.round(L.round_trips), "round trip")}.`;
+    items.push(statusItem(L && Math.round(L.round_trips) > 1 ? "crit" : "warn", text));
+  }
+  $("#hs-status").replaceChildren(...items);
+
+  $("#hs-time-note").textContent =
+    mode === "rtt"
+      ? `Median of ${nf.format(d.settings.rtt_runs)} handshakes per combination, from the ClientHello leaving the client to the client's Finished. Every packet was delayed by ${rtt / 2} ms in each direction (Linux tc netem). Opening the TCP connection costs one more round trip, not shown.`
+      : `Median of ${nf.format(d.settings.runs)} handshakes per combination over loopback on ${d.environment.cpu}, from the ClientHello leaving the client to the client's Finished: key generation and encapsulation, one signature on the server, three verifications on the client (two certificates and the CertificateVerify), and OpenSSL's own work. The extra bytes cost almost no time here; on a real network they cost round trips.`;
+}
+
+function renderHsTable() {
+  const d = state.tlsData;
+  const rtt = d.settings.rtt_ms;
+  const cols = ["Combination", "ClientHello (B)", "Server's first flight (B)", "Server packets", "Whole handshake (B)", "With TCP/IP (B)", "Calculator estimate (B)", "Loopback, median"];
+  if (rtt) cols.push(`${rtt} ms round trip, median`);
+  const num = (v) => h("td", { text: v === null || v === undefined ? "–" : nf.format(v) });
+  const body = d.configs.map((c) => {
+    const cells = [
+      h("td", {}, h("span", { class: `dot bg-${hsGroup(c)}` }), document.createTextNode(c.label)),
+      num(c.bytes.client_hello),
+      num(c.bytes.server_flight),
+      num(c.segments.server_flight),
+      num(c.bytes.total),
+      num(c.bytes.ip_total),
+      num(hsEstimate(c)),
+      h("td", { text: fmtTime(c.latency.loopback.median_ms * 1000) }),
+    ];
+    if (rtt) cells.push(h("td", { text: c.latency.rtt ? fmtTime(c.latency.rtt.median_ms * 1000) : "–" }));
+    return h("tr", {}, ...cells);
+  });
+  $("#table-hs").replaceChildren(
+    h("caption", { class: "visually-hidden", text: "Measured TLS handshakes" }),
+    h("thead", {}, h("tr", {}, ...cols.map((t) => h("th", { scope: "col", text: t })))),
+    h("tbody", {}, ...body),
+  );
+}
+
+function renderHandshake() {
+  if (!state.tlsData || !state.data) return;
+  const d = state.tlsData;
+  for (const n of document.querySelectorAll('[data-fill="hs-rtt"]')) n.textContent = String(d.settings.rtt_ms || 50);
+  for (const n of document.querySelectorAll('[data-fill="hs-runs"]')) n.textContent = nf.format(d.settings.runs);
+  const take = document.querySelector('[data-fill="take-hs"]');
+  const pq = d.configs.find((c) => c.id === "hybrid-mldsa65");
+  const base = d.configs.find((c) => c.id === "x25519-ecdsa");
+  if (take && pq && base) {
+    let s = `Measured, a full ${pq.label} handshake is ${fmtBytesLong(pq.bytes.total)}, ${fmtRatio(pq.bytes.total / base.bytes.total)} today's`;
+    if (pq.latency.rtt && base.latency.rtt) {
+      s += `, and with a ${d.settings.rtt_ms} ms round trip it took ${fmtTime(pq.latency.rtt.median_ms * 1000)} instead of ${fmtTime(base.latency.rtt.median_ms * 1000)}, because the server's first flight no longer fits in ${PACKETS_IW} packets`;
+    }
+    take.textContent = `${s}. This is why post-quantum certificates are still being worked out.`;
+  }
+  renderHsSizes();
+  renderHsBreakdown();
+  renderHsTime();
+  renderHsTable();
 }
 
 // ---------------------------------------------------------------------------
@@ -959,16 +1310,25 @@ function setupTheme() {
   });
 }
 
+async function loadJson(file) {
+  const res = await fetch(file, { cache: "no-cache" });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
 async function main() {
   setupTheme();
   const runId = new URLSearchParams(location.search).get("run");
   const run = Object.prototype.hasOwnProperty.call(RUNS, runId) ? RUNS[runId] : RUNS.main;
+  const tlsLoad = loadJson(TLS_FILE).then(
+    (d) => ({ d }),
+    (err) => ({ err }),
+  );
   try {
-    const res = await fetch(run.file, { cache: "no-cache" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    state.data = await res.json();
+    state.data = await loadJson(run.file);
   } catch (err) {
     $("#loading").textContent = `Could not load ${run.file} (${err.message}). If you opened this file directly, serve the docs folder over HTTP instead, e.g. "python -m http.server" inside docs/.`;
+    $("#hs-loading").textContent = "";
     return;
   }
   $("#loading").remove();
@@ -977,6 +1337,17 @@ async function main() {
     $(".hero").insertBefore(banner, $("#tiles"));
   }
   renderAll();
+
+  const tls = await tlsLoad;
+  if (tls.err) {
+    $("#hs-loading").textContent = `Could not load ${TLS_FILE} (${tls.err.message}).`;
+  } else {
+    state.tlsData = tls.d;
+    $("#hs-loading").remove();
+    $("#hs-body").hidden = false;
+    renderHandshake();
+    renderTls(); // its ClientHello note uses the measured hello size
+  }
 
   let frame = 0;
   let lastW = $("main").clientWidth;
@@ -991,6 +1362,7 @@ async function main() {
       renderAnatomy();
       renderSpeed();
       renderTls();
+      renderHandshake();
     });
   }).observe($("main"));
 }

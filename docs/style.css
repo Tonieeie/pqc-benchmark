@@ -167,10 +167,10 @@ main { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 }
 .check { font-size: 14px; color: var(--text-2); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .check input { accent-color: var(--c-pq); width: 16px; height: 16px; }
-.select { font-size: 14px; color: var(--text-2); display: inline-flex; align-items: center; gap: 8px; }
+.select { font-size: 14px; color: var(--text-2); display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; max-width: 100%; }
 select {
   font: inherit; font-size: 14px; color: var(--text-1); background: var(--surface);
-  border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px;
+  border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; max-width: 100%;
 }
 
 /* figures ----------------------------------------------------------- */

@@ -1,0 +1,1562 @@
+{
+  "generated_at": "2026-12-05T13:32:34+00:00",
+  "duration_s": 48.2,
+  "settings": {
+    "runs": 200,
+    "rtt_ms": 50.0,
+    "rtt_runs": 20,
+    "server_name": "www.example.com",
+    "chain": "leaf + issuing CA sent; root CA trusted by the client",
+    "session_tickets": 0
+  },
+  "environment": {
+    "openssl": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+    "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "cpu_count": 4,
+    "python": "3.12.3",
+    "note": "GitHub Actions, ubuntu-24.04 runner",
+    "loopback_mtu": 1500,
+    "mss": 1460,
+    "max_segment_payload": 1448,
+    "tcp_timestamps": true,
+    "initial_cwnd": "Linux default (10 segments)"
+  },
+  "configs": [
+    {
+      "id": "x25519-ecdsa",
+      "label": "X25519 + ECDSA P-256",
+      "kex": "X25519",
+      "cert": "ECDSA P-256",
+      "role": "Typical today",
+      "kem_ref": "X25519",
+      "sig_ref": "ECDSA P-256",
+      "negotiated": {
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "group": "X25519 (0x001d)",
+        "signature_scheme": "ecdsa_secp256r1_sha256 (0x0403)",
+        "verification": "OK"
+      },
+      "bytes": {
+        "client_hello": 241,
+        "server_flight": 1681,
+        "client_finished": 80,
+        "total": 2002,
+        "ip_total": 2538
+      },
+      "messages": {
+        "client_hello": 236,
+        "server_hello": 122,
+        "encrypted_extensions": 6,
+        "certificate": 1323,
+        "certificate_verify": 79,
+        "server_finished": 52,
+        "client_finished": 52
+      },
+      "segments": {
+        "client_hello": 1,
+        "server_flight": 2,
+        "client_finished": 1,
+        "packets_total": 10
+      },
+      "parts": {
+        "key_exchange": 64,
+        "keys_signatures": 322,
+        "certificate_fields": 1047,
+        "tls_framing": 569
+      },
+      "certificate_fields": {
+        "names": 235,
+        "validity": 64,
+        "extensions": 557,
+        "algorithm_ids": 90,
+        "serial_version": 54,
+        "encoding": 47
+      },
+      "tls_framing": {
+        "client_hello_other": 204,
+        "server_hello_other": 90,
+        "encrypted_extensions": 6,
+        "certificate_list": 18,
+        "certificate_verify_header": 15,
+        "finished": 104,
+        "record_layer": 132
+      },
+      "certificates": [
+        {
+          "der": 655,
+          "public_key": 65,
+          "signature": 64,
+          "names": 98,
+          "validity": 32,
+          "extensions": 300,
+          "algorithm_ids": 45,
+          "serial_version": 27,
+          "encoding": 24,
+          "extensions_list": [
+            {
+              "name": "basicConstraints",
+              "bytes": 14
+            },
+            {
+              "name": "keyUsage",
+              "bytes": 16
+            },
+            {
+              "name": "extKeyUsage",
+              "bytes": 21
+            },
+            {
+              "name": "subjectKeyIdentifier",
+              "bytes": 31
+            },
+            {
+              "name": "authorityKeyIdentifier",
+              "bytes": 33
+            },
+            {
+              "name": "subjectAltName",
+              "bytes": 41
+            },
+            {
+              "name": "authorityInfoAccess",
+              "bytes": 63
+            },
+            {
+              "name": "cRLDistributionPoints",
+              "bytes": 52
+            },
+            {
+              "name": "certificatePolicies",
+              "bytes": 21
+            }
+          ],
+          "role": "leaf"
+        },
+        {
+          "der": 650,
+          "public_key": 65,
+          "signature": 64,
+          "names": 137,
+          "validity": 32,
+          "extensions": 257,
+          "algorithm_ids": 45,
+          "serial_version": 27,
+          "encoding": 23,
+          "extensions_list": [
+            {
+              "name": "basicConstraints",
+              "bytes": 20
+            },
+            {
+              "name": "keyUsage",
+              "bytes": 16
+            },
+            {
+              "name": "extKeyUsage",
+              "bytes": 21
+            },
+            {
+              "name": "subjectKeyIdentifier",
+              "bytes": 31
+            },
+            {
+              "name": "authorityKeyIdentifier",
+              "bytes": 33
+            },
+            {
+              "name": "authorityInfoAccess",
+              "bytes": 60
+            },
+            {
+              "name": "cRLDistributionPoints",
+              "bytes": 49
+            },
+            {
+              "name": "certificatePolicies",
+              "bytes": 21
+            }
+          ],
+          "role": "issuing CA"
+        }
+      ],
+      "client_hello_extensions": [
+        {
+          "name": "server_name",
+          "bytes": 24
+        },
+        {
+          "name": "ec_point_formats",
+          "bytes": 8
+        },
+        {
+          "name": "supported_groups",
+          "bytes": 8
+        },
+        {
+          "name": "session_ticket",
+          "bytes": 4
+        },
+        {
+          "name": "encrypt_then_mac",
+          "bytes": 4
+        },
+        {
+          "name": "extended_master_secret",
+          "bytes": 4
+        },
+        {
+          "name": "signature_algorithms",
+          "bytes": 46
+        },
+        {
+          "name": "supported_versions",
+          "bytes": 7
+        },
+        {
+          "name": "psk_key_exchange_modes",
+          "bytes": 6
+        },
+        {
+          "name": "key_share",
+          "bytes": 42
+        }
+      ],
+      "latency": {
+        "loopback": {
+          "median_ms": 0.718,
+          "p25_ms": 0.71,
+          "p75_ms": 0.729,
+          "with_tcp_median_ms": 0.825,
+          "runs": 200
+        },
+        "rtt": {
+          "median_ms": 50.901,
+          "p25_ms": 50.875,
+          "p75_ms": 50.949,
+          "with_tcp_median_ms": 101.121,
+          "runs": 20,
+          "rtt_ms": 50.0,
+          "server_flight_bursts": 1,
+          "round_trips": 1.02
+        }
+      }
+    },
+    {
+      "id": "x25519-rsa",
+      "label": "X25519 + RSA-2048",
+      "kex": "X25519",
+      "cert": "RSA-2048",
+      "role": "Typical today, RSA certificates",
+      "kem_ref": "X25519",
+      "sig_ref": "RSA-2048",
+      "negotiated": {
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "group": "X25519 (0x001d)",
+        "signature_scheme": "rsa_pss_rsae_sha256 (0x0804)",
+        "verification": "OK"
+      },
+      "bytes": {
+        "client_hello": 241,
+        "server_flight": 2657,
+        "client_finished": 80,
+        "total": 2978,
+        "ip_total": 3514
+      },
+      "messages": {
+        "client_hello": 236,
+        "server_hello": 122,
+        "encrypted_extensions": 6,
+        "certificate": 2114,
+        "certificate_verify": 264,
+        "server_finished": 52,
+        "client_finished": 52
+      },
+      "segments": {
+        "client_hello": 1,
+        "server_flight": 2,
+        "client_finished": 1,
+        "packets_total": 10
+      },
+      "parts": {
+        "key_exchange": 64,
+        "keys_signatures": 1308,
+        "certificate_fields": 1044,
+        "tls_framing": 562
+      },
+      "certificate_fields": {
+        "names": 235,
+        "validity": 64,
+        "extensions": 557,
+        "algorithm_ids": 90,
+        "serial_version": 54,
+        "encoding": 44
+      },
+      "tls_framing": {
+        "client_hello_other": 204,
+        "server_hello_other": 90,
+        "encrypted_extensions": 6,
+        "certificate_list": 18,
+        "certificate_verify_header": 8,
+        "finished": 104,
+        "record_layer": 132
+      },
+      "certificates": [
+        {
+          "der": 1050,
+          "public_key": 270,
+          "signature": 256,
+          "names": 98,
+          "validity": 32,
+          "extensions": 300,
+          "algorithm_ids": 45,
+          "serial_version": 27,
+          "encoding": 22,
+          "extensions_list": [
+            {
+              "name": "basicConstraints",
+              "bytes": 14
+            },
+            {
+              "name": "keyUsage",
+              "bytes": 16
+            },
+            {
+              "name": "extKeyUsage",
+              "bytes": 21
+            },
+            {
+              "name": "subjectKeyIdentifier",
+              "bytes": 31
+            },
+            {
+              "name": "authorityKeyIdentifier",
+              "bytes": 33
+            },
+            {
+              "name": "subjectAltName",
+              "bytes": 41
+            },
+            {
+              "name": "authorityInfoAccess",
+              "bytes": 63
+            },
+            {
+              "name": "cRLDistributionPoints",
+              "bytes": 52
+            },
+            {
+              "name": "certificatePolicies",
+              "bytes": 21
+            }
+          ],
+          "role": "leaf"
+        },
+        {
+          "der": 1046,
+          "public_key": 270,
+          "signature": 256,
+          "names": 137,
+          "validity": 32,
+          "extensions": 257,
+          "algorithm_ids": 45,
+          "serial_version": 27,
+          "encoding": 22,
+          "extensions_list": [
+            {
+              "name": "basicConstraints",
+              "bytes": 20
+            },
+            {
+              "name": "keyUsage",
+              "bytes": 16
+            },
+            {
+              "name": "extKeyUsage",
+              "bytes": 21
+            },
+            {
+              "name": "subjectKeyIdentifier",
+              "bytes": 31
+            },
+            {
+              "name": "authorityKeyIdentifier",
+              "bytes": 33
+            },
+            {
+              "name": "authorityInfoAccess",
+              "bytes": 60
+            },
+            {
+              "name": "cRLDistributionPoints",
+              "bytes": 49
+            },
+            {
+              "name": "certificatePolicies",
+              "bytes": 21
+            }
+          ],
+          "role": "issuing CA"
+        }
+      ],
+      "client_hello_extensions": [
+        {
+          "name": "server_name",
+          "bytes": 24
+        },
+        {
+          "name": "ec_point_formats",
+          "bytes": 8
+        },
+        {
+          "name": "supported_groups",
+          "bytes": 8
+        },
+        {
+          "name": "session_ticket",
+          "bytes": 4
+        },
+        {
+          "name": "encrypt_then_mac",
+          "bytes": 4
+        },
+        {
+          "name": "extended_master_secret",
+          "bytes": 4
+        },
+        {
+          "name": "signature_algorithms",
+          "bytes": 46
+        },
+        {
+          "name": "supported_versions",
+          "bytes": 7
+        },
+        {
+          "name": "psk_key_exchange_modes",
+          "bytes": 6
+        },
+        {
+          "name": "key_share",
+          "bytes": 42
+        }
+      ],
+      "latency": {
+        "loopback": {
+          "median_ms": 0.82,
+          "p25_ms": 0.81,
+          "p75_ms": 0.832,
+          "with_tcp_median_ms": 0.926,
+          "runs": 200
+        },
+        "rtt": {
+          "median_ms": 51.003,
+          "p25_ms": 50.991,
+          "p75_ms": 51.009,
+          "with_tcp_median_ms": 101.218,
+          "runs": 20,
+          "rtt_ms": 50.0,
+          "server_flight_bursts": 1,
+          "round_trips": 1.02
+        }
+      }
+    },
+    {
+      "id": "hybrid-ecdsa",
+      "label": "X25519MLKEM768 + ECDSA P-256",
+      "kex": "X25519MLKEM768",
+      "cert": "ECDSA P-256",
+      "role": "What browsers negotiate now",
+      "kem_ref": "X25519 + ML-KEM-768",
+      "sig_ref": "ECDSA P-256",
+      "negotiated": {
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "group": "X25519MLKEM768 (0x11ec)",
+        "signature_scheme": "ecdsa_secp256r1_sha256 (0x0403)",
+        "verification": "OK"
+      },
+      "bytes": {
+        "client_hello": 1417,
+        "server_flight": 2768,
+        "client_finished": 80,
+        "total": 4265,
+        "ip_total": 4801
+      },
+      "messages": {
+        "client_hello": 1412,
+        "server_hello": 1210,
+        "encrypted_extensions": 6,
+        "certificate": 1323,
+        "certificate_verify": 78,
+        "server_finished": 52,
+        "client_finished": 52
+      },
+      "segments": {
+        "client_hello": 1,
+        "server_flight": 2,
+        "client_finished": 1,
+        "packets_total": 10
+      },
+      "parts": {
+        "key_exchange": 2336,
+        "keys_signatures": 322,
+        "certificate_fields": 1047,
+        "tls_framing": 560
+      },
+      "certificate_fields": {
+        "names": 235,
+        "validity": 64,
+        "extensions": 557,
+        "algorithm_ids": 90,
+        "serial_version": 54,
+        "encoding": 47
+      },
+      "tls_framing": {
+        "client_hello_other": 196,
+        "server_hello_other": 90,
+        "encrypted_extensions": 6,
+        "certificate_list": 18,
+        "certificate_verify_header": 14,
+        "finished": 104,
+        "record_layer": 132
+      },
+      "certificates": [
+        {
+          "der": 655,
+          "public_key": 65,
+          "signature": 64,
+          "names": 98,
+          "validity": 32,
+          "extensions": 300,
+          "algorithm_ids": 45,
+          "serial_version": 27,
+          "encoding": 24,
+          "extensions_list": [
+            {
+              "name": "basicConstraints",
+              "bytes": 14
+            },
+            {
+              "name": "keyUsage",
+              "bytes": 16
+            },
+            {
+              "name": "extKeyUsage",
+              "bytes": 21
+            },
+            {
+              "name": "subjectKeyIdentifier",
+              "bytes": 31
+            },
+            {
+              "name": "authorityKeyIdentifier",
+              "bytes": 33
+            },
+            {
+              "name": "subjectAltName",
+              "bytes": 41
+            },
+            {
+              "name": "authorityInfoAccess",
+              "bytes": 63
+            },
+            {
+              "name": "cRLDistributionPoints",
+              "bytes": 52
+            },
+            {
+              "name": "certificatePolicies",
+              "bytes": 21
+            }
+          ],
+          "role": "leaf"
+        },
+        {
+          "der": 650,
+          "public_key": 65,
+          "signature": 64,
+          "names": 137,
+          "validity": 32,
+          "extensions": 257,
+          "algorithm_ids": 45,
+          "serial_version": 27,
+          "encoding": 23,
+          "extensions_list": [
+            {
+              "name": "basicConstraints",
+              "bytes": 20
+            },
+            {
+              "name": "keyUsage",
+              "bytes": 16
+            },
+            {
+              "name": "extKeyUsage",
+              "bytes": 21
+            },
+            {
+              "name": "subjectKeyIdentifier",
+              "bytes": 31
+            },
+            {
+              "name": "authorityKeyIdentifier",
+              "bytes": 33
+            },
+            {
+              "name": "authorityInfoAccess",
+              "bytes": 60
+            },
+            {
+              "name": "cRLDistributionPoints",
+              "bytes": 49
+            },
+            {
+              "name": "certificatePolicies",
+              "bytes": 21
+            }
+          ],
+          "role": "issuing CA"
+        }
+      ],
+      "client_hello_extensions": [
+        {
+          "name": "server_name",
+          "bytes": 24
+        },
+        {
+          "name": "supported_groups",
+          "bytes": 8
+        },
+        {
+          "name": "session_ticket",
+          "bytes": 4
+        },
+        {
+          "name": "encrypt_then_mac",
+          "bytes": 4
+        },
+        {
+          "name": "extended_master_secret",
+          "bytes": 4
+        },
+        {
+          "name": "signature_algorithms",
+          "bytes": 46
+        },
+        {
+          "name": "supported_versions",
+          "bytes": 7
+        },
+        {
+          "name": "psk_key_exchange_modes",
+          "bytes": 6
+        },
+        {
+          "name": "key_share",
+          "bytes": 1226
+        }
+      ],
+      "latency": {
+        "loopback": {
+          "median_ms": 0.833,
+          "p25_ms": 0.825,
+          "p75_ms": 0.847,
+          "with_tcp_median_ms": 0.987,
+          "runs": 200
+        },
+        "rtt": {
+          "median_ms": 51.188,
+          "p25_ms": 51.096,
+          "p75_ms": 51.244,
+          "with_tcp_median_ms": 101.556,
+          "runs": 20,
+          "rtt_ms": 50.0,
+          "server_flight_bursts": 1,
+          "round_trips": 1.02
+        }
+      }
+    },
+    {
+      "id": "mlkem-ecdsa",
+      "label": "ML-KEM-768 + ECDSA P-256",
+      "kex": "ML-KEM-768",
+      "cert": "ECDSA P-256",
+      "role": "Post-quantum key exchange alone",
+      "kem_ref": "ML-KEM-768",
+      "sig_ref": "ECDSA P-256",
+      "negotiated": {
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "group": "ML-KEM-768 (0x0201)",
+        "signature_scheme": "ecdsa_secp256r1_sha256 (0x0403)",
+        "verification": "OK"
+      },
+      "bytes": {
+        "client_hello": 1385,
+        "server_flight": 2737,
+        "client_finished": 80,
+        "total": 4202,
+        "ip_total": 4738
+      },
+      "messages": {
+        "client_hello": 1380,
+        "server_hello": 1178,
+        "encrypted_extensions": 6,
+        "certificate": 1323,
+        "certificate_verify": 79,
+        "server_finished": 52,
+        "client_finished": 52
+      },
+      "segments": {
+        "client_hello": 1,
+        "server_flight": 2,
+        "client_finished": 1,
+        "packets_total": 10
+      },
+      "parts": {
+        "key_exchange": 2272,
+        "keys_signatures": 322,
+        "certificate_fields": 1047,
+        "tls_framing": 561
+      },
+      "certificate_fields": {
+        "names": 235,
+        "validity": 64,
+        "extensions": 557,
+        "algorithm_ids": 90,
+        "serial_version": 54,
+        "encoding": 47
+      },
+      "tls_framing": {
+        "client_hello_other": 196,
+        "server_hello_other": 90,
+        "encrypted_extensions": 6,
+        "certificate_list": 18,
+        "certificate_verify_header": 15,
+        "finished": 104,
+        "record_layer": 132
+      },
+      "certificates": [
+        {
+          "der": 655,
+          "public_key": 65,
+          "signature": 64,
+          "names": 98,
+          "validity": 32,
+          "extensions": 300,
+          "algorithm_ids": 45,
+          "serial_version": 27,
+          "encoding": 24,
+          "extensions_list": [
+            {
+              "name": "basicConstraints",
+              "bytes": 14
+            },
+            {
+              "name": "keyUsage",
+              "bytes": 16
+            },
+            {
+              "name": "extKeyUsage",
+              "bytes": 21
+            },
+            {
+              "name": "subjectKeyIdentifier",
+              "bytes": 31
+            },
+            {
+              "name": "authorityKeyIdentifier",
+              "bytes": 33
+            },
+            {
+              "name": "subjectAltName",
+              "bytes": 41
+            },
+            {
+              "name": "authorityInfoAccess",
+              "bytes": 63
+            },
+            {
+              "name": "cRLDistributionPoints",
+              "bytes": 52
+            },
+            {
+              "name": "certificatePolicies",
+              "bytes": 21
+            }
+          ],
+          "role": "leaf"
+        },
+        {
+          "der": 650,
+          "public_key": 65,
+          "signature": 64,
+          "names": 137,
+          "validity": 32,
+          "extensions": 257,
+          "algorithm_ids": 45,
+          "serial_version": 27,
+          "encoding": 23,
+          "extensions_list": [
+            {
+              "name": "basicConstraints",
+              "bytes": 20
+            },
+            {
+              "name": "keyUsage",
+              "bytes": 16
+            },
+            {
+              "name": "extKeyUsage",
+              "bytes": 21
+            },
+            {
+              "name": "subjectKeyIdentifier",
+              "bytes": 31
+            },
+            {
+              "name": "authorityKeyIdentifier",
+              "bytes": 33
+            },
+            {
+              "name": "authorityInfoAccess",
+              "bytes": 60
+            },
+            {
+              "name": "cRLDistributionPoints",
+              "bytes": 49
+            },
+            {
+              "name": "certificatePolicies",
+              "bytes": 21
+            }
+          ],
+          "role": "issuing CA"
+        }
+      ],
+      "client_hello_extensions": [
+        {
+          "name": "server_name",
+          "bytes": 24
+        },
+        {
+          "name": "supported_groups",
+          "bytes": 8
+        },
+        {
+          "name": "session_ticket",
+          "bytes": 4
+        },
+        {
+          "name": "encrypt_then_mac",
+          "bytes": 4
+        },
+        {
+          "name": "extended_master_secret",
+          "bytes": 4
+        },
+        {
+          "name": "signature_algorithms",
+          "bytes": 46
+        },
+        {
+          "name": "supported_versions",
+          "bytes": 7
+        },
+        {
+          "name": "psk_key_exchange_modes",
+          "bytes": 6
+        },
+        {
+          "name": "key_share",
+          "bytes": 1194
+        }
+      ],
+      "latency": {
+        "loopback": {
+          "median_ms": 0.734,
+          "p25_ms": 0.723,
+          "p75_ms": 0.745,
+          "with_tcp_median_ms": 0.853,
+          "runs": 200
+        },
+        "rtt": {
+          "median_ms": 50.9,
+          "p25_ms": 50.883,
+          "p75_ms": 50.918,
+          "with_tcp_median_ms": 101.125,
+          "runs": 20,
+          "rtt_ms": 50.0,
+          "server_flight_bursts": 1,
+          "round_trips": 1.02
+        }
+      }
+    },
+    {
+      "id": "hybrid-mldsa44",
+      "label": "X25519MLKEM768 + ML-DSA-44",
+      "kex": "X25519MLKEM768",
+      "cert": "ML-DSA-44",
+      "role": "Fully post-quantum, level 2",
+      "kem_ref": "X25519 + ML-KEM-768",
+      "sig_ref": "ML-DSA-44",
+      "negotiated": {
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "group": "X25519MLKEM768 (0x11ec)",
+        "signature_scheme": "mldsa44 (0x0904)",
+        "verification": "OK"
+      },
+      "bytes": {
+        "client_hello": 1417,
+        "server_flight": 12309,
+        "client_finished": 80,
+        "total": 13806,
+        "ip_total": 15070
+      },
+      "messages": {
+        "client_hello": 1412,
+        "server_hello": 1210,
+        "encrypted_extensions": 6,
+        "certificate": 8514,
+        "certificate_verify": 2428,
+        "server_finished": 52,
+        "client_finished": 52
+      },
+      "segments": {
+        "client_hello": 1,
+        "server_flight": 9,
+        "client_finished": 1,
+        "packets_total": 24
+      },
+      "parts": {
+        "key_exchange": 2336,
+        "keys_signatures": 9884,
+        "certificate_fields": 1032,
+        "tls_framing": 554
+      },
+      "certificate_fields": {
+        "names": 235,
+        "validity": 64,
+        "extensions": 557,
+        "algorithm_ids": 78,
+        "serial_version": 54,
+        "encoding": 44
+      },
+      "tls_framing": {
+        "client_hello_other": 196,
+        "server_hello_other": 90,
+        "encrypted_extensions": 6,
+        "certificate_list": 18,
+        "certificate_verify_header": 8,
+        "finished": 104,
+        "record_layer": 132
+      },
+      "certificates": [
+        {
+          "der": 4250,
+          "public_key": 1312,
+          "signature": 2420,
+          "names": 98,
+          "validity": 32,
+          "extensions": 300,
+          "algorithm_ids": 39,
+          "serial_version": 27,
+          "encoding": 22,
+          "extensions_list": [
+            {
+              "name": "basicConstraints",
+              "bytes": 14
+            },
+            {
+              "name": "keyUsage",
+              "bytes": 16
+            },
+            {
+              "name": "extKeyUsage",
+              "bytes": 21
+            },
+            {
+              "name": "subjectKeyIdentifier",
+              "bytes": 31
+            },
+            {
+              "name": "authorityKeyIdentifier",
+              "bytes": 33
+            },
+            {
+              "name": "subjectAltName",
+              "bytes": 41
+            },
+            {
+              "name": "authorityInfoAccess",
+              "bytes": 63
+            },
+            {
+              "name": "cRLDistributionPoints",
+              "bytes": 52
+            },
+            {
+              "name": "certificatePolicies",
+              "bytes": 21
+            }
+          ],
+          "role": "leaf"
+        },
+        {
+          "der": 4246,
+          "public_key": 1312,
+          "signature": 2420,
+          "names": 137,
+          "validity": 32,
+          "extensions": 257,
+          "algorithm_ids": 39,
+          "serial_version": 27,
+          "encoding": 22,
+          "extensions_list": [
+            {
+              "name": "basicConstraints",
+              "bytes": 20
+            },
+            {
+              "name": "keyUsage",
+              "bytes": 16
+            },
+            {
+              "name": "extKeyUsage",
+              "bytes": 21
+            },
+            {
+              "name": "subjectKeyIdentifier",
+              "bytes": 31
+            },
+            {
+              "name": "authorityKeyIdentifier",
+              "bytes": 33
+            },
+            {
+              "name": "authorityInfoAccess",
+              "bytes": 60
+            },
+            {
+              "name": "cRLDistributionPoints",
+              "bytes": 49
+            },
+            {
+              "name": "certificatePolicies",
+              "bytes": 21
+            }
+          ],
+          "role": "issuing CA"
+        }
+      ],
+      "client_hello_extensions": [
+        {
+          "name": "server_name",
+          "bytes": 24
+        },
+        {
+          "name": "supported_groups",
+          "bytes": 8
+        },
+        {
+          "name": "session_ticket",
+          "bytes": 4
+        },
+        {
+          "name": "encrypt_then_mac",
+          "bytes": 4
+        },
+        {
+          "name": "extended_master_secret",
+          "bytes": 4
+        },
+        {
+          "name": "signature_algorithms",
+          "bytes": 46
+        },
+        {
+          "name": "supported_versions",
+          "bytes": 7
+        },
+        {
+          "name": "psk_key_exchange_modes",
+          "bytes": 6
+        },
+        {
+          "name": "key_share",
+          "bytes": 1226
+        }
+      ],
+      "latency": {
+        "loopback": {
+          "median_ms": 1.01,
+          "p25_ms": 0.947,
+          "p75_ms": 1.226,
+          "with_tcp_median_ms": 1.167,
+          "runs": 200
+        },
+        "rtt": {
+          "median_ms": 51.186,
+          "p25_ms": 51.162,
+          "p75_ms": 51.214,
+          "with_tcp_median_ms": 101.543,
+          "runs": 20,
+          "rtt_ms": 50.0,
+          "server_flight_bursts": 1,
+          "round_trips": 1.02
+        }
+      }
+    },
+    {
+      "id": "hybrid-mldsa65",
+      "label": "X25519MLKEM768 + ML-DSA-65",
+      "kex": "X25519MLKEM768",
+      "cert": "ML-DSA-65",
+      "role": "Fully post-quantum, level 3",
+      "kem_ref": "X25519 + ML-KEM-768",
+      "sig_ref": "ML-DSA-65",
+      "negotiated": {
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "group": "X25519MLKEM768 (0x11ec)",
+        "signature_scheme": "mldsa65 (0x0905)",
+        "verification": "OK"
+      },
+      "bytes": {
+        "client_hello": 1417,
+        "server_flight": 16256,
+        "client_finished": 80,
+        "total": 17753,
+        "ip_total": 19225
+      },
+      "messages": {
+        "client_hello": 1412,
+        "server_hello": 1210,
+        "encrypted_extensions": 6,
+        "certificate": 11572,
+        "certificate_verify": 3317,
+        "server_finished": 52,
+        "client_finished": 52
+      },
+      "segments": {
+        "client_hello": 1,
+        "server_flight": 13,
+        "client_finished": 1,
+        "packets_total": 28
+      },
+      "parts": {
+        "key_exchange": 2336,
+        "keys_signatures": 13831,
+        "certificate_fields": 1032,
+        "tls_framing": 554
+      },
+      "certificate_fields": {
+        "names": 235,
+        "validity": 64,
+        "extensions": 557,
+        "algorithm_ids": 78,
+        "serial_version": 54,
+        "encoding": 44
+      },
+      "tls_framing": {
+        "client_hello_other": 196,
+        "server_hello_other": 90,
+        "encrypted_extensions": 6,
+        "certificate_list": 18,
+        "certificate_verify_header": 8,
+        "finished": 104,
+        "record_layer": 132
+      },
+      "certificates": [
+        {
+          "der": 5779,
+          "public_key": 1952,
+          "signature": 3309,
+          "names": 98,
+          "validity": 32,
+          "extensions": 300,
+          "algorithm_ids": 39,
+          "serial_version": 27,
+          "encoding": 22,
+          "extensions_list": [
+            {
+              "name": "basicConstraints",
+              "bytes": 14
+            },
+            {
+              "name": "keyUsage",
+              "bytes": 16
+            },
+            {
+              "name": "extKeyUsage",
+              "bytes": 21
+            },
+            {
+              "name": "subjectKeyIdentifier",
+              "bytes": 31
+            },
+            {
+              "name": "authorityKeyIdentifier",
+              "bytes": 33
+            },
+            {
+              "name": "subjectAltName",
+              "bytes": 41
+            },
+            {
+              "name": "authorityInfoAccess",
+              "bytes": 63
+            },
+            {
+              "name": "cRLDistributionPoints",
+              "bytes": 52
+            },
+            {
+              "name": "certificatePolicies",
+              "bytes": 21
+            }
+          ],
+          "role": "leaf"
+        },
+        {
+          "der": 5775,
+          "public_key": 1952,
+          "signature": 3309,
+          "names": 137,
+          "validity": 32,
+          "extensions": 257,
+          "algorithm_ids": 39,
+          "serial_version": 27,
+          "encoding": 22,
+          "extensions_list": [
+            {
+              "name": "basicConstraints",
+              "bytes": 20
+            },
+            {
+              "name": "keyUsage",
+              "bytes": 16
+            },
+            {
+              "name": "extKeyUsage",
+              "bytes": 21
+            },
+            {
+              "name": "subjectKeyIdentifier",
+              "bytes": 31
+            },
+            {
+              "name": "authorityKeyIdentifier",
+              "bytes": 33
+            },
+            {
+              "name": "authorityInfoAccess",
+              "bytes": 60
+            },
+            {
+              "name": "cRLDistributionPoints",
+              "bytes": 49
+            },
+            {
+              "name": "certificatePolicies",
+              "bytes": 21
+            }
+          ],
+          "role": "issuing CA"
+        }
+      ],
+      "client_hello_extensions": [
+        {
+          "name": "server_name",
+          "bytes": 24
+        },
+        {
+          "name": "supported_groups",
+          "bytes": 8
+        },
+        {
+          "name": "session_ticket",
+          "bytes": 4
+        },
+        {
+          "name": "encrypt_then_mac",
+          "bytes": 4
+        },
+        {
+          "name": "extended_master_secret",
+          "bytes": 4
+        },
+        {
+          "name": "signature_algorithms",
+          "bytes": 46
+        },
+        {
+          "name": "supported_versions",
+          "bytes": 7
+        },
+        {
+          "name": "psk_key_exchange_modes",
+          "bytes": 6
+        },
+        {
+          "name": "key_share",
+          "bytes": 1226
+        }
+      ],
+      "latency": {
+        "loopback": {
+          "median_ms": 1.346,
+          "p25_ms": 1.199,
+          "p75_ms": 1.711,
+          "with_tcp_median_ms": 1.495,
+          "runs": 200
+        },
+        "rtt": {
+          "median_ms": 100.664,
+          "p25_ms": 100.654,
+          "p75_ms": 100.701,
+          "with_tcp_median_ms": 150.937,
+          "runs": 20,
+          "rtt_ms": 50.0,
+          "server_flight_bursts": 2,
+          "round_trips": 2.01
+        }
+      }
+    },
+    {
+      "id": "hybrid-mldsa87",
+      "label": "X25519MLKEM768 + ML-DSA-87",
+      "kex": "X25519MLKEM768",
+      "cert": "ML-DSA-87",
+      "role": "Fully post-quantum, level 5",
+      "kem_ref": "X25519 + ML-KEM-768",
+      "sig_ref": "ML-DSA-87",
+      "negotiated": {
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "group": "X25519MLKEM768 (0x11ec)",
+        "signature_scheme": "mldsa87 (0x0906)",
+        "verification": "OK"
+      },
+      "bytes": {
+        "client_hello": 1417,
+        "server_flight": 21490,
+        "client_finished": 80,
+        "total": 22987,
+        "ip_total": 25031
+      },
+      "messages": {
+        "client_hello": 1412,
+        "server_hello": 1210,
+        "encrypted_extensions": 6,
+        "certificate": 15488,
+        "certificate_verify": 4635,
+        "server_finished": 52,
+        "client_finished": 52
+      },
+      "segments": {
+        "client_hello": 1,
+        "server_flight": 17,
+        "client_finished": 1,
+        "packets_total": 39
+      },
+      "parts": {
+        "key_exchange": 2336,
+        "keys_signatures": 19065,
+        "certificate_fields": 1032,
+        "tls_framing": 554
+      },
+      "certificate_fields": {
+        "names": 235,
+        "validity": 64,
+        "extensions": 557,
+        "algorithm_ids": 78,
+        "serial_version": 54,
+        "encoding": 44
+      },
+      "tls_framing": {
+        "client_hello_other": 196,
+        "server_hello_other": 90,
+        "encrypted_extensions": 6,
+        "certificate_list": 18,
+        "certificate_verify_header": 8,
+        "finished": 104,
+        "record_layer": 132
+      },
+      "certificates": [
+        {
+          "der": 7737,
+          "public_key": 2592,
+          "signature": 4627,
+          "names": 98,
+          "validity": 32,
+          "extensions": 300,
+          "algorithm_ids": 39,
+          "serial_version": 27,
+          "encoding": 22,
+          "extensions_list": [
+            {
+              "name": "basicConstraints",
+              "bytes": 14
+            },
+            {
+              "name": "keyUsage",
+              "bytes": 16
+            },
+            {
+              "name": "extKeyUsage",
+              "bytes": 21
+            },
+            {
+              "name": "subjectKeyIdentifier",
+              "bytes": 31
+            },
+            {
+              "name": "authorityKeyIdentifier",
+              "bytes": 33
+            },
+            {
+              "name": "subjectAltName",
+              "bytes": 41
+            },
+            {
+              "name": "authorityInfoAccess",
+              "bytes": 63
+            },
+            {
+              "name": "cRLDistributionPoints",
+              "bytes": 52
+            },
+            {
+              "name": "certificatePolicies",
+              "bytes": 21
+            }
+          ],
+          "role": "leaf"
+        },
+        {
+          "der": 7733,
+          "public_key": 2592,
+          "signature": 4627,
+          "names": 137,
+          "validity": 32,
+          "extensions": 257,
+          "algorithm_ids": 39,
+          "serial_version": 27,
+          "encoding": 22,
+          "extensions_list": [
+            {
+              "name": "basicConstraints",
+              "bytes": 20
+            },
+            {
+              "name": "keyUsage",
+              "bytes": 16
+            },
+            {
+              "name": "extKeyUsage",
+              "bytes": 21
+            },
+            {
+              "name": "subjectKeyIdentifier",
+              "bytes": 31
+            },
+            {
+              "name": "authorityKeyIdentifier",
+              "bytes": 33
+            },
+            {
+              "name": "authorityInfoAccess",
+              "bytes": 60
+            },
+            {
+              "name": "cRLDistributionPoints",
+              "bytes": 49
+            },
+            {
+              "name": "certificatePolicies",
+              "bytes": 21
+            }
+          ],
+          "role": "issuing CA"
+        }
+      ],
+      "client_hello_extensions": [
+        {
+          "name": "server_name",
+          "bytes": 24
+        },
+        {
+          "name": "supported_groups",
+          "bytes": 8
+        },
+        {
+          "name": "session_ticket",
+          "bytes": 4
+        },
+        {
+          "name": "encrypt_then_mac",
+          "bytes": 4
+        },
+        {
+          "name": "extended_master_secret",
+          "bytes": 4
+        },
+        {
+          "name": "signature_algorithms",
+          "bytes": 46
+        },
+        {
+          "name": "supported_versions",
+          "bytes": 7
+        },
+        {
+          "name": "psk_key_exchange_modes",
+          "bytes": 6
+        },
+        {
+          "name": "key_share",
+          "bytes": 1226
+        }
+      ],
+      "latency": {
+        "loopback": {
+          "median_ms": 1.599,
+          "p25_ms": 1.375,
+          "p75_ms": 1.97,
+          "with_tcp_median_ms": 1.748,
+          "runs": 200
+        },
+        "rtt": {
+          "median_ms": 101.48,
+          "p25_ms": 101.454,
+          "p75_ms": 101.53,
+          "with_tcp_median_ms": 151.776,
+          "runs": 20,
+          "rtt_ms": 50.0,
+          "server_flight_bursts": 2,
+          "round_trips": 2.03
+        }
+      }
+    }
+  ],
+  "default_client_hello": {
+    "bytes": 1475,
+    "segments": 2,
+    "key_shares": [
+      {
+        "group": "X25519MLKEM768",
+        "bytes": 1216
+      },
+      {
+        "group": "X25519",
+        "bytes": 32
+      }
+    ],
+    "groups_offered": 8
+  }
+}
