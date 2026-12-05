@@ -392,8 +392,8 @@ function renderTiles() {
   if (span && x && mk && rsa) {
     const a = OPS.kem[3].get(mk);
     const b = OPS.kem[3].get(x);
-    const verdict = a < b * 0.87 ? "faster than" : a > b * 1.15 ? "slower than" : "about as fast as";
-    span.textContent = `In this run a full ML-KEM-768 exchange took ${fmtTime(a)} against ${fmtTime(b)} for X25519 (${verdict}), while generating one RSA-2048 key took ${fmtTime(t(rsa, "keygen"))}.`;
+    const verdict = a < b * 0.87 ? `${fmtRatio(b / a)} faster than` : a > b * 1.15 ? `${fmtRatio(a / b)} slower than` : "about as fast as";
+    span.textContent = `In this run a full ML-KEM-768 exchange took ${fmtTime(a)}, ${verdict} X25519 (${fmtTime(b)}), while generating one RSA-2048 key took ${fmtTime(t(rsa, "keygen"))}.`;
   }
 }
 
