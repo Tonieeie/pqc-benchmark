@@ -24,6 +24,7 @@
         <a href="#anatomy">Anatomy</a>
         <a href="#speed">Speed</a>
         <a href="#tls">TLS</a>
+        <a href="#handshake">Real handshake</a>
         <a href="#method">Method</a>
       </div>
       <button class="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch light / dark">
@@ -249,11 +250,112 @@
         </figcaption>
         <div class="chart" id="tls-chart"></div>
         <ul class="status" id="tls-status"></ul>
-        <p class="fig-note">Only the cryptographic parts are counted; names, extensions and other certificate fields add
-          a few kilobytes more. One packet carries about 1,460 bytes of TCP payload, and servers commonly start with an
+        <p class="fig-note">Only the cryptographic parts are counted; names, extensions, other certificate fields and TLS's
+          own framing add about 1.6 KB more (<a href="#handshake">measured in section 6</a>), and real certificates'
+          Certificate Transparency data a little more. One packet carries about 1,460 bytes of TCP payload, and servers commonly start with an
           initial congestion window of 10 packets (RFC 6928). Past that, the server has to wait for the client's
           acknowledgement before sending the rest: an extra round trip.</p>
       </figure>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="handshake" class="section">
+      <h2>6. A real handshake, measured</h2>
+      <p class="prose">
+        The calculator above counts only keys and signatures. To see everything else, I ran real TLS 1.3
+        handshakes: OpenSSL 3.5's <code>s_server</code> and <code>s_client</code> on a Linux machine in GitHub Actions,
+        the server presenting a leaf certificate and an issuing CA certificate, as a public website does, and every
+        byte captured with <code>tcpdump</code>. OpenSSL 3.5 supports ML-KEM, ML-DSA and the hybrid
+        <code>X25519MLKEM768</code> group natively, so no plug-ins were needed.
+      </p>
+      <p class="loading" id="hs-loading">Loading handshake measurements…</p>
+
+      <div id="hs-body" hidden>
+        <div class="controls" role="group" aria-label="Handshake size chart options">
+          <div class="seg" data-control="hs-scale" role="radiogroup" aria-label="Show">
+            <button type="button" role="radio" data-value="bytes">Bytes</button>
+            <button type="button" role="radio" data-value="share">Share of the handshake</button>
+          </div>
+        </div>
+        <figure class="figure">
+          <figcaption>
+            <span class="fig-title" id="hs-title">Bytes in the whole handshake, both directions</span>
+            <span class="legend" id="hs-legend"></span>
+          </figcaption>
+          <div class="chart" id="hs-chart"></div>
+          <p class="fig-note" id="hs-note"></p>
+        </figure>
+
+        <h3 class="table-title">What the estimate leaves out</h3>
+        <div class="controls" role="group" aria-label="Breakdown options">
+          <label class="select">Combination
+            <select data-control="hs-pick"></select>
+          </label>
+        </div>
+        <div class="anatomy-grid hs-grid">
+          <figure class="figure"><div id="hs-certs"></div></figure>
+          <figure class="figure"><div id="hs-framing"></div></figure>
+        </div>
+        <p class="fig-note" id="hs-fixed"></p>
+
+        <h3 class="table-title">Does it cost a round trip?</h3>
+        <p class="prose">
+          A server may send only about 10 packets before it has to wait for the client's acknowledgement. To see
+          whether that bites, the same handshakes were repeated with every packet delayed so that a round trip (RTT)
+          takes <span data-fill="hs-rtt">50</span>&nbsp;ms, typical between two cities on the same continent.
+        </p>
+        <div class="controls" role="group" aria-label="Handshake time options">
+          <div class="seg" data-control="hs-time" role="radiogroup" aria-label="Network"></div>
+        </div>
+        <figure class="figure">
+          <figcaption>
+            <span class="fig-title" id="hs-time-title">Handshake time, median</span>
+            <span class="legend" id="hs-time-legend"></span>
+          </figcaption>
+          <div class="chart" id="hs-time-chart"></div>
+          <ul class="status" id="hs-status"></ul>
+          <p class="fig-note" id="hs-time-note"></p>
+        </figure>
+
+        <details class="explain">
+          <summary>Why is the real handshake bigger than the estimate?</summary>
+          <p><strong>Certificates are more than a key and a signature.</strong> Each one also carries the issuer's
+            and subject's names, a validity period, a serial number, three algorithm identifiers and extensions: the
+            host names it covers, what the key may be used for, where to fetch the issuing certificate and the
+            revocation list, the policy it was issued under. That is about 500 bytes per certificate whatever the
+            algorithm. Public certificates also embed two or three Certificate Transparency signatures, which these
+            demo certificates leave out, since they need a real CT log.</p>
+          <p><strong>DER encoding.</strong> Certificates are ASN.1 structures, and every field has a tag and a length
+            in front of it. An ECDSA signature is not stored as the 64-byte <code>r‖s</code> the calculator counts, but
+            as two DER integers, 70 to 72 bytes.</p>
+          <p><strong>The rest of TLS.</strong> The ClientHello also carries a random value, a session ID, the cipher
+            suites and extensions such as the server name and the list of signature algorithms the client accepts.
+            Both sides send a Finished message, every record has a 5-byte header, every encrypted record a 16-byte
+            authentication tag, and a ChangeCipherSpec record is sent for compatibility with old middleboxes.</p>
+          <p>This overhead hardly changes between algorithms, about 1.6 KB in every combination measured. With
+            classical algorithms it is four-fifths of the handshake; with ML-DSA, about a tenth.</p>
+        </details>
+        <details class="explain">
+          <summary>How it was measured</summary>
+          <p>For each combination the script issues a root → issuing CA → leaf chain with one algorithm throughout
+            and starts <code>openssl s_server</code> with the leaf and issuing CA certificates, limited to TLS 1.3 and
+            one key-exchange group. <code>openssl s_client</code> connects to 127.0.0.1, checks the chain against the
+            root and the host name, and exits after the handshake. Session tickets are turned off, so only the
+            handshake is on the wire.</p>
+          <p>Everything after the ServerHello is encrypted, so the capture alone cannot show the certificates.
+            <code>s_client -msg</code> prints every handshake message after decryption; the script parses those,
+            checks that the hellos match the capture byte for byte and that the encrypted records add up, and fails
+            if any size differs from FIPS 203 / 204. The loopback interface was set to a 1,500-byte MTU with
+            segmentation offload off, so the packet counts are those of an Ethernet path. Times run from the
+            ClientHello leaving the client to the client's Finished, the median of
+            <span data-fill="hs-runs">200</span> handshakes.</p>
+          <p>Steps, commands and the pitfalls hit along the way are in
+            <a href="https://github.com/Tonieeie/pqc-benchmark/tree/main/tls-demo">tls-demo/README.md</a>.</p>
+        </details>
+
+        <h3 class="table-title">All handshake measurements</h3>
+        <div class="table-wrap"><table class="data" id="table-hs"></table></div>
+      </div>
     </section>
 
     <!-- ============================================================ -->
@@ -264,11 +366,11 @@
           than X25519, and far faster than RSA.</span> What grows is the number of bytes, and bytes are what break
           packet limits, constrained devices, smart cards and old protocols with fixed-size fields.</li>
         <li><strong>Key exchange is the easy part.</strong> Hybrid X25519 + ML-KEM-768 adds about 2.2 KB to a
-          handshake. It is already on by default in major browsers, though the larger ClientHello no longer fits in one
-          packet and exposed bugs in some servers and middleboxes.</li>
+          handshake. It is already on by default in major browsers, though a browser's larger ClientHello no longer
+          fits in one packet and exposed bugs in some servers and middleboxes.</li>
         <li><strong>Signatures are the hard part.</strong> A certificate chain carries several public keys and
-          signatures, so ML-DSA's size is paid four or five times per handshake. This is why post-quantum certificates
-          are still being worked out.</li>
+          signatures, so ML-DSA's size is paid four or five times per handshake. <span data-fill="take-hs">This is why
+          post-quantum certificates are still being worked out.</span></li>
         <li><strong>Hybrids are insurance.</strong> Running X25519 next to ML-KEM keeps the connection secure as long as
           either one holds. Lattice schemes are young compared with RSA, so most deployments start hybrid.</li>
         <li><strong>Not all post-quantum cryptography is lattices.</strong> SLH-DSA relies only on hash functions:
@@ -306,7 +408,8 @@
           <p class="small">Your numbers will differ by machine; the ratios between algorithms are what carries over.
             Reproduce with <code>docker build -t pqc-benchmark .</code> and
             <code>docker run --rm -v "$PWD/results:/app/results" pqc-benchmark</code>.</p>
-          <p class="small"><a href="data/results.json" download>Download the raw results (JSON)</a></p>
+          <p class="small"><a href="data/results.json" download>Download the raw results (JSON)</a> and the
+            <a href="data/tls.json" download>TLS handshake measurements (JSON)</a></p>
         </div>
       </div>
 
