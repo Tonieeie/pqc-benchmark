@@ -166,8 +166,10 @@ class Capture:
     """tcpdump on the loopback interface for one TCP port."""
 
     def __init__(self, tcpdump, pcap, port):
-        self.cmd = [tcpdump, "-i", "lo", "-n", "-s", "0", "-U", "--time-stamp-precision=nano",
-                    "-w", str(pcap), f"tcp port {port}"]
+        # --immediate-mode: without it libpcap hands packets over in blocks every second or so,
+        # and whatever is still in the kernel buffer when tcpdump is stopped is lost.
+        self.cmd = [tcpdump, "-i", "lo", "-n", "-s", "0", "-U", "--immediate-mode",
+                    "--time-stamp-precision=nano", "-w", str(pcap), f"tcp port {port}"]
         self.log_path = pcap.with_suffix(".tcpdump.txt")
 
     def __enter__(self):
@@ -180,7 +182,7 @@ class Capture:
         return self
 
     def __exit__(self, *exc):
-        time.sleep(0.5)  # let the last packets reach the capture buffer
+        time.sleep(1.0)  # let the last packets reach the capture file
         self.proc.send_signal(signal.SIGINT)
         self.proc.wait(10)
         self.log.close()
@@ -312,12 +314,21 @@ def segments_between(segs, a, b):
 
 
 def connections(packets, port):
-    conns = {}
+    # Group by client port, but start a new connection at every new SYN: on loopback Linux
+    # reuses ports still in TIME_WAIT (net.ipv4.tcp_tw_reuse = 2), so one port can carry
+    # several consecutive connections in a single capture.
+    conns, current = [], {}
     for p in packets:
         client_port = p["sport"] if p["dport"] == port else p["dport"]
-        conns.setdefault(client_port, []).append(p)
+        new_syn = p["dport"] == port and p["flags"] & SYN and not p["flags"] & ACK
+        cur = current.get(client_port)
+        if cur is None or (new_syn and cur[0]["seq"] != p["seq"]):
+            cur = current[client_port] = [p]
+            conns.append(cur)
+        else:
+            cur.append(p)
     out = []
-    for pkts in conns.values():
+    for pkts in conns:
         try:
             out.append(analyse_connection(pkts, port))
         except Exception as e:  # noqa: BLE001 - report and continue; the caller checks the count
