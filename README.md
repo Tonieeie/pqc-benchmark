@@ -21,12 +21,16 @@ question for that migration: *what does switching cost, in bytes and in time?*
 | Signature | ECDSA P-256: 64 B | ML-DSA-65: 3,309 B | **52×** |
 | Signing public key | ECDSA P-256: 65 B | ML-DSA-65: 1,952 B | 30× |
 | Public-key bytes in a TLS 1.3 handshake¹ | X25519 + ECDSA: 514 B | X25519+ML-KEM-768 + ML-DSA-65: 22,785 B | 44× |
+| Full key exchange (keygen + encaps + decaps)² | X25519: 150 µs | ML-KEM-768: 61 µs | **2.5× faster** |
+| Sign / verify² | Ed25519: 36 / 115 µs | ML-DSA-65: 121 / 57 µs | 3.4× slower / 2× faster |
 
 ¹ Key shares, two certificates (2 public keys + 2 signatures), CertificateVerify and two Certificate Transparency
 signatures. Other certificate fields not counted.
+² Median on a GitHub Actions runner (AMD EPYC 7763, ubuntu-24.04), liboqs 0.16.0 with AVX2, OpenSSL via
+`cryptography`, all called from Python. Absolute times vary by machine; the ratios are what carries over.
 
-- **Size, not speed, is the cost.** ML-KEM runs in tens of microseconds, in the same range as X25519 and far
-  faster than RSA key generation. What grows is the number of bytes, which is what breaks packet limits,
+- **Size, not speed, is the cost.** ML-KEM is fast: a full ML-KEM-768 exchange took 61 µs, less than half of
+  X25519's 150 µs and a tiny fraction of RSA-2048 key generation (about 40 ms). What grows is the number of bytes, which is what breaks packet limits,
   constrained devices and protocols with fixed-size fields.
 - **Key exchange is the easy part.** Hybrid X25519 + ML-KEM-768 adds about 2.2 KB per handshake and is already
   on by default in major browsers.
@@ -34,7 +38,7 @@ signatures. Other certificate fields not counted.
   server's handshake past TCP's typical 10-packet initial window, which costs an extra round trip.
 - Every measured size is checked against the parameter sets in FIPS 203 / 204 / 205; the run fails if any differ.
 
-Timings depend on the machine; see the live page for the latest run and the spread across runs.
+See the live page for every algorithm, the spread across runs, and the machine details.
 
 ## What the page shows
 
