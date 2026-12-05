@@ -21,6 +21,8 @@ question for that migration: *what does switching cost, in bytes and in time?*
 | Signature | ECDSA P-256: 64 B | ML-DSA-65: 3,309 B | **52×** |
 | Signing public key | ECDSA P-256: 65 B | ML-DSA-65: 1,952 B | 30× |
 | Public-key bytes in a TLS 1.3 handshake¹ | X25519 + ECDSA: 514 B | X25519+ML-KEM-768 + ML-DSA-65: 22,785 B | 44× |
+| Whole TLS 1.3 handshake, measured³ | X25519 + ECDSA: 2,002 B | X25519MLKEM768 + ML-DSA-65: 17,753 B | 8.9× |
+| Handshake time with a 50 ms round trip³ | 51 ms (1 round trip) | 101 ms (2 round trips) | **+1 round trip** |
 | Full key exchange (keygen + encaps + decaps)² | X25519: 150 µs | ML-KEM-768: 61 µs | **2.5× faster** |
 | Sign / verify² | Ed25519: 36 / 115 µs | ML-DSA-65: 121 / 57 µs | 3.4× slower / 2× faster |
 
@@ -28,6 +30,8 @@ question for that migration: *what does switching cost, in bytes and in time?*
 signatures. Other certificate fields not counted.
 ² Median on a GitHub Actions runner (AMD EPYC 7763, ubuntu-24.04), liboqs 0.16.0 with AVX2, OpenSSL via
 `cryptography`, all called from Python. Absolute times vary by machine; the ratios are what carries over.
+³ Real handshakes between OpenSSL 3.5 `s_server` and `s_client`, leaf + issuing CA chain, no Certificate
+Transparency signatures, captured with tcpdump. See [Real handshakes](#real-handshakes-measured-on-the-wire).
 
 - **Size, not speed, is the cost.** ML-KEM is fast: a full ML-KEM-768 exchange took 61 µs, less than half of
   X25519's 150 µs and a tiny fraction of RSA-2048 key generation (about 40 ms). What grows is the number of bytes, which is what breaks packet limits,
@@ -35,10 +39,43 @@ signatures. Other certificate fields not counted.
 - **Key exchange is the easy part.** Hybrid X25519 + ML-KEM-768 adds about 2.2 KB per handshake and is already
   on by default in major browsers.
 - **Signatures are the hard part.** A certificate chain carries several keys and signatures, so ML-DSA pushes the
-  server's handshake past TCP's typical 10-packet initial window, which costs an extra round trip.
+  server's handshake past TCP's typical 10-packet initial window, which costs an extra round trip. Measured: with
+  ML-DSA-65 the server's first flight is 13 packets, and the handshake took 101 ms instead of 51 ms over a 50 ms
+  round trip.
 - Every measured size is checked against the parameter sets in FIPS 203 / 204 / 205; the run fails if any differ.
 
 See the live page for every algorithm, the spread across runs, and the machine details.
+
+## Real handshakes, measured on the wire
+
+The size benchmark only adds up keys and signatures. As a second step I ran real TLS 1.3 handshakes with
+OpenSSL 3.5, which supports ML-KEM, ML-DSA and the hybrid `X25519MLKEM768` group natively: `s_server` with a
+root → issuing CA → leaf chain, `s_client` verifying it, on a Linux machine in GitHub Actions, every byte
+captured with tcpdump and the encrypted messages read through `s_client -msg`. The code, every step and the
+pitfalls are in [`tls-demo/`](tls-demo/README.md).
+
+| Key exchange + certificates | Whole handshake | Calculator estimate | Server's first flight | 50 ms RTT |
+|---|---:|---:|---:|---:|
+| X25519 + ECDSA P-256 | 2,002 B | 386 B (19%) | 2 packets | 51 ms |
+| X25519 + RSA-2048 | 2,978 B | 1,372 B (46%) | 2 packets | 51 ms |
+| X25519MLKEM768 + ECDSA P-256 | 4,265 B | 2,658 B (62%) | 2 packets | 51 ms |
+| X25519MLKEM768 + ML-DSA-44 | 13,806 B | 12,220 B (89%) | 9 packets | 51 ms |
+| X25519MLKEM768 + ML-DSA-65 | 17,753 B | 16,167 B (91%) | 13 packets | 101 ms |
+| X25519MLKEM768 + ML-DSA-87 | 22,987 B | 21,401 B (93%) | 17 packets | 101 ms |
+
+- **The calculator is exact for what it counts**, and everything it leaves out (names, validity, extensions,
+  algorithm identifiers and DER encoding in two certificates, plus TLS's own messages and framing) is about
+  **1.6 KB, whatever the algorithm**. So the cryptography is a fifth of a classical handshake and 90% of a
+  post-quantum one.
+- **Hybrid key exchange is cheap**: +2.3 KB, and still one round trip. Offering X25519MLKEM768 alone, OpenSSL's
+  ClientHello is 1,417 bytes and fits in one packet; OpenSSL 3.5's default adds an X25519 share as a fallback and
+  needs two (1,475 bytes).
+- **ML-DSA certificates cost a round trip.** ML-DSA-44 just fits in the server's 10-packet initial window; ML-DSA-65
+  and -87 overflow it, the server waits for an acknowledgement, and the handshake takes two round trips. Real
+  certificates also carry Certificate Transparency signatures; if those were ML-DSA too, ML-DSA-44 would overflow
+  as well.
+- CPU time is not the problem: over loopback a full ML-DSA-65 handshake took 1.3 ms against 0.7 ms for
+  X25519 + ECDSA.
 
 ## What the page shows
 
@@ -49,7 +86,9 @@ See the live page for every algorithm, the spread across runs, and the machine d
 4. **Speed**: median time for key generation, encapsulation/signing and decapsulation/verification.
 5. **TLS calculator**: pick a key exchange and a signature scheme and see the handshake size against packet and
    congestion-window limits.
-6. **Method and full data tables.**
+6. **A real handshake**: measured bytes against the calculator's estimate, what the estimate leaves out, and
+   handshake times with and without a 50 ms round trip.
+7. **Method and full data tables.**
 
 ## Algorithms
 
@@ -84,6 +123,9 @@ python benchmark/bench.py --out results/results.json   # add --quick for a short
 
 To view the page locally: `python -m http.server --directory docs`, then open http://localhost:8000.
 
+The real-handshake demo needs Linux, OpenSSL 3.5 or later and tcpdump; the easiest way is the "TLS handshake demo"
+workflow in the Actions tab. To run it by hand, see [`tls-demo/README.md`](tls-demo/README.md#run-it-yourself).
+
 ## Method and caveats
 
 - Post-quantum algorithms: liboqs 0.16.0 via `liboqs-python`. Classical algorithms: OpenSSL via `cryptography`.
@@ -108,10 +150,14 @@ generation arithmetic. Decapsulation is deterministic, so it was unaffected. Tha
 ```
 benchmark/bench.py        the benchmark (sizes, timings, checks against FIPS parameter sets)
 Dockerfile                reproducible environment: liboqs + liboqs-python + cryptography
+tls-demo/handshake.py     real TLS 1.3 handshakes with OpenSSL 3.5: capture, parse, check, write JSON
+tls-demo/make-certs.sh    root -> issuing CA -> leaf chains (ECDSA, RSA, ML-DSA)
+.github/workflows/        the benchmark and the handshake demo, run on GitHub Actions
 NOTES.zh-CN.md            study notes in Chinese: why every number looks the way it does
 results/                  raw JSON output of each run
 docs/                     the interactive page (plain HTML, CSS and JavaScript, no dependencies)
 docs/data/results.json    the run the page shows
+docs/data/tls.json        the handshake measurements the page shows
 ```
 
 ## References
@@ -119,6 +165,8 @@ docs/data/results.json    the run the page shows
 - NIST [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final) (ML-KEM), [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) (ML-DSA), [FIPS 205](https://csrc.nist.gov/pubs/fips/205/final) (SLH-DSA)
 - Australian Signals Directorate, [Planning for post-quantum cryptography](https://www.cyber.gov.au/business-government/secure-design/planning-for-post-quantum-cryptography)
 - IETF draft, [Hybrid ECDHE-MLKEM key agreement for TLS 1.3](https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/)
+- IETF draft, [Use of ML-DSA in TLS 1.3](https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/); RFC 6928, [Increasing TCP's Initial Window](https://www.rfc-editor.org/rfc/rfc6928)
+- [OpenSSL 3.5](https://www.openssl.org/) (`s_server`, `s_client`), [tcpdump](https://www.tcpdump.org/)
 - Open Quantum Safe: [liboqs](https://github.com/open-quantum-safe/liboqs), [liboqs-python](https://github.com/open-quantum-safe/liboqs-python)
 
 ## License
