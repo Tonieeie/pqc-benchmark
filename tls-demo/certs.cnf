@@ -1,0 +1,37 @@
+# Certificate profiles for the demo chain: root CA -> issuing CA -> server (leaf).
+# Modelled on a public web PKI chain (Let's Encrypt style): the same extensions,
+# except the embedded Certificate Transparency SCTs, which need a real CT log.
+# Used by make-certs.sh; every chain uses one algorithm from root to leaf.
+
+[req]
+distinguished_name = dn
+prompt             = no
+
+[dn]
+# Subjects are passed with -subj.
+
+[root_ext]
+basicConstraints     = critical, CA:TRUE
+keyUsage             = critical, keyCertSign, cRLSign
+subjectKeyIdentifier = hash
+
+[issuing_ext]
+basicConstraints       = critical, CA:TRUE, pathlen:0
+keyUsage               = critical, digitalSignature, keyCertSign, cRLSign
+extendedKeyUsage       = serverAuth
+subjectKeyIdentifier   = hash
+authorityKeyIdentifier = keyid:always
+authorityInfoAccess    = caIssuers;URI:http://ca.example.net/root.der
+crlDistributionPoints  = URI:http://ca.example.net/root.crl
+certificatePolicies    = 2.23.140.1.2.1
+
+[leaf_ext]
+basicConstraints       = critical, CA:FALSE
+keyUsage               = critical, digitalSignature
+extendedKeyUsage       = serverAuth
+subjectKeyIdentifier   = hash
+authorityKeyIdentifier = keyid:always
+subjectAltName         = DNS:www.example.com, DNS:example.com
+authorityInfoAccess    = caIssuers;URI:http://ca.example.net/issuing.der
+crlDistributionPoints  = URI:http://ca.example.net/issuing.crl
+certificatePolicies    = 2.23.140.1.2.1
