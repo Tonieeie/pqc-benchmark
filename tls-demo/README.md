@@ -111,11 +111,15 @@ from the Actions tab: with "commit" ticked it updates `docs/data/tls.json` and t
    when tcpdump is stopped is thrown away. Immediate mode and a one-second pause before stopping fixed it.
 7. **Ports are reused.** On loopback Linux may reuse a client port still in TIME_WAIT
    (`net.ipv4.tcp_tw_reuse = 2`), so connections are split at every new SYN, not just by port.
-8. **`s_server` stops when its input ends.** It treats end-of-file on stdin as "quit" (`apps/s_server.c`), so
+8. **"Address already in use", once in four runs.** The servers first listened on ports 44330 and up, inside
+   Linux's ephemeral range (32768–60999) from which clients take their ports. After 1,400 handshakes one of those
+   ports was still held by a client connection in TIME_WAIT, and `s_server` could not bind it. The servers now use
+   ports from 4430, outside that range.
+9. **`s_server` stops when its input ends.** It treats end-of-file on stdin as "quit" (`apps/s_server.c`), so
    with stdin from `/dev/null` it would quit during the first connection. The script keeps its stdin an open pipe that is never
    written to. (On Windows, `s_server` polls stdin instead and took the pipe as finished straight away, so a quick
    local test there failed.)
-9. **Is Nagle's algorithm distorting the timings?** `s_client` turns it off, `s_server` does not
+10. **Is Nagle's algorithm distorting the timings?** `s_client` turns it off, `s_server` does not
    (`apps/lib/s_socket.c`), and the server writes a large flight in 4 KB pieces, so a partial last packet could in
    theory wait for an acknowledgement. To check, I built a second `s_server` with `TCP_NODELAY` and repeated the
    50 ms runs: all seven medians agreed within 0.1 ms, and ML-DSA-44's 9 packets left in one burst either way. The

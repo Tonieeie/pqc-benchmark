@@ -30,7 +30,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SERVER_NAME = "www.example.com"
-BASE_PORT = 44330
+# Below Linux's ephemeral range (32768-60999): a port in that range may still be held by an
+# earlier client connection in TIME_WAIT, and s_server then fails with "Address already in use".
+BASE_PORT = 4430
 
 # Combinations to measure. kem_ref / sig_ref name the rows of docs/data/results.json that the
 # page's TLS calculator uses, so the page can put the estimate next to the measurement.
