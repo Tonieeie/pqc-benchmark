@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T12:23:39+00:00",
-  "duration_s": 68.1,
+  "generated_at": "2026-12-05T12:59:11+00:00",
+  "duration_s": 62.8,
   "settings": {
     "min_time_s": 1.0,
     "min_iters": 15,
@@ -10,15 +10,15 @@
     "quick": false
   },
   "environment": {
-    "cpu": "12th Gen Intel(R) Core(TM) i7-12700KF",
-    "cpu_count": 20,
-    "os": "Windows-10-10.0.26300-SP0",
-    "python": "3.11.9",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cpu_count": 4,
+    "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "python": "3.12.16",
     "liboqs": "0.16.0",
     "liboqs_python": "0.16.0.2",
     "cryptography": "51.0.1",
     "openssl": "OpenSSL 4.1.1 1 Dec 2026",
-    "note": "Windows 11 PC; liboqs 0.16.0 built with Zig: portable C (no AVX2), Windows system RNG"
+    "note": "GitHub Actions, ubuntu-24.04 runner"
   },
   "kem": [
     {
@@ -32,28 +32,28 @@
       "implementation": "OpenSSL via cryptography",
       "sizes": {
         "public_key": 270,
-        "secret_key": 1193,
+        "secret_key": 1192,
         "ciphertext": 256,
         "shared_secret": 32
       },
       "timings": {
         "keygen": {
-          "median_us": 27006.0,
-          "p25_us": 19442.575,
-          "p75_us": 40069.0,
-          "iterations": 30
+          "median_us": 40632.42,
+          "p25_us": 28043.335,
+          "p75_us": 76815.344,
+          "iterations": 21
         },
         "encaps": {
-          "median_us": 17.2,
-          "p25_us": 16.9,
-          "p75_us": 18.3,
+          "median_us": 26.189,
+          "p25_us": 26.069,
+          "p75_us": 26.279,
           "iterations": 20000
         },
         "decaps": {
-          "median_us": 419.1,
-          "p25_us": 410.5,
-          "p75_us": 448.175,
-          "iterations": 2140
+          "median_us": 658.435,
+          "p25_us": 653.133,
+          "p75_us": 660.972,
+          "iterations": 1496
         }
       }
     },
@@ -68,28 +68,28 @@
       "implementation": "OpenSSL via cryptography",
       "sizes": {
         "public_key": 398,
-        "secret_key": 1769,
+        "secret_key": 1766,
         "ciphertext": 384,
         "shared_secret": 32
       },
       "timings": {
         "keygen": {
-          "median_us": 117990.0,
-          "p25_us": 87892.5,
-          "p75_us": 162124.0,
+          "median_us": 167668.995,
+          "p25_us": 105767.703,
+          "p75_us": 294960.499,
           "iterations": 15
         },
         "encaps": {
-          "median_us": 32.1,
-          "p25_us": 31.6,
-          "p75_us": 33.9,
+          "median_us": 47.289,
+          "p25_us": 47.248,
+          "p75_us": 47.359,
           "iterations": 20000
         },
         "decaps": {
-          "median_us": 1315.35,
-          "p25_us": 1279.675,
-          "p75_us": 1416.1,
-          "iterations": 718
+          "median_us": 1998.174,
+          "p25_us": 1995.689,
+          "p75_us": 2003.634,
+          "iterations": 495
         }
       }
     },
@@ -110,22 +110,22 @@
       },
       "timings": {
         "keygen": {
-          "median_us": 13.8,
-          "p25_us": 11.4,
-          "p75_us": 17.4,
+          "median_us": 14.818,
+          "p25_us": 14.778,
+          "p75_us": 14.858,
           "iterations": 20000
         },
         "encaps": {
-          "median_us": 61.1,
-          "p25_us": 55.6,
-          "p75_us": 77.3,
-          "iterations": 13860
+          "median_us": 79.548,
+          "p25_us": 79.358,
+          "p75_us": 80.33,
+          "iterations": 12257
         },
         "decaps": {
-          "median_us": 46.1,
-          "p25_us": 44.8,
-          "p75_us": 51.7,
-          "iterations": 18680
+          "median_us": 63.959,
+          "p25_us": 63.819,
+          "p75_us": 64.16,
+          "iterations": 15329
         }
       }
     },
@@ -146,21 +146,21 @@
       },
       "timings": {
         "keygen": {
-          "median_us": 28.8,
-          "p25_us": 28.0,
-          "p75_us": 31.9,
+          "median_us": 37.98,
+          "p25_us": 37.931,
+          "p75_us": 38.031,
           "iterations": 20000
         },
         "encaps": {
-          "median_us": 53.6,
-          "p25_us": 52.3,
-          "p75_us": 58.2,
-          "iterations": 16125
+          "median_us": 75.171,
+          "p25_us": 75.071,
+          "p75_us": 75.261,
+          "iterations": 13108
         },
         "decaps": {
-          "median_us": 24.2,
-          "p25_us": 23.9,
-          "p75_us": 25.1,
+          "median_us": 37.18,
+          "p25_us": 37.16,
+          "p75_us": 37.209,
           "iterations": 20000
         }
       }
@@ -182,21 +182,21 @@
       },
       "timings": {
         "keygen": {
-          "median_us": 120.6,
-          "p25_us": 113.7,
-          "p75_us": 141.6,
-          "iterations": 6777
+          "median_us": 12.564,
+          "p25_us": 12.523,
+          "p75_us": 12.623,
+          "iterations": 20000
         },
         "encaps": {
-          "median_us": 130.0,
-          "p25_us": 117.0,
-          "p75_us": 181.025,
-          "iterations": 6134
+          "median_us": 14.728,
+          "p25_us": 14.688,
+          "p75_us": 14.787,
+          "iterations": 20000
         },
         "decaps": {
-          "median_us": 16.6,
-          "p25_us": 16.3,
-          "p75_us": 18.2,
+          "median_us": 15.098,
+          "p25_us": 15.029,
+          "p75_us": 15.239,
           "iterations": 20000
         }
       },
@@ -219,21 +219,21 @@
       },
       "timings": {
         "keygen": {
-          "median_us": 127.5,
-          "p25_us": 121.1,
-          "p75_us": 149.0,
-          "iterations": 6615
+          "median_us": 18.484,
+          "p25_us": 18.434,
+          "p75_us": 18.564,
+          "iterations": 20000
         },
         "encaps": {
-          "median_us": 126.3,
-          "p25_us": 119.9,
-          "p75_us": 145.675,
-          "iterations": 6560
+          "median_us": 20.418,
+          "p25_us": 20.358,
+          "p75_us": 20.499,
+          "iterations": 20000
         },
         "decaps": {
-          "median_us": 24.0,
-          "p25_us": 23.7,
-          "p75_us": 25.1,
+          "median_us": 21.69,
+          "p25_us": 21.65,
+          "p75_us": 21.741,
           "iterations": 20000
         }
       },
@@ -256,21 +256,21 @@
       },
       "timings": {
         "keygen": {
-          "median_us": 146.4,
-          "p25_us": 134.9,
-          "p75_us": 196.9,
-          "iterations": 5520
+          "median_us": 24.326,
+          "p25_us": 24.265,
+          "p75_us": 24.446,
+          "iterations": 20000
         },
         "encaps": {
-          "median_us": 167.8,
-          "p25_us": 137.8,
-          "p75_us": 242.3,
-          "iterations": 4797
+          "median_us": 26.85,
+          "p25_us": 26.77,
+          "p75_us": 26.96,
+          "iterations": 20000
         },
         "decaps": {
-          "median_us": 35.4,
-          "p25_us": 34.2,
-          "p75_us": 43.4,
+          "median_us": 29.405,
+          "p25_us": 29.344,
+          "p75_us": 29.484,
           "iterations": 20000
         }
       },
@@ -293,22 +293,22 @@
       },
       "timings": {
         "keygen": {
-          "median_us": 297889.4,
-          "p25_us": 123851.6,
-          "p75_us": 490786.1,
-          "iterations": 15
+          "median_us": 39477.378,
+          "p25_us": 35990.994,
+          "p75_us": 46427.746,
+          "iterations": 23
         },
         "encaps": {
-          "median_us": 299.4,
-          "p25_us": 202.3,
-          "p75_us": 477.3,
-          "iterations": 2555
+          "median_us": 29.665,
+          "p25_us": 28.683,
+          "p75_us": 32.571,
+          "iterations": 20000
         },
         "decaps": {
-          "median_us": 15742.9,
-          "p25_us": 15435.1,
-          "p75_us": 16560.125,
-          "iterations": 62
+          "median_us": 41.527,
+          "p25_us": 41.438,
+          "p75_us": 41.628,
+          "iterations": 20000
         }
       }
     },
@@ -329,22 +329,22 @@
       },
       "timings": {
         "keygen": {
-          "median_us": 195.1,
-          "p25_us": 169.8,
-          "p75_us": 265.4,
-          "iterations": 4327
+          "median_us": 60.343,
+          "p25_us": 60.193,
+          "p75_us": 60.854,
+          "iterations": 16036
         },
         "encaps": {
-          "median_us": 240.3,
-          "p25_us": 208.9,
-          "p75_us": 327.7,
-          "iterations": 3573
+          "median_us": 101.43,
+          "p25_us": 101.149,
+          "p75_us": 102.671,
+          "iterations": 9582
         },
         "decaps": {
-          "median_us": 50.9,
-          "p25_us": 48.9,
-          "p75_us": 58.8,
-          "iterations": 16430
+          "median_us": 60.944,
+          "p25_us": 60.813,
+          "p75_us": 61.174,
+          "iterations": 16040
         }
       }
     }
@@ -361,26 +361,26 @@
       "implementation": "OpenSSL via cryptography",
       "sizes": {
         "public_key": 270,
-        "secret_key": 1190,
+        "secret_key": 1192,
         "signature": 256
       },
       "timings": {
         "keygen": {
-          "median_us": 27176.9,
-          "p25_us": 16432.5,
-          "p75_us": 42676.7,
-          "iterations": 31
+          "median_us": 40220.678,
+          "p25_us": 24165.703,
+          "p75_us": 69588.307,
+          "iterations": 22
         },
         "sign": {
-          "median_us": 425.65,
-          "p25_us": 406.525,
-          "p75_us": 504.925,
-          "iterations": 2132
+          "median_us": 663.074,
+          "p25_us": 658.575,
+          "p75_us": 666.405,
+          "iterations": 1484
         },
         "verify": {
-          "median_us": 18.0,
-          "p25_us": 17.5,
-          "p75_us": 18.9,
+          "median_us": 27.121,
+          "p25_us": 27.071,
+          "p75_us": 27.171,
           "iterations": 20000
         }
       }
@@ -396,27 +396,27 @@
       "implementation": "OpenSSL via cryptography",
       "sizes": {
         "public_key": 398,
-        "secret_key": 1767,
+        "secret_key": 1766,
         "signature": 384
       },
       "timings": {
         "keygen": {
-          "median_us": 130960.1,
-          "p25_us": 84411.1,
-          "p75_us": 271852.5,
+          "median_us": 130121.786,
+          "p25_us": 101800.05,
+          "p75_us": 194984.824,
           "iterations": 15
         },
         "sign": {
-          "median_us": 1579.6,
-          "p25_us": 1322.475,
-          "p75_us": 1906.225,
-          "iterations": 576
+          "median_us": 2003.443,
+          "p25_us": 2000.803,
+          "p75_us": 2009.259,
+          "iterations": 493
         },
         "verify": {
-          "median_us": 43.6,
-          "p25_us": 37.0,
-          "p75_us": 51.1,
-          "iterations": 19755
+          "median_us": 48.381,
+          "p25_us": 48.33,
+          "p75_us": 48.46,
+          "iterations": 20000
         }
       }
     },
@@ -433,26 +433,26 @@
         "public_key": 65,
         "secret_key": 32,
         "signature": 64,
-        "signature_der_mean": 70.9
+        "signature_der_mean": 71.0
       },
       "timings": {
         "keygen": {
-          "median_us": 17.3,
-          "p25_us": 14.8,
-          "p75_us": 20.5,
+          "median_us": 14.848,
+          "p25_us": 14.808,
+          "p75_us": 14.898,
           "iterations": 20000
         },
         "sign": {
-          "median_us": 25.6,
-          "p25_us": 22.9,
-          "p75_us": 31.6,
+          "median_us": 25.888,
+          "p25_us": 25.828,
+          "p75_us": 25.959,
           "iterations": 20000
         },
         "verify": {
-          "median_us": 66.1,
-          "p25_us": 58.6,
-          "p75_us": 78.7,
-          "iterations": 13238
+          "median_us": 70.271,
+          "p25_us": 70.171,
+          "p75_us": 70.451,
+          "iterations": 13936
         }
       }
     },
@@ -472,22 +472,22 @@
       },
       "timings": {
         "keygen": {
-          "median_us": 34.3,
-          "p25_us": 27.0,
-          "p75_us": 41.3,
+          "median_us": 35.416,
+          "p25_us": 35.377,
+          "p75_us": 35.446,
           "iterations": 20000
         },
         "sign": {
-          "median_us": 27.2,
-          "p25_us": 26.3,
-          "p75_us": 35.8,
+          "median_us": 35.676,
+          "p25_us": 35.637,
+          "p75_us": 35.716,
           "iterations": 20000
         },
         "verify": {
-          "median_us": 92.8,
-          "p25_us": 76.8,
-          "p75_us": 117.0,
-          "iterations": 9374
+          "median_us": 115.305,
+          "p25_us": 115.196,
+          "p75_us": 115.546,
+          "iterations": 8545
         }
       }
     },
@@ -507,21 +507,21 @@
       },
       "timings": {
         "keygen": {
-          "median_us": 168.9,
-          "p25_us": 155.9,
-          "p75_us": 209.3,
-          "iterations": 5130
+          "median_us": 35.466,
+          "p25_us": 35.376,
+          "p75_us": 35.567,
+          "iterations": 20000
         },
         "sign": {
-          "median_us": 278.2,
-          "p25_us": 223.6,
-          "p75_us": 365.4,
-          "iterations": 3179
+          "median_us": 76.262,
+          "p25_us": 59.16,
+          "p75_us": 114.138,
+          "iterations": 10605
         },
         "verify": {
-          "median_us": 42.6,
-          "p25_us": 41.3,
-          "p75_us": 48.0,
+          "median_us": 35.907,
+          "p25_us": 35.837,
+          "p75_us": 35.987,
           "iterations": 20000
         }
       },
@@ -543,22 +543,22 @@
       },
       "timings": {
         "keygen": {
-          "median_us": 204.0,
-          "p25_us": 190.9,
-          "p75_us": 244.4,
-          "iterations": 4278
+          "median_us": 58.95,
+          "p25_us": 58.841,
+          "p75_us": 59.111,
+          "iterations": 16620
         },
         "sign": {
-          "median_us": 339.6,
-          "p25_us": 265.7,
-          "p75_us": 454.9,
-          "iterations": 2573
+          "median_us": 121.031,
+          "p25_us": 88.661,
+          "p75_us": 174.339,
+          "iterations": 6892
         },
         "verify": {
-          "median_us": 65.9,
-          "p25_us": 64.7,
-          "p75_us": 70.5,
-          "iterations": 13519
+          "median_us": 57.367,
+          "p25_us": 57.297,
+          "p75_us": 57.528,
+          "iterations": 17096
         }
       },
       "matches_standard": true
@@ -579,22 +579,22 @@
       },
       "timings": {
         "keygen": {
-          "median_us": 222.7,
-          "p25_us": 215.4,
-          "p75_us": 242.6,
-          "iterations": 3940
+          "median_us": 92.433,
+          "p25_us": 92.262,
+          "p75_us": 92.793,
+          "iterations": 10606
         },
         "sign": {
-          "median_us": 469.9,
-          "p25_us": 351.5,
-          "p75_us": 650.2,
-          "iterations": 1837
+          "median_us": 154.093,
+          "p25_us": 127.326,
+          "p75_us": 204.773,
+          "iterations": 5618
         },
         "verify": {
-          "median_us": 108.1,
-          "p25_us": 106.2,
-          "p75_us": 131.25,
-          "iterations": 7684
+          "median_us": 88.826,
+          "p25_us": 88.706,
+          "p75_us": 89.167,
+          "iterations": 11000
         }
       },
       "matches_standard": true
@@ -616,21 +616,21 @@
       },
       "timings": {
         "keygen": {
-          "median_us": 4226.9,
-          "p25_us": 3405.1,
-          "p75_us": 5193.35,
-          "iterations": 221
+          "median_us": 6394.418,
+          "p25_us": 5690.227,
+          "p75_us": 7369.86,
+          "iterations": 145
         },
         "sign": {
-          "median_us": 417.6,
-          "p25_us": 371.1,
-          "p75_us": 564.9,
-          "iterations": 1997
+          "median_us": 241.356,
+          "p25_us": 239.508,
+          "p75_us": 245.96,
+          "iterations": 4106
         },
         "verify": {
-          "median_us": 28.4,
-          "p25_us": 27.8,
-          "p75_us": 29.1,
+          "median_us": 47.659,
+          "p25_us": 47.589,
+          "p75_us": 47.759,
           "iterations": 20000
         }
       }
@@ -651,22 +651,22 @@
       },
       "timings": {
         "keygen": {
-          "median_us": 45281.1,
-          "p25_us": 44038.25,
-          "p75_us": 48582.7,
-          "iterations": 21
+          "median_us": 67150.684,
+          "p25_us": 67127.501,
+          "p75_us": 67240.913,
+          "iterations": 15
         },
         "sign": {
-          "median_us": 346801.8,
-          "p25_us": 339973.0,
-          "p75_us": 360311.3,
+          "median_us": 516625.931,
+          "p25_us": 516431.469,
+          "p75_us": 517384.99,
           "iterations": 15
         },
         "verify": {
-          "median_us": 341.7,
-          "p25_us": 336.1,
-          "p75_us": 346.6,
-          "iterations": 2839
+          "median_us": 529.219,
+          "p25_us": 522.887,
+          "p75_us": 530.472,
+          "iterations": 1888
         }
       },
       "matches_standard": true
@@ -687,22 +687,22 @@
       },
       "timings": {
         "keygen": {
-          "median_us": 809.45,
-          "p25_us": 793.225,
-          "p75_us": 859.7,
-          "iterations": 1172
+          "median_us": 1053.127,
+          "p25_us": 1051.562,
+          "p75_us": 1055.112,
+          "iterations": 946
         },
         "sign": {
-          "median_us": 16237.2,
-          "p25_us": 16098.95,
-          "p75_us": 16559.1,
-          "iterations": 61
+          "median_us": 24764.313,
+          "p25_us": 24728.091,
+          "p75_us": 24813.605,
+          "iterations": 41
         },
         "verify": {
-          "median_us": 988.85,
-          "p25_us": 974.1,
-          "p75_us": 1029.625,
-          "iterations": 952
+          "median_us": 1499.933,
+          "p25_us": 1495.503,
+          "p75_us": 1502.916,
+          "iterations": 666
         }
       },
       "matches_standard": true

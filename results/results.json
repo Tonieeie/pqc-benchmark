@@ -1,0 +1,711 @@
+{
+  "generated_at": "2026-12-05T12:59:11+00:00",
+  "duration_s": 62.8,
+  "settings": {
+    "min_time_s": 1.0,
+    "min_iters": 15,
+    "max_iters": 20000,
+    "warmup": 3,
+    "message_bytes": 256,
+    "quick": false
+  },
+  "environment": {
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cpu_count": 4,
+    "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "python": "3.12.16",
+    "liboqs": "0.16.0",
+    "liboqs_python": "0.16.0.2",
+    "cryptography": "51.0.1",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026",
+    "note": "GitHub Actions, ubuntu-24.04 runner"
+  },
+  "kem": [
+    {
+      "name": "RSA-2048",
+      "group": "classical",
+      "family": "Integer factoring",
+      "standard": "PKCS #1 v2.2 (RSA-OAEP)",
+      "classical_bits": 112,
+      "nist_level": null,
+      "extra": false,
+      "implementation": "OpenSSL via cryptography",
+      "sizes": {
+        "public_key": 270,
+        "secret_key": 1192,
+        "ciphertext": 256,
+        "shared_secret": 32
+      },
+      "timings": {
+        "keygen": {
+          "median_us": 40632.42,
+          "p25_us": 28043.335,
+          "p75_us": 76815.344,
+          "iterations": 21
+        },
+        "encaps": {
+          "median_us": 26.189,
+          "p25_us": 26.069,
+          "p75_us": 26.279,
+          "iterations": 20000
+        },
+        "decaps": {
+          "median_us": 658.435,
+          "p25_us": 653.133,
+          "p75_us": 660.972,
+          "iterations": 1496
+        }
+      }
+    },
+    {
+      "name": "RSA-3072",
+      "group": "classical",
+      "family": "Integer factoring",
+      "standard": "PKCS #1 v2.2 (RSA-OAEP)",
+      "classical_bits": 128,
+      "nist_level": null,
+      "extra": false,
+      "implementation": "OpenSSL via cryptography",
+      "sizes": {
+        "public_key": 398,
+        "secret_key": 1766,
+        "ciphertext": 384,
+        "shared_secret": 32
+      },
+      "timings": {
+        "keygen": {
+          "median_us": 167668.995,
+          "p25_us": 105767.703,
+          "p75_us": 294960.499,
+          "iterations": 15
+        },
+        "encaps": {
+          "median_us": 47.289,
+          "p25_us": 47.248,
+          "p75_us": 47.359,
+          "iterations": 20000
+        },
+        "decaps": {
+          "median_us": 1998.174,
+          "p25_us": 1995.689,
+          "p75_us": 2003.634,
+          "iterations": 495
+        }
+      }
+    },
+    {
+      "name": "ECDH P-256",
+      "group": "classical",
+      "family": "Elliptic curve",
+      "standard": "NIST SP 800-56A",
+      "classical_bits": 128,
+      "nist_level": null,
+      "extra": false,
+      "implementation": "OpenSSL via cryptography",
+      "sizes": {
+        "public_key": 65,
+        "secret_key": 32,
+        "ciphertext": 65,
+        "shared_secret": 32
+      },
+      "timings": {
+        "keygen": {
+          "median_us": 14.818,
+          "p25_us": 14.778,
+          "p75_us": 14.858,
+          "iterations": 20000
+        },
+        "encaps": {
+          "median_us": 79.548,
+          "p25_us": 79.358,
+          "p75_us": 80.33,
+          "iterations": 12257
+        },
+        "decaps": {
+          "median_us": 63.959,
+          "p25_us": 63.819,
+          "p75_us": 64.16,
+          "iterations": 15329
+        }
+      }
+    },
+    {
+      "name": "X25519",
+      "group": "classical",
+      "family": "Elliptic curve",
+      "standard": "RFC 7748",
+      "classical_bits": 128,
+      "nist_level": null,
+      "extra": false,
+      "implementation": "OpenSSL via cryptography",
+      "sizes": {
+        "public_key": 32,
+        "secret_key": 32,
+        "ciphertext": 32,
+        "shared_secret": 32
+      },
+      "timings": {
+        "keygen": {
+          "median_us": 37.98,
+          "p25_us": 37.931,
+          "p75_us": 38.031,
+          "iterations": 20000
+        },
+        "encaps": {
+          "median_us": 75.171,
+          "p25_us": 75.071,
+          "p75_us": 75.261,
+          "iterations": 13108
+        },
+        "decaps": {
+          "median_us": 37.18,
+          "p25_us": 37.16,
+          "p75_us": 37.209,
+          "iterations": 20000
+        }
+      }
+    },
+    {
+      "name": "ML-KEM-512",
+      "group": "pq",
+      "family": "Lattice (Module-LWE)",
+      "standard": "NIST FIPS 203",
+      "classical_bits": 128,
+      "nist_level": 1,
+      "extra": false,
+      "implementation": "liboqs (ML-KEM-512)",
+      "sizes": {
+        "public_key": 800,
+        "secret_key": 1632,
+        "ciphertext": 768,
+        "shared_secret": 32
+      },
+      "timings": {
+        "keygen": {
+          "median_us": 12.564,
+          "p25_us": 12.523,
+          "p75_us": 12.623,
+          "iterations": 20000
+        },
+        "encaps": {
+          "median_us": 14.728,
+          "p25_us": 14.688,
+          "p75_us": 14.787,
+          "iterations": 20000
+        },
+        "decaps": {
+          "median_us": 15.098,
+          "p25_us": 15.029,
+          "p75_us": 15.239,
+          "iterations": 20000
+        }
+      },
+      "matches_standard": true
+    },
+    {
+      "name": "ML-KEM-768",
+      "group": "pq",
+      "family": "Lattice (Module-LWE)",
+      "standard": "NIST FIPS 203",
+      "classical_bits": 192,
+      "nist_level": 3,
+      "extra": false,
+      "implementation": "liboqs (ML-KEM-768)",
+      "sizes": {
+        "public_key": 1184,
+        "secret_key": 2400,
+        "ciphertext": 1088,
+        "shared_secret": 32
+      },
+      "timings": {
+        "keygen": {
+          "median_us": 18.484,
+          "p25_us": 18.434,
+          "p75_us": 18.564,
+          "iterations": 20000
+        },
+        "encaps": {
+          "median_us": 20.418,
+          "p25_us": 20.358,
+          "p75_us": 20.499,
+          "iterations": 20000
+        },
+        "decaps": {
+          "median_us": 21.69,
+          "p25_us": 21.65,
+          "p75_us": 21.741,
+          "iterations": 20000
+        }
+      },
+      "matches_standard": true
+    },
+    {
+      "name": "ML-KEM-1024",
+      "group": "pq",
+      "family": "Lattice (Module-LWE)",
+      "standard": "NIST FIPS 203",
+      "classical_bits": 256,
+      "nist_level": 5,
+      "extra": false,
+      "implementation": "liboqs (ML-KEM-1024)",
+      "sizes": {
+        "public_key": 1568,
+        "secret_key": 3168,
+        "ciphertext": 1568,
+        "shared_secret": 32
+      },
+      "timings": {
+        "keygen": {
+          "median_us": 24.326,
+          "p25_us": 24.265,
+          "p75_us": 24.446,
+          "iterations": 20000
+        },
+        "encaps": {
+          "median_us": 26.85,
+          "p25_us": 26.77,
+          "p75_us": 26.96,
+          "iterations": 20000
+        },
+        "decaps": {
+          "median_us": 29.405,
+          "p25_us": 29.344,
+          "p75_us": 29.484,
+          "iterations": 20000
+        }
+      },
+      "matches_standard": true
+    },
+    {
+      "name": "Classic-McEliece-348864",
+      "group": "pq",
+      "family": "Code-based",
+      "standard": "ISO standardisation candidate",
+      "classical_bits": 128,
+      "nist_level": 1,
+      "extra": true,
+      "implementation": "liboqs (Classic-McEliece-348864)",
+      "sizes": {
+        "public_key": 261120,
+        "secret_key": 6492,
+        "ciphertext": 96,
+        "shared_secret": 32
+      },
+      "timings": {
+        "keygen": {
+          "median_us": 39477.378,
+          "p25_us": 35990.994,
+          "p75_us": 46427.746,
+          "iterations": 23
+        },
+        "encaps": {
+          "median_us": 29.665,
+          "p25_us": 28.683,
+          "p75_us": 32.571,
+          "iterations": 20000
+        },
+        "decaps": {
+          "median_us": 41.527,
+          "p25_us": 41.438,
+          "p75_us": 41.628,
+          "iterations": 20000
+        }
+      }
+    },
+    {
+      "name": "X25519 + ML-KEM-768",
+      "group": "hybrid",
+      "family": "Hybrid (EC + lattice)",
+      "standard": "X25519MLKEM768 (TLS 1.3)",
+      "classical_bits": 128,
+      "nist_level": 3,
+      "extra": false,
+      "implementation": "liboqs + OpenSSL",
+      "sizes": {
+        "public_key": 1216,
+        "secret_key": 2432,
+        "ciphertext": 1120,
+        "shared_secret": 64
+      },
+      "timings": {
+        "keygen": {
+          "median_us": 60.343,
+          "p25_us": 60.193,
+          "p75_us": 60.854,
+          "iterations": 16036
+        },
+        "encaps": {
+          "median_us": 101.43,
+          "p25_us": 101.149,
+          "p75_us": 102.671,
+          "iterations": 9582
+        },
+        "decaps": {
+          "median_us": 60.944,
+          "p25_us": 60.813,
+          "p75_us": 61.174,
+          "iterations": 16040
+        }
+      }
+    }
+  ],
+  "sig": [
+    {
+      "name": "RSA-2048",
+      "group": "classical",
+      "family": "Integer factoring",
+      "standard": "PKCS #1 v2.2 (RSA-PSS)",
+      "classical_bits": 112,
+      "nist_level": null,
+      "extra": false,
+      "implementation": "OpenSSL via cryptography",
+      "sizes": {
+        "public_key": 270,
+        "secret_key": 1192,
+        "signature": 256
+      },
+      "timings": {
+        "keygen": {
+          "median_us": 40220.678,
+          "p25_us": 24165.703,
+          "p75_us": 69588.307,
+          "iterations": 22
+        },
+        "sign": {
+          "median_us": 663.074,
+          "p25_us": 658.575,
+          "p75_us": 666.405,
+          "iterations": 1484
+        },
+        "verify": {
+          "median_us": 27.121,
+          "p25_us": 27.071,
+          "p75_us": 27.171,
+          "iterations": 20000
+        }
+      }
+    },
+    {
+      "name": "RSA-3072",
+      "group": "classical",
+      "family": "Integer factoring",
+      "standard": "PKCS #1 v2.2 (RSA-PSS)",
+      "classical_bits": 128,
+      "nist_level": null,
+      "extra": false,
+      "implementation": "OpenSSL via cryptography",
+      "sizes": {
+        "public_key": 398,
+        "secret_key": 1766,
+        "signature": 384
+      },
+      "timings": {
+        "keygen": {
+          "median_us": 130121.786,
+          "p25_us": 101800.05,
+          "p75_us": 194984.824,
+          "iterations": 15
+        },
+        "sign": {
+          "median_us": 2003.443,
+          "p25_us": 2000.803,
+          "p75_us": 2009.259,
+          "iterations": 493
+        },
+        "verify": {
+          "median_us": 48.381,
+          "p25_us": 48.33,
+          "p75_us": 48.46,
+          "iterations": 20000
+        }
+      }
+    },
+    {
+      "name": "ECDSA P-256",
+      "group": "classical",
+      "family": "Elliptic curve",
+      "standard": "FIPS 186-5",
+      "classical_bits": 128,
+      "nist_level": null,
+      "extra": false,
+      "implementation": "OpenSSL via cryptography",
+      "sizes": {
+        "public_key": 65,
+        "secret_key": 32,
+        "signature": 64,
+        "signature_der_mean": 71.0
+      },
+      "timings": {
+        "keygen": {
+          "median_us": 14.848,
+          "p25_us": 14.808,
+          "p75_us": 14.898,
+          "iterations": 20000
+        },
+        "sign": {
+          "median_us": 25.888,
+          "p25_us": 25.828,
+          "p75_us": 25.959,
+          "iterations": 20000
+        },
+        "verify": {
+          "median_us": 70.271,
+          "p25_us": 70.171,
+          "p75_us": 70.451,
+          "iterations": 13936
+        }
+      }
+    },
+    {
+      "name": "Ed25519",
+      "group": "classical",
+      "family": "Elliptic curve",
+      "standard": "RFC 8032 / FIPS 186-5",
+      "classical_bits": 128,
+      "nist_level": null,
+      "extra": false,
+      "implementation": "OpenSSL via cryptography",
+      "sizes": {
+        "public_key": 32,
+        "secret_key": 32,
+        "signature": 64
+      },
+      "timings": {
+        "keygen": {
+          "median_us": 35.416,
+          "p25_us": 35.377,
+          "p75_us": 35.446,
+          "iterations": 20000
+        },
+        "sign": {
+          "median_us": 35.676,
+          "p25_us": 35.637,
+          "p75_us": 35.716,
+          "iterations": 20000
+        },
+        "verify": {
+          "median_us": 115.305,
+          "p25_us": 115.196,
+          "p75_us": 115.546,
+          "iterations": 8545
+        }
+      }
+    },
+    {
+      "name": "ML-DSA-44",
+      "group": "pq",
+      "family": "Lattice (Module-LWE/SIS)",
+      "standard": "NIST FIPS 204",
+      "classical_bits": 128,
+      "nist_level": 2,
+      "extra": false,
+      "implementation": "liboqs (ML-DSA-44)",
+      "sizes": {
+        "public_key": 1312,
+        "secret_key": 2560,
+        "signature": 2420
+      },
+      "timings": {
+        "keygen": {
+          "median_us": 35.466,
+          "p25_us": 35.376,
+          "p75_us": 35.567,
+          "iterations": 20000
+        },
+        "sign": {
+          "median_us": 76.262,
+          "p25_us": 59.16,
+          "p75_us": 114.138,
+          "iterations": 10605
+        },
+        "verify": {
+          "median_us": 35.907,
+          "p25_us": 35.837,
+          "p75_us": 35.987,
+          "iterations": 20000
+        }
+      },
+      "matches_standard": true
+    },
+    {
+      "name": "ML-DSA-65",
+      "group": "pq",
+      "family": "Lattice (Module-LWE/SIS)",
+      "standard": "NIST FIPS 204",
+      "classical_bits": 192,
+      "nist_level": 3,
+      "extra": false,
+      "implementation": "liboqs (ML-DSA-65)",
+      "sizes": {
+        "public_key": 1952,
+        "secret_key": 4032,
+        "signature": 3309
+      },
+      "timings": {
+        "keygen": {
+          "median_us": 58.95,
+          "p25_us": 58.841,
+          "p75_us": 59.111,
+          "iterations": 16620
+        },
+        "sign": {
+          "median_us": 121.031,
+          "p25_us": 88.661,
+          "p75_us": 174.339,
+          "iterations": 6892
+        },
+        "verify": {
+          "median_us": 57.367,
+          "p25_us": 57.297,
+          "p75_us": 57.528,
+          "iterations": 17096
+        }
+      },
+      "matches_standard": true
+    },
+    {
+      "name": "ML-DSA-87",
+      "group": "pq",
+      "family": "Lattice (Module-LWE/SIS)",
+      "standard": "NIST FIPS 204",
+      "classical_bits": 256,
+      "nist_level": 5,
+      "extra": false,
+      "implementation": "liboqs (ML-DSA-87)",
+      "sizes": {
+        "public_key": 2592,
+        "secret_key": 4896,
+        "signature": 4627
+      },
+      "timings": {
+        "keygen": {
+          "median_us": 92.433,
+          "p25_us": 92.262,
+          "p75_us": 92.793,
+          "iterations": 10606
+        },
+        "sign": {
+          "median_us": 154.093,
+          "p25_us": 127.326,
+          "p75_us": 204.773,
+          "iterations": 5618
+        },
+        "verify": {
+          "median_us": 88.826,
+          "p25_us": 88.706,
+          "p75_us": 89.167,
+          "iterations": 11000
+        }
+      },
+      "matches_standard": true
+    },
+    {
+      "name": "Falcon-512",
+      "group": "pq",
+      "family": "Lattice (NTRU)",
+      "standard": "FN-DSA (NIST FIPS 206, in progress)",
+      "classical_bits": 128,
+      "nist_level": 1,
+      "extra": true,
+      "implementation": "liboqs (Falcon-512)",
+      "sizes": {
+        "public_key": 897,
+        "secret_key": 1281,
+        "signature": 655,
+        "signature_max": 752
+      },
+      "timings": {
+        "keygen": {
+          "median_us": 6394.418,
+          "p25_us": 5690.227,
+          "p75_us": 7369.86,
+          "iterations": 145
+        },
+        "sign": {
+          "median_us": 241.356,
+          "p25_us": 239.508,
+          "p75_us": 245.96,
+          "iterations": 4106
+        },
+        "verify": {
+          "median_us": 47.659,
+          "p25_us": 47.589,
+          "p75_us": 47.759,
+          "iterations": 20000
+        }
+      }
+    },
+    {
+      "name": "SLH-DSA-SHA2-128s",
+      "group": "pq",
+      "family": "Hash-based",
+      "standard": "NIST FIPS 205",
+      "classical_bits": 128,
+      "nist_level": 1,
+      "extra": true,
+      "implementation": "liboqs (SLH_DSA_PURE_SHA2_128S)",
+      "sizes": {
+        "public_key": 32,
+        "secret_key": 64,
+        "signature": 7856
+      },
+      "timings": {
+        "keygen": {
+          "median_us": 67150.684,
+          "p25_us": 67127.501,
+          "p75_us": 67240.913,
+          "iterations": 15
+        },
+        "sign": {
+          "median_us": 516625.931,
+          "p25_us": 516431.469,
+          "p75_us": 517384.99,
+          "iterations": 15
+        },
+        "verify": {
+          "median_us": 529.219,
+          "p25_us": 522.887,
+          "p75_us": 530.472,
+          "iterations": 1888
+        }
+      },
+      "matches_standard": true
+    },
+    {
+      "name": "SLH-DSA-SHA2-128f",
+      "group": "pq",
+      "family": "Hash-based",
+      "standard": "NIST FIPS 205",
+      "classical_bits": 128,
+      "nist_level": 1,
+      "extra": true,
+      "implementation": "liboqs (SLH_DSA_PURE_SHA2_128F)",
+      "sizes": {
+        "public_key": 32,
+        "secret_key": 64,
+        "signature": 17088
+      },
+      "timings": {
+        "keygen": {
+          "median_us": 1053.127,
+          "p25_us": 1051.562,
+          "p75_us": 1055.112,
+          "iterations": 946
+        },
+        "sign": {
+          "median_us": 24764.313,
+          "p25_us": 24728.091,
+          "p75_us": 24813.605,
+          "iterations": 41
+        },
+        "verify": {
+          "median_us": 1499.933,
+          "p25_us": 1495.503,
+          "p75_us": 1502.916,
+          "iterations": 666
+        }
+      },
+      "matches_standard": true
+    }
+  ]
+}
