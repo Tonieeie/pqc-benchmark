@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Post-quantum cryptography, measured</title>
+  <meta name="description" content="How much bigger and slower are NIST's post-quantum algorithms (ML-KEM, ML-DSA) than RSA and elliptic curves? An open-source benchmark with Open Quantum Safe and interactive charts.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='9' width='6' height='6' rx='1.5' fill='%23f47230'/%3E%3Crect x='11' y='9' width='18' height='6' rx='1.5' fill='%23257de0'/%3E%3Crect x='3' y='17' width='26' height='6' rx='1.5' fill='%23257de0'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Apply a saved theme before first paint, so there is no flash.
+    try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <nav class="topbar" aria-label="Sections">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">PQC, measured</a>
+      <div class="toc">
+        <a href="#why">Why</a>
+        <a href="#sizes">Sizes</a>
+        <a href="#anatomy">Anatomy</a>
+        <a href="#speed">Speed</a>
+        <a href="#tls">TLS</a>
+        <a href="#method">Method</a>
+      </div>
+      <button class="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch light / dark">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </button>
+      <a class="gh" href="https://github.com/Tonieeie/pqc-benchmark" aria-label="Source code on GitHub">GitHub</a>
+    </div>
+  </nav>
+
+  <main id="main">
+    <header class="hero" id="top">
+      <p class="eyebrow">Open-source benchmark · Open Quantum Safe (liboqs) · NIST FIPS 203 / 204 / 205</p>
+      <h1>Post-quantum cryptography, measured</h1>
+      <p class="lede">
+        A large enough quantum computer would break RSA and elliptic-curve cryptography, the public-key
+        algorithms behind almost every secure connection today. NIST has standardised replacements:
+        <strong>ML-KEM</strong> for agreeing on keys and <strong>ML-DSA</strong> for signatures.
+        This page measures how they compare with what we use now, in bytes and in microseconds,
+        and explains why they look the way they do.
+      </p>
+      <div class="tiles" id="tiles" aria-live="polite"></div>
+      <p class="loading" id="loading">Loading benchmark results…</p>
+    </header>
+
+    <!-- ============================================================ -->
+    <section id="why" class="section">
+      <h2>Why this matters now</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>Shor's algorithm</h3>
+          <p>RSA is safe because factoring large numbers is hard; elliptic curves are safe because discrete
+            logarithms are hard. Shor's algorithm solves both efficiently on a large, fault-tolerant quantum
+            computer. Longer keys do not help: the attack's cost grows only polynomially with key size.</p>
+        </article>
+        <article class="card">
+          <h3>Harvest now, decrypt later</h3>
+          <p>Traffic recorded today can be stored and decrypted once such a machine exists. Anything that must
+            stay secret for ten years or more is already at risk, which is why <em>key exchange</em> is being
+            migrated first and signatures second.</p>
+        </article>
+        <article class="card">
+          <h3>The deadlines</h3>
+          <p>NIST published FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA) in August 2024.
+            In Australia, ASD recommends a refined transition plan by the end of 2026 and no traditional asymmetric
+            cryptography (RSA, Diffie-Hellman, ECDH, ECDSA) after the end of 2030.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="sizes" class="section">
+      <h2>1. How big are the keys?</h2>
+      <p class="prose">
+        Public-key cryptography always puts some bytes on the wire. To agree on a key, the receiver publishes a
+        <strong>public key</strong> and the sender answers with a <strong>ciphertext</strong>. To prove who you are,
+        you hand out a public key (usually inside a certificate) and attach a <strong>signature</strong>.
+        Orange bars are the algorithms a quantum computer would break.
+      </p>
+
+      <div class="controls" role="group" aria-label="Size chart options">
+        <div class="seg" data-control="size-kind" role="radiogroup" aria-label="Algorithm type">
+          <button type="button" role="radio" data-value="kem">Key exchange</button>
+          <button type="button" role="radio" data-value="sig">Signatures</button>
+        </div>
+        <div class="seg" data-control="size-metric" role="radiogroup" aria-label="What to measure"></div>
+        <div class="seg" data-control="size-scale" role="radiogroup" aria-label="Axis scale">
+          <button type="button" role="radio" data-value="linear">Linear</button>
+          <button type="button" role="radio" data-value="log">Log</button>
+        </div>
+        <label class="check"><input type="checkbox" data-control="size-extra"> Other post-quantum families</label>
+      </div>
+
+      <figure class="figure">
+        <figcaption>
+          <span class="fig-title" id="size-title">Public key size, bytes</span>
+          <span class="legend" data-legend></span>
+        </figcaption>
+        <div class="chart" id="size-chart"></div>
+        <p class="fig-note" id="size-note"></p>
+      </figure>
+
+      <details class="explain">
+        <summary>What is a KEM, and how are RSA and X25519 measured as one?</summary>
+        <p>A <strong>key-encapsulation mechanism (KEM)</strong> has three steps: the receiver generates a key pair;
+          the sender uses the public key to produce a random shared secret plus a ciphertext; the receiver uses
+          its secret key to recover the same shared secret from the ciphertext. ML-KEM is a KEM by design.</p>
+        <p>To compare like with like, the classical schemes are measured through the same interface, as HPKE
+          (RFC 9180) does: for X25519 and ECDH the "ciphertext" is a fresh ephemeral public key, and for RSA it is
+          RSA-OAEP encryption of a random 32-byte secret. Classical keys are counted in their usual wire encodings:
+          32 raw bytes for X25519 and Ed25519, an uncompressed point (65 bytes) for P-256, and DER for RSA.
+          ECDSA signatures are counted as the fixed 64-byte <code>r‖s</code>; certificates wrap them in DER,
+          which adds about 7 bytes.</p>
+      </details>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="bytes" class="section">
+      <h2>2. See the difference</h2>
+      <p class="prose">Bar charts hide how stark this is. Here every square is <strong>32 bytes</strong>, exactly one
+        X25519 public key.</p>
+
+      <div class="controls" role="group" aria-label="Byte comparison options">
+        <div class="seg" data-control="unit-preset" role="radiogroup" aria-label="Comparison"></div>
+      </div>
+      <figure class="figure">
+        <div class="units" id="units"></div>
+      </figure>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="anatomy" class="section">
+      <h2>3. Why are lattice keys so big?</h2>
+      <p class="prose">
+        ML-KEM and ML-DSA are built on the <strong>Module Learning With Errors</strong> problem. Everything is a
+        polynomial with 256 coefficients. The public key is roughly <em>t = A·s + e</em>: a public matrix
+        <em>A</em> times a small secret <em>s</em>, plus small random noise <em>e</em>. Without the noise, finding
+        <em>s</em> would be school algebra; with it, no efficient algorithm is known, classical or quantum.
+        The catch is that security needs hundreds of noisy coefficients, and every one of them has to be sent.
+        An elliptic-curve key, by contrast, is a single 32-byte point.
+      </p>
+
+      <div class="anatomy-grid">
+        <figure class="figure">
+          <figcaption>
+            <span class="fig-title">ML-KEM (FIPS 203)</span>
+            <span class="seg small" data-control="anat-kem" role="radiogroup" aria-label="ML-KEM parameter set">
+              <button type="button" role="radio" data-value="512">512</button>
+              <button type="button" role="radio" data-value="768">768</button>
+              <button type="button" role="radio" data-value="1024">1024</button>
+            </span>
+          </figcaption>
+          <div id="anat-kem"></div>
+        </figure>
+        <figure class="figure">
+          <figcaption>
+            <span class="fig-title">ML-DSA (FIPS 204)</span>
+            <span class="seg small" data-control="anat-sig" role="radiogroup" aria-label="ML-DSA parameter set">
+              <button type="button" role="radio" data-value="44">44</button>
+              <button type="button" role="radio" data-value="65">65</button>
+              <button type="button" role="radio" data-value="87">87</button>
+            </span>
+          </figcaption>
+          <div id="anat-sig"></div>
+        </figure>
+      </div>
+
+      <details class="explain">
+        <summary>Why does the matrix A not count towards the key size?</summary>
+        <p>A is a k × k grid of polynomials, which for ML-KEM-768 would be 9 × 384 = 3,456 bytes. Instead, the key
+          holds a 32-byte seed <em>ρ</em>, and both sides expand it into the same A with a hash function (SHAKE128).
+          Trading a little computation for a lot of bandwidth is a recurring design choice in these standards.</p>
+      </details>
+      <details class="explain">
+        <summary>Why is the ciphertext smaller than it "should" be?</summary>
+        <p>Ciphertext coefficients are <em>compressed</em>: ML-KEM keeps only the top 10 or 11 bits of each coefficient
+          of <em>u</em> and 4 or 5 bits of <em>v</em>. Dropping the low bits adds a little more noise, which the
+          decryption tolerates, so the ciphertext shrinks without hurting security.</p>
+      </details>
+      <details class="explain">
+        <summary>Why does the ML-KEM secret key contain the public key?</summary>
+        <p>Decapsulation re-encrypts the recovered message and checks that it reproduces the ciphertext
+          (the Fujisaki–Okamoto transform). That check is what protects against chosen-ciphertext attacks, and it
+          needs the public key, so the secret key carries a copy, plus its hash and a random value <em>z</em> used
+          when the check fails.</p>
+      </details>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="speed" class="section">
+      <h2>4. How fast are they?</h2>
+      <p class="prose">
+        Speed is the good news. Median time per operation on one CPU core, lower is better. The log scale is
+        there because RSA key generation is thousands of times slower than everything else.
+      </p>
+
+      <div class="controls" role="group" aria-label="Speed chart options">
+        <div class="seg" data-control="speed-kind" role="radiogroup" aria-label="Algorithm type">
+          <button type="button" role="radio" data-value="kem">Key exchange</button>
+          <button type="button" role="radio" data-value="sig">Signatures</button>
+        </div>
+        <div class="seg" data-control="speed-op" role="radiogroup" aria-label="Operation"></div>
+        <div class="seg" data-control="speed-scale" role="radiogroup" aria-label="Axis scale">
+          <button type="button" role="radio" data-value="linear">Linear</button>
+          <button type="button" role="radio" data-value="log">Log</button>
+        </div>
+        <label class="check"><input type="checkbox" data-control="speed-extra"> Other post-quantum families</label>
+      </div>
+
+      <figure class="figure">
+        <figcaption>
+          <span class="fig-title" id="speed-title">Key generation, median time</span>
+          <span class="legend" data-legend></span>
+        </figcaption>
+        <div class="chart" id="speed-chart"></div>
+        <p class="fig-note" id="speed-note"></p>
+      </figure>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="tls" class="section">
+      <h2>5. What it means for a TLS handshake</h2>
+      <p class="prose">
+        When a browser opens an HTTPS connection with TLS 1.3, public-key bytes travel both ways: a key share from
+        each side, then the server's certificate chain (for a typical leaf + intermediate: two public keys and two
+        signatures), a <em>CertificateVerify</em> signature proving the server holds its key, and often two
+        Certificate Transparency signatures. Pick the algorithms and see what the handshake has to carry.
+      </p>
+
+      <div class="controls" role="group" aria-label="Handshake options">
+        <label class="select">Key exchange
+          <select data-control="tls-kem"></select>
+        </label>
+        <label class="select">Signatures
+          <select data-control="tls-sig"></select>
+        </label>
+        <label class="check"><input type="checkbox" data-control="tls-sct" checked> Include 2 Certificate Transparency signatures</label>
+      </div>
+
+      <figure class="figure">
+        <figcaption>
+          <span class="fig-title">Public-key bytes in one TLS 1.3 handshake</span>
+          <span class="legend" id="tls-legend"></span>
+        </figcaption>
+        <div class="chart" id="tls-chart"></div>
+        <ul class="status" id="tls-status"></ul>
+        <p class="fig-note">Only the cryptographic parts are counted; names, extensions and other certificate fields add
+          a few kilobytes more. One packet carries about 1,460 bytes of TCP payload, and servers commonly start with an
+          initial congestion window of 10 packets (RFC 6928). Past that, the server has to wait for the client's
+          acknowledgement before sending the rest: an extra round trip.</p>
+      </figure>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="takeaways" class="section">
+      <h2>What I took away</h2>
+      <ol class="takeaways" id="takeaway-list">
+        <li><strong>Size, not speed, is the real cost.</strong> <span data-fill="take-speed">ML-KEM is about as fast as
+          X25519 and far faster than RSA.</span> What grows is the number of bytes, and bytes are what break
+          packet limits, constrained devices, smart cards and old protocols with fixed-size fields.</li>
+        <li><strong>Key exchange is the easy part.</strong> Hybrid X25519 + ML-KEM-768 adds about 2.2 KB to a
+          handshake. It is already on by default in major browsers, though the larger ClientHello no longer fits in one
+          packet and exposed bugs in some servers and middleboxes.</li>
+        <li><strong>Signatures are the hard part.</strong> A certificate chain carries several public keys and
+          signatures, so ML-DSA's size is paid four or five times per handshake. This is why post-quantum certificates
+          are still being worked out.</li>
+        <li><strong>Hybrids are insurance.</strong> Running X25519 next to ML-KEM keeps the connection secure as long as
+          either one holds. Lattice schemes are young compared with RSA, so most deployments start hybrid.</li>
+        <li><strong>Not all post-quantum cryptography is lattices.</strong> SLH-DSA relies only on hash functions:
+          32-byte public keys but 8–17 KB signatures. Classic McEliece has a tiny ciphertext but a public key of a
+          quarter of a megabyte. NIST picked lattices as the default because they balance size and speed best.</li>
+        <li><strong>Symmetric cryptography is fine.</strong> Grover's algorithm only halves the effective key length,
+          so AES-256 and SHA-384 remain safe. The migration is about public-key algorithms.</li>
+      </ol>
+    </section>
+
+    <!-- ============================================================ -->
+    <section id="method" class="section">
+      <h2>Method and data</h2>
+      <div class="method-grid">
+        <div>
+          <h3>How it was measured</h3>
+          <ul class="plain">
+            <li>Post-quantum algorithms run on <a href="https://openquantumsafe.org/">liboqs</a> through
+              <code>liboqs-python</code>; classical ones on OpenSSL through Python's <code>cryptography</code> package.</li>
+            <li>Each operation runs for at least one second (and at least 15 times, RSA key generation included); the chart
+              shows the median, and the table below gives the interquartile range.</li>
+            <li>Every timing includes the same small Python call overhead, around a microsecond, which slightly flatters
+              the slower algorithms.</li>
+            <li id="build-note">liboqs is built with <code>OQS_DIST_BUILD</code>: optimised AVX2 code where the CPU supports it,
+              chosen at run time.</li>
+            <li>Measured sizes are checked against the parameter sets in FIPS 203, 204 and 205; the run fails if they
+              differ.</li>
+            <li>This is a performance comparison, not a security evaluation. liboqs is meant for prototyping and
+              experimentation.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Machine</h3>
+          <dl class="env" id="env"></dl>
+          <p class="small">Your numbers will differ by machine; the ratios between algorithms are what carries over.
+            Reproduce with <code>docker build -t pqc-benchmark .</code> and
+            <code>docker run --rm -v "$PWD/results:/app/results" pqc-benchmark</code>.</p>
+          <p class="small"><a href="data/results.json" download>Download the raw results (JSON)</a></p>
+        </div>
+      </div>
+
+      <h3 class="table-title">A benchmarking lesson</h3>
+      <p class="prose">
+        My first run was on a Windows laptop, with liboqs compiled using the Zig C compiler. In that run ML-KEM
+        <em>key generation</em> came out several times slower than <em>decapsulation</em>, which should not happen:
+        decapsulation does more arithmetic. The culprit was randomness. In that build each call to the system random
+        number generator took about 110&nbsp;µs, while the key-generation arithmetic itself took roughly 40&nbsp;µs.
+        Decapsulation is deterministic and needs no random bytes, so it was unaffected. A benchmark times everything
+        in the call path; checking results against how the algorithm works is what catches this.
+        <a href="?run=windows-portable-c">See the Windows run</a>.
+      </p>
+
+      <h3 class="table-title">All results: key exchange</h3>
+      <div class="table-wrap"><table class="data" id="table-kem"></table></div>
+      <h3 class="table-title">All results: signatures</h3>
+      <div class="table-wrap"><table class="data" id="table-sig"></table></div>
+    </section>
+
+    <section id="refs" class="section refs">
+      <h2>References</h2>
+      <ul class="plain">
+        <li>NIST, <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard</a> (2024)</li>
+        <li>NIST, <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204: Module-Lattice-Based Digital Signature Standard</a> (2024)</li>
+        <li>NIST, <a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205: Stateless Hash-Based Digital Signature Standard</a> (2024)</li>
+        <li>Australian Signals Directorate, <a href="https://www.cyber.gov.au/business-government/secure-design/planning-for-post-quantum-cryptography">Planning for post-quantum cryptography</a></li>
+        <li>IETF, <a href="https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/">Post-quantum hybrid ECDHE-MLKEM key agreement for TLS 1.3</a></li>
+        <li>RFC 9180, <a href="https://www.rfc-editor.org/rfc/rfc9180">Hybrid Public Key Encryption</a>; RFC 6928, <a href="https://www.rfc-editor.org/rfc/rfc6928">Increasing TCP's Initial Window</a></li>
+        <li>Open Quantum Safe, <a href="https://github.com/open-quantum-safe/liboqs">liboqs</a> and <a href="https://github.com/open-quantum-safe/liboqs-python">liboqs-python</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Built by <a href="https://github.com/Tonieeie">Tonieeie</a> as a self-study project in post-quantum cryptography.
+      Code and data: <a href="https://github.com/Tonieeie/pqc-benchmark">github.com/Tonieeie/pqc-benchmark</a> (MIT).</p>
+    <p class="small" id="generated"></p>
+  </footer>
+
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
