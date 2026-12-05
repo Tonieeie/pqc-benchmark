@@ -312,7 +312,7 @@
 
       <h3 class="table-title">A benchmarking lesson</h3>
       <p class="prose">
-        My first run was on a Windows laptop, with liboqs compiled using the Zig C compiler. In that run ML-KEM
+        My first run was on a Windows PC, with liboqs compiled using the Zig C compiler. In that run ML-KEM
         <em>key generation</em> came out several times slower than <em>decapsulation</em>, which should not happen:
         decapsulation does more arithmetic. The culprit was randomness. In that build each call to the system random
         number generator took about 110&nbsp;µs, while the key-generation arithmetic itself took roughly 40&nbsp;µs.

@@ -9,7 +9,7 @@ const $ = (sel, root = document) => root.querySelector(sel);
 // Which results file to show. Only these keys are accepted from the URL.
 const RUNS = {
   main: { file: "data/results.json" },
-  "windows-portable-c": { file: "data/windows-portable-c.json", label: "Windows laptop, portable C build" },
+  "windows-portable-c": { file: "data/windows-portable-c.json", label: "Windows PC, portable C build" },
 };
 
 const GROUP_ORDER = { classical: 0, hybrid: 1, pq: 2 };

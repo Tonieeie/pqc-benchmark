@@ -144,7 +144,7 @@ X25519 + ML-KEM-768 同时跑两个算法，把两个共享密钥拼起来再进
 
 ## 5. 在 Windows 上踩的坑（以及学到的东西）
 
-1. **Docker 起不来**：Docker Desktop 启动时要删除上次残留的 Unix socket 文件，但 Windows 报"系统无法访问此文件"，删不掉。这在这台机器上不是第一次（`AppData\Local\Docker` 里有之前留下的 `run.stale-*` 文件夹）。
+1. **Docker 起不来**：Docker Desktop 启动时要删除上次残留的 Unix socket 文件，但 Windows 报"系统无法访问此文件"，删不掉，只能重启电脑或绕开 Docker。
 2. **改用 Zig 当 C 编译器**：本机没有 Visual Studio 或 gcc。用 `pip install ziglang` 拿到 Zig，用 `zig cc` 编译 liboqs，编译到最后一步缺 `ar`（打包静态库的工具），再用 `zig ar` 补上，成功生成 `liboqs.dll`。
 3. **Windows 版 liboqs 没有 AVX2 优化**：ML-KEM / ML-DSA 的优化实现在这个构建里没启用，用的是可移植 C 代码，比 Linux 上的优化版慢。
 4. **反常结果：ML-KEM 密钥生成比解封装还慢。** 这不合理，因为解封装要做更多运算（还要重新加密一次）。排查：单独测 liboqs 的随机数函数，每次调用约 113 微秒，而密钥生成本身的运算约 40 微秒。解封装是确定性的，不需要随机数，所以不受影响。

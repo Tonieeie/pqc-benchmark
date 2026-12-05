@@ -18,7 +18,7 @@
     "liboqs_python": "0.16.0.2",
     "cryptography": "51.0.1",
     "openssl": "OpenSSL 4.1.1 1 Dec 2026",
-    "note": "Windows 11 laptop; liboqs 0.16.0 built with Zig: portable C (no AVX2), Windows system RNG"
+    "note": "Windows 11 PC; liboqs 0.16.0 built with Zig: portable C (no AVX2), Windows system RNG"
   },
   "kem": [
     {
