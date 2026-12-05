@@ -148,10 +148,14 @@ class Server:
         self.log.close()
 
 
-def run_client(openssl, cfg, certs, port, msg_file=None):
+def run_client(openssl, cfg, certs, port, msg_file=None, groups="pinned"):
     cmd = [openssl, "s_client", "-connect", f"127.0.0.1:{port}", "-servername", SERVER_NAME,
            "-verify_hostname", SERVER_NAME, "-CAfile", certs / "root.crt", "-verify_return_error",
-           "-tls1_3", "-groups", cfg["kex"], "-brief"]
+           "-tls1_3", "-brief"]
+    # Offer only the group being measured. By default OpenSSL 3.5 sends two key shares
+    # (X25519MLKEM768 and X25519), which would count the X25519 share twice.
+    if groups == "pinned":
+        cmd += ["-groups", cfg["kex"]]
     if msg_file:
         cmd += ["-msg", "-msgfile", msg_file]
     # stdin at end-of-file: s_client finishes the handshake, sends close_notify and exits.
@@ -656,22 +660,40 @@ def timing_summary(conns, rtt_ms=None):
     return out
 
 
-PHASE_PORTS = {"loopback": 0, "rtt": 100, "rtt_compare": 200}
+PHASE_PORTS = {"loopback": 0, "rtt": 100, "default": 200}
 
 
-def measure(args, cfg, index, certs, phase, runs, server_openssl=None):
+def measure(args, cfg, index, certs, phase, runs, client_groups="pinned"):
     port = BASE_PORT + PHASE_PORTS[phase] + index
     stem = Path(args.work) / f"{cfg['id']}-{phase}"
     pcap = stem.with_suffix(".pcap")
-    with Server(server_openssl or args.openssl, cfg, certs, port, stem.with_suffix(".server.txt")), \
+    with Server(args.openssl, cfg, certs, port, stem.with_suffix(".server.txt")), \
             Capture(args.tcpdump, pcap, port):
-        brief = run_client(args.openssl, cfg, certs, port, msg_file=stem.with_suffix(".msg.txt"))
+        brief = run_client(args.openssl, cfg, certs, port, msg_file=stem.with_suffix(".msg.txt"),
+                           groups=client_groups)
         for _ in range(runs):
             run_client(args.openssl, cfg, certs, port)
     conns = connections(read_pcap(pcap), port)
     if len(conns) != runs + 1:
         raise RuntimeError(f"found {len(conns)} connections in {pcap}, expected {runs + 1}")
     return brief, conns
+
+
+def default_client_hello(args, cfg, index, certs):
+    """The ClientHello s_client sends with OpenSSL 3.5's default groups (no -groups option)."""
+    _, conns = measure(args, cfg, index, certs, "default", 0, client_groups=None)
+    msgs = handshake_messages((Path(args.work) / f"{cfg['id']}-default.msg.txt").read_text())
+    ch = next(m["data"] for m in msgs if m["type"] == "client_hello" and m["sent"])
+    exts = parse_hello(ch, True)
+    names = {k["code"]: k["label"] for k in KEX.values()}
+    groups = next(e["data"] for e in exts if e["name"] == "supported_groups")
+    return {
+        "bytes": conns[0]["client_hello_bytes"],
+        "segments": conns[0]["client_hello_segments"],
+        "key_shares": [{"group": names.get(s["group"], f"0x{s['group']:04x}"), "bytes": s["bytes"]}
+                       for s in client_key_shares(exts)],
+        "groups_offered": (len(groups) - 2) // 2,
+    }
 
 
 def environment(args, mss, max_payload):
@@ -708,8 +730,6 @@ def main():
     ap.add_argument("--runs", type=int, default=200, help="timed handshakes per combination on plain loopback")
     ap.add_argument("--rtt-ms", type=float, default=0, help="also run with this emulated round-trip time (needs sudo tc)")
     ap.add_argument("--rtt-runs", type=int, default=20)
-    ap.add_argument("--compare-openssl", help="with --rtt-ms, repeat the round-trip runs with this binary's "
-                    "s_server (e.g. an unpatched build that leaves Nagle's algorithm on)")
     ap.add_argument("--only", help="comma-separated configuration ids, for debugging")
     args = ap.parse_args()
 
@@ -755,23 +775,25 @@ def main():
         sys.exit(f"Saw a {max_payload}-byte TCP segment with MSS {mss}: turn off segmentation offload on lo "
                  "(sudo ethtool -K lo tso off gso off gro off), or the segment counts are meaningless.")
 
+    default_hello = None
+    hybrid = next((i for i, c in enumerate(configs) if c["kex"] == "X25519MLKEM768"), None)
+    if hybrid is not None:
+        cfg = configs[hybrid]
+        default_hello = default_client_hello(args, cfg, hybrid, work / "certs" / cfg["cert"])
+        log(f"Default ClientHello: {default_hello['bytes']} B in {default_hello['segments']} segment(s), "
+            f"key shares {default_hello['key_shares']}")
+
     rtt = None
-    phases = [("rtt", args.openssl)]
-    if args.compare_openssl:
-        phases.append(("rtt_compare", args.compare_openssl))
     if args.rtt_ms:
         try:
             with Netem(args.rtt_ms):
                 rtt = args.rtt_ms
-                for phase, server_openssl in phases:
-                    for i, (cfg, entry) in enumerate(zip(configs, out_configs)):
-                        log(f"{cfg['id']}: {args.rtt_runs} handshakes with a {args.rtt_ms:g} ms round trip, "
-                            f"s_server from {server_openssl}")
-                        _, conns = measure(args, cfg, i, work / "certs" / cfg["cert"], phase, args.rtt_runs,
-                                           server_openssl)
-                        r = entry["latency"][phase] = timing_summary(conns[1:], args.rtt_ms)
-                        log(f"  median {r['median_ms']} ms = {r['round_trips']} round trips, "
-                            f"server flight in {r['server_flight_bursts']} burst(s)")
+                for i, (cfg, entry) in enumerate(zip(configs, out_configs)):
+                    log(f"{cfg['id']}: {args.rtt_runs} handshakes with a {args.rtt_ms:g} ms round trip")
+                    _, conns = measure(args, cfg, i, work / "certs" / cfg["cert"], "rtt", args.rtt_runs)
+                    r = entry["latency"]["rtt"] = timing_summary(conns[1:], args.rtt_ms)
+                    log(f"  median {r['median_ms']} ms = {r['round_trips']} round trips, "
+                        f"server flight in {r['server_flight_bursts']} burst(s)")
         except subprocess.CalledProcessError as e:
             log(f"Could not emulate a round trip with tc netem, skipping: {e.stderr}")
 
@@ -788,6 +810,7 @@ def main():
         },
         "environment": environment(args, mss, max_payload),
         "configs": out_configs,
+        "default_client_hello": default_hello,
     }
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(result, indent=2) + "\n")

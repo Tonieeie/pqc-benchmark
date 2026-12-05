@@ -33,7 +33,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/openssl
-          key: openssl-${{ env.OPENSSL_VERSION }}-${{ runner.os }}-${{ runner.arch }}-v1
+          key: openssl-${{ env.OPENSSL_VERSION }}-${{ runner.os }}-${{ runner.arch }}-v2
 
       - name: Build OpenSSL ${{ env.OPENSSL_VERSION }}
         if: steps.cache.outputs.cache-hit != 'true'
@@ -45,13 +45,6 @@ jobs:
           ./Configure --prefix="$HOME/openssl" --libdir=lib no-shared no-docs no-tests enable-ssl-trace
           make -j"$(nproc)"
           make install_sw install_ssldirs
-          # A second openssl binary whose s_server turns off Nagle's algorithm (s_client already
-          # does). Stock s_server writes a large flight in 4 KB pieces, and Nagle then holds the
-          # last partial packet until an acknowledgement comes back. See tls-demo/README.md.
-          sed -i 's/int sock_options = BIO_SOCK_REUSEADDR;/int sock_options = BIO_SOCK_REUSEADDR | BIO_SOCK_NODELAY;/' apps/lib/s_socket.c
-          grep -q 'BIO_SOCK_REUSEADDR | BIO_SOCK_NODELAY;' apps/lib/s_socket.c
-          make -j"$(nproc)" apps/openssl
-          cp apps/openssl "$HOME/openssl/bin/openssl-nodelay"
 
       - name: Check OpenSSL
         run: |
@@ -77,8 +70,7 @@ jobs:
         env:
           TLS_NOTE: "GitHub Actions, ubuntu-24.04 runner"
         run: |
-          python3 tls-demo/handshake.py --openssl "$HOME/openssl/bin/openssl-nodelay" \
-            --compare-openssl "$HOME/openssl/bin/openssl" \
+          python3 tls-demo/handshake.py --openssl "$HOME/openssl/bin/openssl" \
             --out results/tls.json --work results/tls-work --runs 200 --rtt-ms 50 --rtt-runs 20
           cp results/tls.json docs/data/tls.json
 
