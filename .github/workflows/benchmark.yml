@@ -1,0 +1,74 @@
+name: Benchmark
+
+# Runs the benchmark on a clean Linux machine so anyone can reproduce the numbers.
+# Run it from the Actions tab ("Run workflow"); with "commit" ticked, the new
+# results replace docs/data/results.json and the website updates.
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Commit the new results to the repository"
+        type: boolean
+        default: true
+  pull_request:
+    paths: ["benchmark/**", ".github/workflows/benchmark.yml"]
+
+permissions:
+  contents: write
+
+env:
+  LIBOQS_VERSION: "0.16.0"
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Restore liboqs build
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: ~/liboqs
+          key: liboqs-${{ env.LIBOQS_VERSION }}-${{ runner.os }}-${{ runner.arch }}-v1
+
+      - name: Build liboqs ${{ env.LIBOQS_VERSION }}
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update && sudo apt-get install -y ninja-build
+          git clone --depth 1 --branch "$LIBOQS_VERSION" https://github.com/open-quantum-safe/liboqs /tmp/liboqs
+          cmake -S /tmp/liboqs -B /tmp/liboqs/build -G Ninja \
+            -DBUILD_SHARED_LIBS=ON -DOQS_BUILD_ONLY_LIB=ON -DOQS_DIST_BUILD=ON \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$HOME/liboqs" -DCMAKE_INSTALL_LIBDIR=lib
+          cmake --build /tmp/liboqs/build
+          cmake --install /tmp/liboqs/build
+
+      - name: Install Python packages
+        run: pip install -r benchmark/requirements.txt
+
+      - name: Run benchmark
+        env:
+          BENCH_NOTE: "GitHub Actions, ubuntu-24.04 runner"
+        run: |
+          export OQS_INSTALL_PATH="$HOME/liboqs"
+          export LD_LIBRARY_PATH="$HOME/liboqs/lib:${LD_LIBRARY_PATH:-}"
+          python benchmark/bench.py --out results/results.json
+          cp results/results.json docs/data/results.json
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: results
+          path: results/results.json
+
+      - name: Commit results
+        if: github.event_name == 'workflow_dispatch' && inputs.commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/results.json docs/data/results.json
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Update benchmark results" && git push; fi
