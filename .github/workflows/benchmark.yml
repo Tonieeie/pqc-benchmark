@@ -60,6 +60,9 @@ jobs:
           python benchmark/bench.py --out results/results.json
           cp results/results.json docs/data/results.json
 
+      - name: Redraw README charts
+        run: python scripts/readme_charts.py
+
       - uses: actions/upload-artifact@v7
         with:
           name: results
@@ -70,5 +73,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add results/results.json docs/data/results.json
+          git add results/results.json docs/data/results.json docs/img
           if git diff --cached --quiet; then echo "No changes"; else git commit -m "Update benchmark results" && git push; fi

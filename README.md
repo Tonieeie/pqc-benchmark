@@ -6,6 +6,11 @@ in an interactive page.
 
 **Live page: https://tonieeie.github.io/pqc-benchmark/**  ·  中文学习笔记: [NOTES.zh-CN.md](NOTES.zh-CN.md)
 
+<a href="https://tonieeie.github.io/pqc-benchmark/"><img src="docs/img/preview.png" alt="The interactive page: a 37 times larger key-exchange public key, a 52 times larger signature, 2.5 times faster key exchange, and 22.3 KB more per TLS handshake" width="100%"></a>
+
+<sub>The charts below are static snapshots. The [interactive page](https://tonieeie.github.io/pqc-benchmark/) adds hover
+details, toggles between algorithms and parameter sets, and a TLS handshake calculator.</sub>
+
 A large enough quantum computer running Shor's algorithm would break RSA and elliptic-curve cryptography.
 NIST standardised replacements in August 2024: **ML-KEM** (FIPS 203) for key establishment and **ML-DSA**
 (FIPS 204) for signatures, with **SLH-DSA** (FIPS 205) as a hash-based alternative. Australia's ASD guidance
@@ -13,6 +18,11 @@ is to stop using traditional asymmetric cryptography by the end of 2030. This re
 question for that migration: *what does switching cost, in bytes and in time?*
 
 ## What I found
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/squares-dark.svg">
+  <img src="docs/img/squares-light.svg" alt="Squares of 32 bytes: X25519 public key 1 square, ML-KEM-768 public key 37 squares; ECDSA P-256 signature 2 squares, ML-DSA-65 signature about 103 squares" width="100%">
+</picture>
 
 | | Classical | Post-quantum | Ratio |
 |---|---|---|---|
@@ -46,6 +56,30 @@ Transparency signatures, captured with tcpdump. See [Real handshakes](#real-hand
 
 See the live page for every algorithm, the spread across runs, and the machine details.
 
+### Size
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/sizes-dark.svg">
+  <img src="docs/img/sizes-light.svg" alt="Bar chart of bytes sent: key exchange (public key plus ciphertext) and signatures (public key plus signature) for classical, hybrid and post-quantum algorithms" width="100%">
+</picture>
+
+### Speed
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/speed-dark.svg">
+  <img src="docs/img/speed-light.svg" alt="Log-scale bar charts of median time for a full key exchange, signing and verifying, classical versus post-quantum" width="100%">
+</picture>
+
+### Where the bytes come from
+
+ML-KEM and ML-DSA are built from polynomials with 256 coefficients each, and a public key or signature has to send
+all of them. Working the sizes out from the FIPS parameter sets reproduces the measured numbers exactly:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/anatomy-dark.svg">
+  <img src="docs/img/anatomy-light.svg" alt="Segmented bars breaking down the ML-KEM-768 public key and ciphertext and the ML-DSA-65 public key and signature into their components" width="100%">
+</picture>
+
 ## Real handshakes, measured on the wire
 
 The size benchmark only adds up keys and signatures. As a second step I ran real TLS 1.3 handshakes with
@@ -53,6 +87,11 @@ OpenSSL 3.5, which supports ML-KEM, ML-DSA and the hybrid `X25519MLKEM768` group
 root → issuing CA → leaf chain, `s_client` verifying it, on a Linux machine in GitHub Actions, every byte
 captured with tcpdump and the encrypted messages read through `s_client -msg`. The code, every step and the
 pitfalls are in [`tls-demo/`](tls-demo/README.md).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/handshake-dark.svg">
+  <img src="docs/img/handshake-light.svg" alt="Stacked bars of measured TLS 1.3 handshake bytes for seven configurations, split into key shares, certificate keys and signatures, other certificate fields, and TLS framing; ML-DSA-65 and ML-DSA-87 need an extra round trip" width="100%">
+</picture>
 
 | Key exchange + certificates | Whole handshake | Calculator estimate | Server's first flight | 50 ms RTT |
 |---|---:|---:|---:|---:|
@@ -123,6 +162,9 @@ python benchmark/bench.py --out results/results.json   # add --quick for a short
 
 To view the page locally: `python -m http.server --directory docs`, then open http://localhost:8000.
 
+The README charts are drawn from the same JSON by `python scripts/readme_charts.py` (standard library only); both
+workflows rerun it after each benchmark, so the images stay in step with the data.
+
 The real-handshake demo needs Linux, OpenSSL 3.5 or later and tcpdump; the easiest way is the "TLS handshake demo"
 workflow in the Actions tab. To run it by hand, see [`tls-demo/README.md`](tls-demo/README.md#run-it-yourself).
 
@@ -158,6 +200,8 @@ results/                  raw JSON output of each run
 docs/                     the interactive page (plain HTML, CSS and JavaScript, no dependencies)
 docs/data/results.json    the run the page shows
 docs/data/tls.json        the handshake measurements the page shows
+docs/img/                 static charts for this README (light and dark), plus a screenshot of the page
+scripts/readme_charts.py  draws those charts from docs/data/*.json
 ```
 
 ## References

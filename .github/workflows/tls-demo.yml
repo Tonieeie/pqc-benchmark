@@ -74,6 +74,9 @@ jobs:
             --out results/tls.json --work results/tls-work --runs 200 --rtt-ms 50 --rtt-runs 20
           cp results/tls.json docs/data/tls.json
 
+      - name: Redraw README charts
+        run: python3 scripts/readme_charts.py
+
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -88,5 +91,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add results/tls.json docs/data/tls.json
+          git add results/tls.json docs/data/tls.json docs/img
           if git diff --cached --quiet; then echo "No changes"; else git commit -m "Update TLS handshake results" && git push; fi
