@@ -19,7 +19,9 @@ const GROUP_LABEL = {
   hybrid: "Hybrid",
   pq: "Post-quantum",
 };
-const LEVEL_TEXT = { 1: "≈ AES-128", 2: "≈ SHA-256 collisions", 3: "≈ AES-192", 4: "≈ SHA-384 collisions", 5: "≈ AES-256" };
+// NIST levels compare attack cost, not the underlying hard problem: level 1 means
+// any attack costs at least as much as an AES-128 key search, and so on.
+const LEVEL_TEXT = { 1: "an AES-128 key search", 2: "a SHA-256 collision search", 3: "an AES-192 key search", 4: "a SHA-384 collision search", 5: "an AES-256 key search" };
 const BASELINE = { kem: "X25519", sig: "ECDSA P-256" };
 const FEATURED = { kem: "ML-KEM-768", sig: "ML-DSA-65" };
 const FEATURED_WHY = { kem: "the parameter set browsers use today", sig: "the middle security level" };
@@ -328,7 +330,7 @@ function subLabel(r) {
 }
 function securityLine(r) {
   if (r.group === "classical") return `Broken by Shor's algorithm · ~${r.classical_bits}-bit classical security`;
-  return `NIST level ${r.nist_level} (${LEVEL_TEXT[r.nist_level]})`;
+  return `NIST level ${r.nist_level}: breaking it costs at least ${LEVEL_TEXT[r.nist_level]}`;
 }
 function groupsPresent(rows) {
   return Object.keys(GROUP_ORDER).filter((g) => rows.some((r) => r.group === g));
