@@ -323,3 +323,17 @@ table.data .iqr { color: var(--text-2); font-size: 12px; }
   background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--warn);
   border-radius: 8px; padding: 10px 14px; font-size: 15px; margin: 0 0 20px;
 }
+
+/* 7. Australia ------------------------------------------------------ */
+.au-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; margin-top: 16px; }
+@media (max-width: 520px) { .au-grid { grid-template-columns: 1fr; } }
+#au-body .tiles { margin-top: 8px; }
+.au-status { text-align: left !important; white-space: nowrap; }
+.au-icon { display: inline-block; vertical-align: -3px; margin-right: 6px; }
+table.data td code { background: none; padding: 0; }
+.news { list-style: none; padding: 0; margin: 8px 0 0; max-width: 80ch; display: grid; gap: 14px; }
+.news li { display: grid; grid-template-columns: 92px 1fr; gap: 12px; font-size: 16px; }
+.news-date { color: var(--text-2); font-size: 14px; padding-top: 2px; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .news li { grid-template-columns: 1fr; gap: 2px; } }
+#australia details.explain { max-width: none; }
+#au-table th, #au-table td { text-align: left; }

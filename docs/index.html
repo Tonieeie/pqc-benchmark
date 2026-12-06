@@ -25,6 +25,7 @@
         <a href="#speed">Speed</a>
         <a href="#tls">TLS</a>
         <a href="#handshake">Real handshake</a>
+        <a href="#australia">Australia</a>
         <a href="#method">Method</a>
       </div>
       <button class="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch light / dark">
@@ -359,6 +360,94 @@
     </section>
 
     <!-- ============================================================ -->
+    <section id="australia" class="section">
+      <h2>7. Who is using it in Australia</h2>
+      <p class="prose">
+        Few Australian organisations have announced an ML-KEM deployment by name, yet a lot of the country's web
+        traffic is already protected by it. To check, I tested <span data-fill="au-n">60</span> well-known Australian
+        websites on <span data-fill="au-date">the scan date</span>: one TLS 1.3 connection each, offering
+        <em>only</em> the hybrid group <code>X25519MLKEM768</code> that Chrome, Edge and Firefox send by default. If the
+        handshake completes, the site speaks hybrid ML-KEM. A second, ordinary connection followed the site's redirects
+        and read its response headers and DNS records to see who hosts it.
+      </p>
+      <p class="loading" id="au-loading">Loading scan results…</p>
+      <div id="au-body" hidden>
+        <div class="tiles" id="au-tiles"></div>
+
+        <div class="au-grid">
+          <figure class="figure">
+            <figcaption>
+              <span class="fig-title">By sector</span>
+              <span class="legend" id="au-legend"></span>
+            </figcaption>
+            <div class="chart" id="au-sector"></div>
+          </figure>
+          <figure class="figure">
+            <figcaption><span class="fig-title">By who hosts the site</span></figcaption>
+            <div class="chart" id="au-provider"></div>
+            <p class="fig-note" id="au-provider-note"></p>
+          </figure>
+        </div>
+
+        <details class="explain">
+          <summary>Every site tested</summary>
+          <div class="table-wrap"><table class="data" id="au-table"></table></div>
+          <p class="small">Raw data: <a href="data/au-scan.json" download>au-scan.json</a>. Script:
+            <code>scan/scan_au.mjs</code> (Node.js 24, which ships OpenSSL 3.5).</p>
+        </details>
+
+        <h3 class="table-title">What this does and does not show</h3>
+        <ul class="plain prose">
+          <li>Only the front door: the connection between a browser and the site's edge server. What happens behind it
+            (CDN to origin servers, internal systems, VPNs, payment networks, databases) cannot be seen from outside.</li>
+          <li>It protects session keys against harvest-now-decrypt-later. The certificates that prove each site's identity
+            are still RSA or ECDSA everywhere; they only need to hold at the moment of connection, so they can move later.</li>
+          <li>Most of these organisations did not switch anything on: their CDN did. That is real protection for visitors,
+            but it says little about the rest of their systems, which is where ASD's 2030 deadline actually bites.</li>
+          <li>One vantage point on one day. CDN settings change, and so will these results.</li>
+        </ul>
+
+        <h3 class="table-title">In the news</h3>
+        <ul class="news">
+          <li>
+            <span class="news-date">Dec 2026</span>
+            <div><strong>UNSW Sydney</strong> launched the Australian PQC Observatory, which will scan more than 250,000
+              Australian domains every month until 2030. Its study found about 57% of sampled government domains (47% in the UK) and
+              53% of national domains already negotiating hybrid post-quantum key exchange by March 2026, and that
+              adoption follows the hosting infrastructure.
+              <a href="https://www.unsw.edu.au/newsroom/news/2026/12/australia-has-a-plan-for-quantum-safe-security-but-how-do-we-know-if-its-working">UNSW Newsroom</a> ·
+              <a href="https://arxiv.org/abs/2607.29005">the paper</a></div>
+          </li>
+          <li>
+            <span class="news-date">Dec 2026</span>
+            <div><strong>Senetas</strong>, the ASX-listed Australian encryption maker, said its network encryptors support
+              the post-quantum standards the US published in 2024 and can be updated in the field by software, without
+              replacing hardware.
+              <a href="https://securitybrief.com.au/story/senetas-says-encryptors-ready-for-post-quantum-standards">SecurityBrief Australia</a></div>
+          </li>
+          <li>
+            <span class="news-date">Dec 2026</span>
+            <div><strong>Australian Signals Directorate</strong> asked vendors to design products whose algorithms can be
+              updated without new hardware, and to support ASD-approved algorithms including ML-KEM-1024 and ML-DSA-87.
+              Its milestones: a refined transition plan by the end of 2026, critical systems migrating by the end of 2028,
+              and no traditional public-key cryptography after 2030.
+              <a href="https://www.cyber.gov.au/blog/acting-now-on-post-quantum-cryptography">ASD blog</a> ·
+              <a href="https://www.cyber.gov.au/business-government/secure-design/planning-for-post-quantum-cryptography">planning guidance</a></div>
+          </li>
+          <li>
+            <span class="news-date">To 2030/31</span>
+            <div><strong>AusPayNet</strong> is moving Australian card payments, including 1,073,000 point-of-sale terminals
+              and 21,100 ATMs, from Triple DES to AES. That is the symmetric half of being quantum-ready; replacing the
+              public-key cryptography is a separate step.
+              <a href="https://auspaynet.com.au/insights/AES_Migration">AusPayNet AES Migration</a></div>
+          </li>
+        </ul>
+        <p class="small">Each item was checked against its source. Reports that could not be traced to a primary source
+          were left out.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
     <section id="takeaways" class="section">
       <h2>What I took away</h2>
       <ol class="takeaways" id="takeaway-list">
@@ -376,6 +465,10 @@
         <li><strong>Not all post-quantum cryptography is lattices.</strong> SLH-DSA relies only on hash functions:
           32-byte public keys but 8–17 KB signatures. Classic McEliece has a tiny ciphertext but a public key of a
           quarter of a megabyte. NIST picked lattices as the default because they balance size and speed best.</li>
+        <li><strong>In Australia, the front door is mostly done, by the CDNs.</strong> <span data-fill="take-au">Most
+          well-known Australian websites already negotiate hybrid ML-KEM, almost all of them because their CDN turned it
+          on.</span> Self-hosted servers lag, certificates are still classical, and nothing outside can see the systems
+          behind the front door.</li>
         <li><strong>Symmetric cryptography is fine.</strong> Grover's algorithm only halves the effective key length,
           so AES-256 and SHA-384 remain safe. The migration is about public-key algorithms.</li>
       </ol>

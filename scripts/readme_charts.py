@@ -434,10 +434,86 @@ def chart_anatomy(th: dict, res: dict) -> str:
     return svg.render(y + 18, "Byte-by-byte breakdown of ML-KEM-768 and ML-DSA-65 keys, ciphertext and signature")
 
 
+CDNS = {"Cloudflare", "Amazon CloudFront", "Akamai", "Imperva", "Fastly", "Azure Front Door", "Google", "Vercel", "Netlify"}
+
+
+def chart_australia(th: dict, au: dict) -> str:
+    """Australian websites negotiating hybrid ML-KEM, by sector and by hosting provider (scan/scan_au.mjs)."""
+    sites = [s for s in au["sites"] if s.get("reachable")]
+    yes = [s for s in sites if s["pq"]]
+    date = au["generated_at"][:10]
+    svg = Svg(th)
+    svg.text(24, 34, f"{len(yes)} of {len(sites)} well-known Australian websites already use hybrid ML-KEM", 17, weight="650")
+    svg.text(24, 54, f"One TLS 1.3 handshake each, offering only X25519MLKEM768 (tested {date})", 13, th["t2"])
+    legend(svg, 24, 80, [(th["pq"], "Negotiates hybrid ML-KEM"), (th["classical"], "Classical key exchange only")])
+
+    def prov(s):
+        if s["provider"].startswith("Own servers"):
+            return "Own servers"
+        return "Not identified" if s["provider"] == "Unknown" else s["provider"]
+
+    def groups(key):
+        out = {}
+        for s in sites:
+            out.setdefault(key(s), []).append(s)
+        return out
+
+    sector_order = list(dict.fromkeys(s["sector"] for s in au["sites"]))
+    panels = [
+        ("By sector", sorted(groups(lambda s: s["sector"]).items(), key=lambda kv: sector_order.index(kv[0]))),
+        ("By who hosts the site", sorted(groups(prov).items(), key=lambda kv: (-len(kv[1]), kv[0]))),
+    ]
+    col_w = (W - 72) / 2
+    top = 100
+    bottoms = []
+    for k, (title, rows) in enumerate(panels):
+        x0 = 24 + k * (col_w + 24)
+        svg.text(x0, top + 12, title, 14, weight="600")
+        label_w, value_w, row_h, bar_h = 150, 54, 26, 13
+        plot_x = x0 + label_w
+        plot_w = col_w - label_w - value_w
+        vmax = max(len(v) for _, v in rows)
+        scale = Linear(vmax, 4)
+        y0 = top + 26
+        bottom = y0 + row_h * len(rows)
+        for tk in scale.ticks:
+            if tk != int(tk):
+                continue
+            x = plot_x + scale(tk) * plot_w
+            if tk:
+                svg.line(x, y0 - 2, x, bottom, th["grid"])
+            svg.text(x, bottom + 15, str(int(tk)), 11, th["t2"], "start" if tk == 0 else "middle")
+        svg.line(plot_x, y0 - 2, plot_x, bottom, th["axis"])
+        for i, (label, items) in enumerate(rows):
+            cy = y0 + i * row_h + row_h / 2
+            n_yes = sum(1 for s in items if s["pq"])
+            n = len(items)
+            svg.text(plot_x - 10, cy + 4.5, label, 12.5, th["t1"], "end")
+            x_yes = plot_x + scale(n_yes) * plot_w
+            x_all = plot_x + scale(n) * plot_w
+            if n_yes == n:
+                svg.bar(plot_x, x_yes, cy - bar_h / 2, bar_h, th["pq"])
+            else:
+                if n_yes:
+                    svg.rect(plot_x, cy - bar_h / 2, max(x_yes - plot_x - 2, 0.6), bar_h, th["pq"])
+                svg.bar(x_yes if n_yes else plot_x, x_all, cy - bar_h / 2, bar_h, th["classical"])
+            svg.text(x_all + 6, cy + 4.5, f"{n_yes} / {n}", 12, th["t1"])
+        bottoms.append(bottom)
+    y = max(bottoms) + 42
+    cdn = [s for s in sites if s["provider"] in CDNS]
+    note = (f"Support follows the hosting provider: {sum(s['pq'] for s in cdn)} of {len(cdn)} CDN-hosted sites negotiate it, "
+            f"{sum(s['pq'] for s in sites if s['provider'].startswith('Own servers'))} of "
+            f"{sum(1 for s in sites if s['provider'].startswith('Own servers'))} self-hosted ones do.")
+    svg.text(24, y, note, 12, th["t2"])
+    return svg.render(y + 18, "Australian websites negotiating hybrid ML-KEM, by sector and hosting provider")
+
+
 def main() -> None:
     res = json.loads((DATA / "results.json").read_text(encoding="utf-8"))
     tls_path = DATA / "tls.json"
     tls = json.loads(tls_path.read_text(encoding="utf-8")) if tls_path.exists() else None
+    au_path = DATA / "au-scan.json"
+    au = json.loads(au_path.read_text(encoding="utf-8")) if au_path.exists() else None
     OUT.mkdir(parents=True, exist_ok=True)
     charts = {"squares": chart_squares, "sizes": chart_sizes, "speed": chart_speed, "anatomy": chart_anatomy}
     for mode, th in THEMES.items():
@@ -445,6 +521,8 @@ def main() -> None:
             (OUT / f"{name}-{mode}.svg").write_text(fn(th, res), encoding="utf-8")
         if tls:
             (OUT / f"handshake-{mode}.svg").write_text(chart_handshake(th, tls), encoding="utf-8")
+        if au:
+            (OUT / f"australia-{mode}.svg").write_text(chart_australia(th, au), encoding="utf-8")
     print(f"wrote {len(list(OUT.glob('*.svg')))} SVG files to {OUT.relative_to(ROOT)}")
 
 

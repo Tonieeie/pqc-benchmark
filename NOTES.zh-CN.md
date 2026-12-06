@@ -172,6 +172,38 @@ X25519 + ML-KEM-768 同时跑两个算法，把两个共享密钥拼起来再进
 
 ---
 
+### 3.5 澳洲的实际应用：谁已经用上了 ML-KEM
+
+**先说结论：** 公开宣布"我们部署了 ML-KEM"的澳洲机构很少，但很多澳洲网站其实已经在用了，大多是它们的 CDN（内容分发网络）替它们打开的。
+
+**我自己测的（2026-12-06）：** 用 Node.js 24（自带 OpenSSL 3.5）给 60 个澳洲知名网站各发一次 TLS 1.3 握手，**只**提供 `X25519MLKEM768` 这一个密钥交换组。
+
+- 握手成功，说明服务器支持混合 ML-KEM；失败，说明它只支持经典算法。
+- 为什么只提供这一个：如果同时提供 X25519，服务器可以悄悄选经典的那个，就测不出来了。
+- 再用一次普通连接跟随跳转、读响应头和 DNS 的 CNAME 记录，判断网站托管在哪家 CDN（比如 CNAME 指向 `*.cloudfront.net` 就是亚马逊 CloudFront，指向 `*.edgekey.net` 就是 Akamai）。
+
+**结果：**
+
+- **53/60 个网站支持混合 ML-KEM**。银行 12/12 全部支持，包括四大行的网银登录页；政府 11/12。
+- **决定因素是托管商，不是机构本身**：Cloudflare 15/15、CloudFront 13/13、Imperva 5/5、Akamai 18/20；自己托管服务器的 3 个网站（TPG、ANU、UQ）都不支持。
+- 有 5 个网站连 TLS 1.3 都还没开（TPG、ANU、Virgin Australia、SBS、悉尼先驱晨报）。混合密钥交换只能放在 TLS 1.3 里，所以它们根本用不了。
+- 这和 UNSW 的大规模研究结论一致：采用率主要由托管基础设施决定。
+
+**这个测量说明不了什么（面试时主动说出来，显得严谨）：**
+
+- 只看得到"前门"，也就是浏览器到 CDN 边缘服务器这一段。CDN 到源服务器、内部系统、VPN、支付网络、数据库都看不到，而 ASD 2030 年的期限真正难的是这些。
+- 证书（身份认证）全都还是 RSA 或 ECDSA。这一部分只要在连接的那一刻安全就行，不怕"先存后解"，所以可以晚一点迁移。
+- 只是一个地点、一天的结果，CDN 配置随时会变。
+
+**新闻（每条都核对过原文）：**
+
+- **2026 年 12 月，UNSW 悉尼**推出澳洲 PQC 观测站，每月扫描 25 万多个澳洲域名，持续到 2030 年。研究发现，到 2026 年 3 月，约 57% 的政府域名（英国政府域名是 47%）、53% 的全国样本域名已在协商混合后量子密钥交换。[UNSW 新闻](https://www.unsw.edu.au/newsroom/news/2026/12/australia-has-a-plan-for-quantum-safe-security-but-how-do-we-know-if-its-working) · [论文](https://arxiv.org/abs/2607.29005)
+- **2026 年 12 月，Senetas**（ASX 上市的澳洲加密设备公司）表示，它的网络加密机支持美国 2024 年发布的后量子标准，并能通过软件在现场升级，不用换硬件。[SecurityBrief Australia](https://securitybrief.com.au/story/senetas-says-encryptors-ready-for-post-quantum-standards)
+- **2026 年 12 月，ASD** 要求厂商把产品做成算法可替换（crypto-agile），并支持 ML-KEM-1024、ML-DSA-87 等 ASD 批准的算法。时间点：2026 年底前定好迁移计划，2028 年底前开始迁移关键系统，2030 年后不再使用传统公钥密码。[ASD 博客](https://www.cyber.gov.au/blog/acting-now-on-post-quantum-cryptography) · [规划指引](https://www.cyber.gov.au/business-government/secure-design/planning-for-post-quantum-cryptography)
+- **到 2030/31 年，AusPayNet**（澳洲支付网络）把刷卡支付系统从 3DES 换成 AES，涉及 107.3 万台刷卡机和 2.11 万台 ATM。这是对称加密那一半；公钥部分是另一个步骤。[AusPayNet](https://auspaynet.com.au/insights/AES_Migration)
+
+**我没放进去的：** 有网站报道"联邦银行和西太平洋银行启动 ML-KEM 银行间报文试点"，但我只找到一个聚合网站的说法，找不到银行自己的公告或其他来源，所以没有采用。媒体说"AusPayNet 把终端迁移到后量子标准"也不准确：官方说的是迁到 AES，后量子公钥部分还没开始实施。
+
 ## 4. 工程上的选择
 
 - **Python + liboqs-python + cryptography**：liboqs 是 Open Quantum Safe 的 C 库，业界做 PQC 原型的标准工具；`cryptography` 底层是 OpenSSL。两边都从 Python 调用，每次调用多出的约 1 微秒开销对双方一样。

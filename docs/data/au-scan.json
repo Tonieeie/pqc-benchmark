@@ -1,0 +1,1279 @@
+{
+  "generated_at": "2026-12-06T00:06:53Z",
+  "method": "One TLS 1.3 handshake per site offering only X25519MLKEM768; success means the server negotiated it. Host = where the site's redirects end. Provider from response headers.",
+  "environment": {
+    "node": "v24.12.0",
+    "openssl": "3.5.4",
+    "platform": "win32"
+  },
+  "sites": [
+    {
+      "sector": "Government",
+      "name": "myGov",
+      "host": "my.gov.au",
+      "final_host": "my.gov.au",
+      "hops": [
+        "my.gov.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Amazon CloudFront",
+      "cname": [],
+      "server_header": "Apache"
+    },
+    {
+      "sector": "Government",
+      "name": "Australian Taxation Office",
+      "host": "www.ato.gov.au",
+      "final_host": "www.ato.gov.au",
+      "hops": [
+        "www.ato.gov.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Akamai",
+      "cname": [
+        "www.ato.gov.au.edgekey.net",
+        "e80846.dsca.akamaiedge.net"
+      ],
+      "server_header": null
+    },
+    {
+      "sector": "Government",
+      "name": "Services Australia",
+      "host": "www.servicesaustralia.gov.au",
+      "final_host": "www.servicesaustralia.gov.au",
+      "hops": [
+        "www.servicesaustralia.gov.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Akamai",
+      "cname": [
+        "www.servicesaustralia.gov.au.edgekey.net",
+        "e37615.dscksd.akamaiedge.net"
+      ],
+      "server_header": null
+    },
+    {
+      "sector": "Government",
+      "name": "Australian Signals Directorate (cyber.gov.au)",
+      "host": "www.cyber.gov.au",
+      "final_host": "www.cyber.gov.au",
+      "hops": [
+        "www.cyber.gov.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Akamai",
+      "cname": [
+        "www.cyber.gov.au.edgekey.net",
+        "e29925.dscksd.akamaiedge.net"
+      ],
+      "server_header": null
+    },
+    {
+      "sector": "Government",
+      "name": "Home Affairs",
+      "host": "www.homeaffairs.gov.au",
+      "final_host": "www.homeaffairs.gov.au",
+      "hops": [
+        "www.homeaffairs.gov.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Akamai",
+      "cname": [
+        "main.homeaffairs.gov.au.edgekey.net",
+        "e207796.dscb.akamaiedge.net"
+      ],
+      "server_header": null
+    },
+    {
+      "sector": "Government",
+      "name": "Department of Health",
+      "host": "www.health.gov.au",
+      "final_host": "www.health.gov.au",
+      "hops": [
+        "www.health.gov.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Akamai",
+      "cname": [
+        "www.health.gov.au.edgekey.net",
+        "e28909.dscksd.akamaiedge.net"
+      ],
+      "server_header": null
+    },
+    {
+      "sector": "Government",
+      "name": "Australian Bureau of Statistics",
+      "host": "www.abs.gov.au",
+      "final_host": "www.abs.gov.au",
+      "hops": [
+        "www.abs.gov.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Amazon CloudFront",
+      "cname": [],
+      "server_header": null
+    },
+    {
+      "sector": "Government",
+      "name": "Reserve Bank of Australia",
+      "host": "www.rba.gov.au",
+      "final_host": "www.rba.gov.au",
+      "hops": [
+        "www.rba.gov.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Akamai",
+      "cname": [
+        "www.rba.gov.au.edgekey.net",
+        "e109813.dscb.akamaiedge.net"
+      ],
+      "server_header": "Apache"
+    },
+    {
+      "sector": "Government",
+      "name": "Australian Electoral Commission",
+      "host": "www.aec.gov.au",
+      "final_host": "www.aec.gov.au",
+      "hops": [
+        "www.aec.gov.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Amazon CloudFront",
+      "cname": [],
+      "server_header": "Microsoft-IIS/10.0"
+    },
+    {
+      "sector": "Government",
+      "name": "NSW Government",
+      "host": "www.nsw.gov.au",
+      "final_host": "www.nsw.gov.au",
+      "hops": [
+        "www.nsw.gov.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Amazon CloudFront",
+      "cname": [],
+      "server_header": null
+    },
+    {
+      "sector": "Government",
+      "name": "Victorian Government",
+      "host": "www.vic.gov.au",
+      "final_host": "www.vic.gov.au",
+      "hops": [
+        "www.vic.gov.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": false,
+      "pq_group": null,
+      "pq_error": "ERR_SSL_SSL/TLS_ALERT_HANDSHAKE_FAILURE",
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Unknown",
+      "cname": [],
+      "server_header": null
+    },
+    {
+      "sector": "Government",
+      "name": "Queensland Government",
+      "host": "www.qld.gov.au",
+      "final_host": "www.qld.gov.au",
+      "hops": [
+        "www.qld.gov.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Cloudflare",
+      "cname": [],
+      "server_header": "cloudflare"
+    },
+    {
+      "sector": "Banking",
+      "name": "Commonwealth Bank",
+      "host": "www.commbank.com.au",
+      "final_host": "www.commbank.com.au",
+      "hops": [
+        "www.commbank.com.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Cloudflare",
+      "cname": [
+        "www.commbank.com.au.cdn.cloudflare.net"
+      ],
+      "server_header": "cloudflare"
+    },
+    {
+      "sector": "Banking",
+      "name": "Commonwealth Bank NetBank login",
+      "host": "www.my.commbank.com.au",
+      "follow": false,
+      "final_host": "www.my.commbank.com.au",
+      "hops": [
+        "www.my.commbank.com.au"
+      ],
+      "reachable": true,
+      "status": 302,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Cloudflare",
+      "cname": [
+        "www.my.commbank.com.au.cdn.cloudflare.net"
+      ],
+      "server_header": "cloudflare"
+    },
+    {
+      "sector": "Banking",
+      "name": "Westpac",
+      "host": "www.westpac.com.au",
+      "final_host": "www.westpac.com.au",
+      "hops": [
+        "www.westpac.com.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Amazon CloudFront",
+      "cname": [
+        "dplenhq18279.cloudfront.net"
+      ],
+      "server_header": "CloudFront"
+    },
+    {
+      "sector": "Banking",
+      "name": "Westpac online banking",
+      "host": "banking.westpac.com.au",
+      "follow": false,
+      "final_host": "banking.westpac.com.au",
+      "hops": [
+        "banking.westpac.com.au"
+      ],
+      "reachable": true,
+      "status": 302,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Akamai",
+      "cname": [
+        "banking.westpac.com.au.edgekey.net",
+        "e213127.a.akamaiedge.net"
+      ],
+      "server_header": null
+    },
+    {
+      "sector": "Banking",
+      "name": "ANZ",
+      "host": "www.anz.com.au",
+      "final_host": "www.anz.com.au",
+      "hops": [
+        "www.anz.com.au"
+      ],
+      "reachable": true,
+      "status": 301,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Imperva",
+      "cname": [
+        "jtyncho.x.incapdns.net"
+      ],
+      "server_header": null
+    },
+    {
+      "sector": "Banking",
+      "name": "ANZ Internet Banking",
+      "host": "login.anz.com",
+      "follow": false,
+      "final_host": "login.anz.com",
+      "hops": [
+        "login.anz.com"
+      ],
+      "reachable": true,
+      "status": 301,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Imperva",
+      "cname": [
+        "4phhbeq.impervadns.net"
+      ],
+      "server_header": null
+    },
+    {
+      "sector": "Banking",
+      "name": "NAB",
+      "host": "www.nab.com.au",
+      "final_host": "www.nab.com.au",
+      "hops": [
+        "www.nab.com.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Akamai",
+      "cname": [
+        "www.nab.com.au.edgekey.net",
+        "e191523.a.akamaiedge.net"
+      ],
+      "server_header": null
+    },
+    {
+      "sector": "Banking",
+      "name": "NAB Internet Banking",
+      "host": "ib.nab.com.au",
+      "follow": false,
+      "final_host": "ib.nab.com.au",
+      "hops": [
+        "ib.nab.com.au"
+      ],
+      "reachable": true,
+      "status": 302,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Akamai",
+      "cname": [
+        "ib.nab.com.au.edgekey.net",
+        "e258303.a.akamaiedge.net"
+      ],
+      "server_header": "AkamaiGHost"
+    },
+    {
+      "sector": "Banking",
+      "name": "Macquarie",
+      "host": "www.macquarie.com.au",
+      "final_host": "www.macquarie.com.au",
+      "hops": [
+        "www.macquarie.com.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Akamai",
+      "cname": [
+        "www.macquarie.com.au.edgekey.net",
+        "e111873.a.akamaiedge.net"
+      ],
+      "server_header": null
+    },
+    {
+      "sector": "Banking",
+      "name": "ING Australia",
+      "host": "www.ing.com.au",
+      "final_host": "www.ing.com.au",
+      "hops": [
+        "www.ing.com.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Akamai",
+      "cname": [
+        "ingau-78.www.ing.com.au.edgekey.net",
+        "e86746.b.akamaiedge.net"
+      ],
+      "server_header": "ING Australia"
+    },
+    {
+      "sector": "Banking",
+      "name": "Bendigo Bank",
+      "host": "www.bendigobank.com.au",
+      "final_host": "www.bendigobank.com.au",
+      "hops": [
+        "www.bendigobank.com.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Cloudflare",
+      "cname": [
+        "www.bendigobank.com.au.dxcloud.episerver.net",
+        "www.bendigobank.com.au.cdn.cloudflare.net"
+      ],
+      "server_header": "cloudflare"
+    },
+    {
+      "sector": "Banking",
+      "name": "Suncorp",
+      "host": "www.suncorp.com.au",
+      "final_host": "www.suncorp.com.au",
+      "hops": [
+        "www.suncorp.com.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Imperva",
+      "cname": [
+        "kcbt2.x.incapdns.net"
+      ],
+      "server_header": null
+    },
+    {
+      "sector": "Telecoms",
+      "name": "Telstra",
+      "host": "www.telstra.com.au",
+      "final_host": "www.telstra.com.au",
+      "hops": [
+        "www.telstra.com.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Amazon CloudFront",
+      "cname": [
+        "d2l3pjybjlbg0l.cloudfront.net"
+      ],
+      "server_header": "TcomCF"
+    },
+    {
+      "sector": "Telecoms",
+      "name": "Optus",
+      "host": "www.optus.com.au",
+      "final_host": "www.optus.com.au",
+      "hops": [
+        "www.optus.com.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Akamai",
+      "cname": [
+        "optus.com.au.edgekey.net",
+        "e189255.a.akamaiedge.net"
+      ],
+      "server_header": null
+    },
+    {
+      "sector": "Telecoms",
+      "name": "TPG",
+      "host": "www.tpg.com.au",
+      "final_host": "www.tpg.com.au",
+      "hops": [
+        "www.tpg.com.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": false,
+      "pq_group": null,
+      "pq_error": "ECONNRESET",
+      "tls_version": "TLSv1.2",
+      "cert_verified": true,
+      "provider": "Own servers (Apache)",
+      "cname": [
+        "tpg.prod.tpmwebsite.c2.tpgtelecom.com.au"
+      ],
+      "server_header": "Apache"
+    },
+    {
+      "sector": "Telecoms",
+      "name": "Vodafone Australia",
+      "host": "www.vodafone.com.au",
+      "final_host": "www.vodafone.com.au",
+      "hops": [
+        "www.vodafone.com.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Amazon CloudFront",
+      "cname": [
+        "www-shop.prod.deel-fe.services.vodafone.com.au",
+        "prod01-www-shop.prod.deel-fe.services.vodafone.com.au"
+      ],
+      "server_header": "nginx"
+    },
+    {
+      "sector": "Telecoms",
+      "name": "Aussie Broadband",
+      "host": "www.aussiebroadband.com.au",
+      "final_host": "www.aussiebroadband.com.au",
+      "hops": [
+        "www.aussiebroadband.com.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Cloudflare",
+      "cname": [],
+      "server_header": "cloudflare"
+    },
+    {
+      "sector": "Telecoms",
+      "name": "NBN Co",
+      "host": "www.nbnco.com.au",
+      "final_host": "www.nbnco.com.au",
+      "hops": [
+        "www.nbnco.com.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Fastly",
+      "cname": [
+        "cdn.adobeaemcloud.com",
+        "adobe-aem.map.fastly.net"
+      ],
+      "server_header": null
+    },
+    {
+      "sector": "Universities",
+      "name": "UNSW Sydney",
+      "host": "www.unsw.edu.au",
+      "final_host": "www.unsw.edu.au",
+      "hops": [
+        "www.unsw.edu.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Amazon CloudFront",
+      "cname": [
+        "cdn.prod65.unsw.adobecqms.net"
+      ],
+      "server_header": "Apache"
+    },
+    {
+      "sector": "Universities",
+      "name": "University of Sydney",
+      "host": "www.sydney.edu.au",
+      "final_host": "www.sydney.edu.au",
+      "hops": [
+        "www.sydney.edu.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Amazon CloudFront",
+      "cname": [
+        "cf-cws.prod.sydneyuni.adobecqms.net",
+        "d1puhpgqrhw451.cloudfront.net"
+      ],
+      "server_header": "Apache"
+    },
+    {
+      "sector": "Universities",
+      "name": "University of Melbourne",
+      "host": "www.unimelb.edu.au",
+      "final_host": "www.unimelb.edu.au",
+      "hops": [
+        "www.unimelb.edu.au"
+      ],
+      "reachable": true,
+      "status": 403,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Cloudflare",
+      "cname": [
+        "squizdxp-cf-stz-web02.unimelb.edu.au",
+        "uom-web02.matrix.squiz.cloud",
+        "uom-web02.uom-7329.saas.squiz.cloud"
+      ],
+      "server_header": "cloudflare"
+    },
+    {
+      "sector": "Universities",
+      "name": "Monash University",
+      "host": "www.monash.edu",
+      "final_host": "www.monash.edu",
+      "hops": [
+        "www.monash.edu"
+      ],
+      "reachable": true,
+      "status": 403,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Cloudflare",
+      "cname": [
+        "mon-web.matrix.squiz.cloud",
+        "mon-web.mon-4615.saas.squiz.cloud"
+      ],
+      "server_header": "cloudflare"
+    },
+    {
+      "sector": "Universities",
+      "name": "Australian National University",
+      "host": "www.anu.edu.au",
+      "final_host": "www.anu.edu.au",
+      "hops": [
+        "www.anu.edu.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": false,
+      "pq_group": null,
+      "pq_error": "ERR_SSL_SSL/TLS_ALERT_HANDSHAKE_FAILURE",
+      "tls_version": "TLSv1.2",
+      "cert_verified": true,
+      "provider": "Own servers (nginx)",
+      "cname": [
+        "terra-web.anu.edu.au"
+      ],
+      "server_header": "nginx"
+    },
+    {
+      "sector": "Universities",
+      "name": "University of Queensland",
+      "host": "www.uq.edu.au",
+      "final_host": "www.uq.edu.au",
+      "hops": [
+        "www.uq.edu.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": false,
+      "pq_group": null,
+      "pq_error": "ERR_SSL_SSL/TLS_ALERT_HANDSHAKE_FAILURE",
+      "tls_version": "TLSv1.3",
+      "cert_verified": false,
+      "provider": "Own servers (nginx)",
+      "cname": [],
+      "server_header": "nginx"
+    },
+    {
+      "sector": "Universities",
+      "name": "UTS",
+      "host": "www.uts.edu.au",
+      "final_host": "www.uts.edu.au",
+      "hops": [
+        "www.uts.edu.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Cloudflare",
+      "cname": [
+        "www.uts.edu.au.dxcloud.episerver.net",
+        "www.uts.edu.au.cdn.cloudflare.net"
+      ],
+      "server_header": "cloudflare"
+    },
+    {
+      "sector": "Retail & travel",
+      "name": "Woolworths",
+      "host": "www.woolworths.com.au",
+      "final_host": "www.woolworths.com.au",
+      "hops": [
+        "www.woolworths.com.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Akamai",
+      "cname": [
+        "woolworths.com.au.edgekey.net",
+        "e10088.a.akamaiedge.net"
+      ],
+      "server_header": null
+    },
+    {
+      "sector": "Retail & travel",
+      "name": "Coles",
+      "host": "www.coles.com.au",
+      "final_host": "www.coles.com.au",
+      "hops": [
+        "www.coles.com.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Imperva",
+      "cname": [
+        "l77cka9.impervadns.net"
+      ],
+      "server_header": null
+    },
+    {
+      "sector": "Retail & travel",
+      "name": "Bunnings",
+      "host": "www.bunnings.com.au",
+      "final_host": "www.bunnings.com.au",
+      "hops": [
+        "www.bunnings.com.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Cloudflare",
+      "cname": [
+        "www.bunnings.com.au.cdn.cloudflare.net"
+      ],
+      "server_header": "cloudflare"
+    },
+    {
+      "sector": "Retail & travel",
+      "name": "JB Hi-Fi",
+      "host": "www.jbhifi.com.au",
+      "final_host": "www.jbhifi.com.au",
+      "hops": [
+        "www.jbhifi.com.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Cloudflare",
+      "cname": [
+        "www.jbhifi.com.au.cdn.cloudflare.net"
+      ],
+      "server_header": "cloudflare"
+    },
+    {
+      "sector": "Retail & travel",
+      "name": "Australia Post",
+      "host": "auspost.com.au",
+      "final_host": "auspost.com.au",
+      "hops": [
+        "auspost.com.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Amazon CloudFront",
+      "cname": [],
+      "server_header": null
+    },
+    {
+      "sector": "Retail & travel",
+      "name": "Qantas",
+      "host": "www.qantas.com",
+      "final_host": "www.qantas.com",
+      "hops": [
+        "www.qantas.com"
+      ],
+      "reachable": true,
+      "status": 302,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Akamai",
+      "cname": [
+        "www.qantas.com.edgekey.net",
+        "e72018.x.akamaiedge.net"
+      ],
+      "server_header": "AkamaiGHost"
+    },
+    {
+      "sector": "Retail & travel",
+      "name": "Virgin Australia",
+      "host": "www.virginaustralia.com",
+      "final_host": "www.virginaustralia.com",
+      "hops": [
+        "www.virginaustralia.com"
+      ],
+      "reachable": true,
+      "status": 301,
+      "pq": false,
+      "pq_group": null,
+      "pq_error": "ERR_SSL_TLSV1_ALERT_PROTOCOL_VERSION",
+      "tls_version": "TLSv1.2",
+      "cert_verified": true,
+      "provider": "Akamai",
+      "cname": [
+        "www.virginaustralia.com.edgekey.net",
+        "e3775.a.akamaiedge.net"
+      ],
+      "server_header": null
+    },
+    {
+      "sector": "Retail & travel",
+      "name": "SEEK",
+      "host": "www.seek.com.au",
+      "final_host": "www.seek.com.au",
+      "hops": [
+        "www.seek.com.au"
+      ],
+      "reachable": true,
+      "status": 403,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Cloudflare",
+      "cname": [
+        "www.seek.com.au.cdn.cloudflare.net"
+      ],
+      "server_header": "cloudflare"
+    },
+    {
+      "sector": "Retail & travel",
+      "name": "realestate.com.au",
+      "host": "www.realestate.com.au",
+      "final_host": "www.realestate.com.au",
+      "hops": [
+        "www.realestate.com.au"
+      ],
+      "reachable": true,
+      "status": 429,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Akamai",
+      "cname": [
+        "www1.realestate.com.au.edgekey.net",
+        "e243872.dsca.akamaiedge.net"
+      ],
+      "server_header": null
+    },
+    {
+      "sector": "Media",
+      "name": "ABC",
+      "host": "www.abc.net.au",
+      "final_host": "www.abc.net.au",
+      "hops": [
+        "www.abc.net.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Akamai",
+      "cname": [
+        "www.abc.net.au.edgekey.net",
+        "e3161.b.akamaiedge.net"
+      ],
+      "server_header": null
+    },
+    {
+      "sector": "Media",
+      "name": "SBS",
+      "host": "www.sbs.com.au",
+      "final_host": "www.sbs.com.au",
+      "hops": [
+        "www.sbs.com.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": false,
+      "pq_group": null,
+      "pq_error": "ERR_SSL_TLSV1_ALERT_PROTOCOL_VERSION",
+      "tls_version": "TLSv1.2",
+      "cert_verified": true,
+      "provider": "Akamai",
+      "cname": [
+        "www.sbs.com.au.edgekey.net",
+        "e7065.b.akamaiedge.net"
+      ],
+      "server_header": null
+    },
+    {
+      "sector": "Media",
+      "name": "Sydney Morning Herald",
+      "host": "www.smh.com.au",
+      "final_host": "www.smh.com.au",
+      "hops": [
+        "www.smh.com.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": false,
+      "pq_group": null,
+      "pq_error": "ERR_SSL_TLSV1_ALERT_PROTOCOL_VERSION",
+      "tls_version": "TLSv1.2",
+      "cert_verified": true,
+      "provider": "Fastly",
+      "cname": [
+        "nine-publishing.map.fastly.net"
+      ],
+      "server_header": null
+    },
+    {
+      "sector": "Media",
+      "name": "news.com.au",
+      "host": "www.news.com.au",
+      "final_host": "www.news.com.au",
+      "hops": [
+        "www.news.com.au"
+      ],
+      "reachable": true,
+      "status": 403,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Akamai",
+      "cname": [],
+      "server_header": "AkamaiGHost"
+    },
+    {
+      "sector": "Health & energy",
+      "name": "Medibank",
+      "host": "www.medibank.com.au",
+      "final_host": "www.medibank.com.au",
+      "hops": [
+        "www.medibank.com.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Amazon CloudFront",
+      "cname": [
+        "d31oqgt2rh5aun.cloudfront.net"
+      ],
+      "server_header": "Apache"
+    },
+    {
+      "sector": "Health & energy",
+      "name": "Bupa Australia",
+      "host": "www.bupa.com.au",
+      "final_host": "www.bupa.com.au",
+      "hops": [
+        "www.bupa.com.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Imperva",
+      "cname": [
+        "z5zd9w4.x.incapdns.net"
+      ],
+      "server_header": null
+    },
+    {
+      "sector": "Health & energy",
+      "name": "AGL",
+      "host": "www.agl.com.au",
+      "final_host": "www.agl.com.au",
+      "hops": [
+        "www.agl.com.au"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Akamai",
+      "cname": [
+        "agl.com.au.edgekey.net",
+        "e10835.a.akamaiedge.net"
+      ],
+      "server_header": "AkamaiNetStorage"
+    },
+    {
+      "sector": "Health & energy",
+      "name": "Origin Energy",
+      "host": "www.originenergy.com.au",
+      "final_host": "www.originenergy.com.au",
+      "hops": [
+        "www.originenergy.com.au"
+      ],
+      "reachable": true,
+      "status": 404,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Amazon CloudFront",
+      "cname": [
+        "d1ilckqk9cr8k7.cloudfront.net"
+      ],
+      "server_header": "AmazonS3"
+    },
+    {
+      "sector": "Tech",
+      "name": "Canva",
+      "host": "www.canva.com",
+      "final_host": "www.canva.com",
+      "hops": [
+        "www.canva.com"
+      ],
+      "reachable": true,
+      "status": 302,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Fastly",
+      "cname": [
+        "canva.map.fastly.net"
+      ],
+      "server_header": "awselb/2.0"
+    },
+    {
+      "sector": "Tech",
+      "name": "Atlassian",
+      "host": "www.atlassian.com",
+      "final_host": "www.atlassian.com",
+      "hops": [
+        "www.atlassian.com"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Amazon CloudFront",
+      "cname": [],
+      "server_header": "AtlassianEdge"
+    },
+    {
+      "sector": "Tech",
+      "name": "Afterpay",
+      "host": "www.afterpay.com",
+      "final_host": "www.afterpay.com",
+      "hops": [
+        "www.afterpay.com"
+      ],
+      "reachable": true,
+      "status": 307,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Cloudflare",
+      "cname": [],
+      "server_header": "cloudflare"
+    },
+    {
+      "sector": "PQC companies",
+      "name": "QuintessenceLabs",
+      "host": "www.quintessencelabs.com",
+      "final_host": "www.quintessencelabs.com",
+      "hops": [
+        "www.quintessencelabs.com"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Cloudflare",
+      "cname": [
+        "4317611.group11.sites.hubspot.net",
+        "group11.sites.hscoscdn10.net"
+      ],
+      "server_header": "cloudflare"
+    },
+    {
+      "sector": "PQC companies",
+      "name": "Senetas",
+      "host": "www.senetas.com",
+      "final_host": "www.senetas.com",
+      "hops": [
+        "www.senetas.com"
+      ],
+      "reachable": true,
+      "status": 200,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Cloudflare",
+      "cname": [
+        "wp.wpenginepowered.com"
+      ],
+      "server_header": "cloudflare"
+    },
+    {
+      "sector": "PQC companies",
+      "name": "ExeQuantum",
+      "host": "www.exequantum.com",
+      "final_host": "www.exequantum.com",
+      "hops": [
+        "www.exequantum.com"
+      ],
+      "reachable": true,
+      "status": 301,
+      "pq": true,
+      "pq_group": "X25519MLKEM768",
+      "pq_error": null,
+      "tls_version": "TLSv1.3",
+      "cert_verified": true,
+      "provider": "Cloudflare",
+      "cname": [
+        "442282157.group0.sites.hscoscdn-ap1.net"
+      ],
+      "server_header": "cloudflare"
+    }
+  ]
+}

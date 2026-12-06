@@ -116,6 +116,50 @@ pitfalls are in [`tls-demo/`](tls-demo/README.md).
 - CPU time is not the problem: over loopback a full ML-DSA-65 handshake took 1.3 ms against 0.7 ms for
   X25519 + ECDSA.
 
+## Who is using it in Australia
+
+Few Australian organisations have announced an ML-KEM deployment by name, so I measured instead. On 2026-12-06 I tested
+60 well-known Australian websites (government, the big four banks and their login pages, telcos, universities,
+retail, media, health, energy) with one TLS 1.3 handshake each that offers **only** `X25519MLKEM768`, the hybrid
+group Chrome, Edge and Firefox send by default. A second connection followed redirects and read headers and DNS
+records to identify the hosting provider. Script: [`scan/scan_au.mjs`](scan/scan_au.mjs) (Node.js 24 ships
+OpenSSL 3.5); raw data: [`results/au-scan.json`](results/au-scan.json).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/australia-dark.svg">
+  <img src="docs/img/australia-light.svg" alt="Bar charts: 53 of 60 Australian websites negotiate hybrid ML-KEM; by sector and by hosting provider, where CDN-hosted sites almost all do and self-hosted ones do not" width="100%">
+</picture>
+
+- **53 of 60 sites already negotiate hybrid ML-KEM**, including all twelve banking hosts tested and 11 of 12
+  government sites.
+- **It follows the hosting provider, not the organisation.** Every site that supports it sits behind a CDN
+  (Cloudflare 15/15, Amazon CloudFront 13/13, Imperva 5/5, Akamai 18/20); none of the three self-hosted sites does.
+  Five sites are still on TLS 1.2, which cannot carry the hybrid key share at all.
+- **What it does not show:** only the front door (browser to edge server) is visible. Certificates are still RSA or
+  ECDSA everywhere, and the systems behind the CDN, which ASD's 2030 deadline is really about, cannot be seen from
+  outside.
+
+### In the news
+
+Each item checked against its source; reports that could not be traced to one were left out.
+
+- **Dec 2026, UNSW Sydney** launched the Australian PQC Observatory, scanning 250,000+ Australian domains every month
+  until 2030. Its study found about 57% of sampled government domains (UK: 47%) and 53% of national domains negotiating
+  hybrid post-quantum key exchange by March 2026, driven by hosting infrastructure.
+  [UNSW Newsroom](https://www.unsw.edu.au/newsroom/news/2026/12/australia-has-a-plan-for-quantum-safe-security-but-how-do-we-know-if-its-working) ·
+  [paper](https://arxiv.org/abs/2607.29005)
+- **Dec 2026, Senetas** (ASX-listed encryption maker) said its network encryptors support the 2024 US post-quantum
+  standards and can be updated in the field by software.
+  [SecurityBrief Australia](https://securitybrief.com.au/story/senetas-says-encryptors-ready-for-post-quantum-standards)
+- **Dec 2026, ASD** asked vendors for crypto-agile products supporting ASD-approved algorithms including ML-KEM-1024
+  and ML-DSA-87; milestones are a refined plan by end 2026, critical systems migrating by end 2028 and no traditional
+  public-key cryptography after 2030.
+  [ASD blog](https://www.cyber.gov.au/blog/acting-now-on-post-quantum-cryptography) ·
+  [planning guidance](https://www.cyber.gov.au/business-government/secure-design/planning-for-post-quantum-cryptography)
+- **To 2030/31, AusPayNet** is moving card payments (1,073,000 terminals, 21,100 ATMs) from Triple DES to AES, the
+  symmetric half of being quantum-ready; the public-key side is a separate step.
+  [AusPayNet AES Migration](https://auspaynet.com.au/insights/AES_Migration)
+
 ## What the page shows
 
 1. **Sizes** of public keys, ciphertexts, signatures and secret keys, linear or log scale.
@@ -127,7 +171,9 @@ pitfalls are in [`tls-demo/`](tls-demo/README.md).
    congestion-window limits.
 6. **A real handshake**: measured bytes against the calculator's estimate, what the estimate leaves out, and
    handshake times with and without a 50 ms round trip.
-7. **Method and full data tables.**
+7. **Australia**: which well-known Australian websites already negotiate hybrid ML-KEM, by sector and hosting
+   provider, with every site listed and verified news items.
+8. **Method and full data tables.**
 
 ## Algorithms
 
@@ -162,6 +208,9 @@ python benchmark/bench.py --out results/results.json   # add --quick for a short
 
 To view the page locally: `python -m http.server --directory docs`, then open http://localhost:8000.
 
+To repeat the Australian website scan: `node scan/scan_au.mjs` (needs Node.js built with OpenSSL 3.5 or later,
+such as Node 24), then `python scripts/readme_charts.py` to redraw the charts.
+
 The README charts are drawn from the same JSON by `python scripts/readme_charts.py` (standard library only); both
 workflows rerun it after each benchmark, so the images stay in step with the data.
 
@@ -194,6 +243,7 @@ benchmark/bench.py        the benchmark (sizes, timings, checks against FIPS par
 Dockerfile                reproducible environment: liboqs + liboqs-python + cryptography
 tls-demo/handshake.py     real TLS 1.3 handshakes with OpenSSL 3.5: capture, parse, check, write JSON
 tls-demo/make-certs.sh    root -> issuing CA -> leaf chains (ECDSA, RSA, ML-DSA)
+scan/scan_au.mjs          tests Australian websites for hybrid ML-KEM (sites in scan/sites.json)
 .github/workflows/        the benchmark and the handshake demo, run on GitHub Actions
 NOTES.zh-CN.md            study notes in Chinese: why every number looks the way it does
 results/                  raw JSON output of each run

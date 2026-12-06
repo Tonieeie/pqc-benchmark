@@ -1,0 +1,306 @@
+[
+  {
+    "sector": "Government",
+    "name": "myGov",
+    "host": "my.gov.au"
+  },
+  {
+    "sector": "Government",
+    "name": "Australian Taxation Office",
+    "host": "www.ato.gov.au"
+  },
+  {
+    "sector": "Government",
+    "name": "Services Australia",
+    "host": "www.servicesaustralia.gov.au"
+  },
+  {
+    "sector": "Government",
+    "name": "Australian Signals Directorate (cyber.gov.au)",
+    "host": "www.cyber.gov.au"
+  },
+  {
+    "sector": "Government",
+    "name": "Home Affairs",
+    "host": "www.homeaffairs.gov.au"
+  },
+  {
+    "sector": "Government",
+    "name": "Department of Health",
+    "host": "www.health.gov.au"
+  },
+  {
+    "sector": "Government",
+    "name": "Australian Bureau of Statistics",
+    "host": "www.abs.gov.au"
+  },
+  {
+    "sector": "Government",
+    "name": "Reserve Bank of Australia",
+    "host": "www.rba.gov.au"
+  },
+  {
+    "sector": "Government",
+    "name": "Australian Electoral Commission",
+    "host": "www.aec.gov.au"
+  },
+  {
+    "sector": "Government",
+    "name": "NSW Government",
+    "host": "www.nsw.gov.au"
+  },
+  {
+    "sector": "Government",
+    "name": "Victorian Government",
+    "host": "www.vic.gov.au"
+  },
+  {
+    "sector": "Government",
+    "name": "Queensland Government",
+    "host": "www.qld.gov.au"
+  },
+  {
+    "sector": "Banking",
+    "name": "Commonwealth Bank",
+    "host": "www.commbank.com.au"
+  },
+  {
+    "sector": "Banking",
+    "name": "Commonwealth Bank NetBank login",
+    "host": "www.my.commbank.com.au",
+    "follow": false
+  },
+  {
+    "sector": "Banking",
+    "name": "Westpac",
+    "host": "www.westpac.com.au"
+  },
+  {
+    "sector": "Banking",
+    "name": "Westpac online banking",
+    "host": "banking.westpac.com.au",
+    "follow": false
+  },
+  {
+    "sector": "Banking",
+    "name": "ANZ",
+    "host": "www.anz.com.au"
+  },
+  {
+    "sector": "Banking",
+    "name": "ANZ Internet Banking",
+    "host": "login.anz.com",
+    "follow": false
+  },
+  {
+    "sector": "Banking",
+    "name": "NAB",
+    "host": "www.nab.com.au"
+  },
+  {
+    "sector": "Banking",
+    "name": "NAB Internet Banking",
+    "host": "ib.nab.com.au",
+    "follow": false
+  },
+  {
+    "sector": "Banking",
+    "name": "Macquarie",
+    "host": "www.macquarie.com.au"
+  },
+  {
+    "sector": "Banking",
+    "name": "ING Australia",
+    "host": "www.ing.com.au"
+  },
+  {
+    "sector": "Banking",
+    "name": "Bendigo Bank",
+    "host": "www.bendigobank.com.au"
+  },
+  {
+    "sector": "Banking",
+    "name": "Suncorp",
+    "host": "www.suncorp.com.au"
+  },
+  {
+    "sector": "Telecoms",
+    "name": "Telstra",
+    "host": "www.telstra.com.au"
+  },
+  {
+    "sector": "Telecoms",
+    "name": "Optus",
+    "host": "www.optus.com.au"
+  },
+  {
+    "sector": "Telecoms",
+    "name": "TPG",
+    "host": "www.tpg.com.au"
+  },
+  {
+    "sector": "Telecoms",
+    "name": "Vodafone Australia",
+    "host": "www.vodafone.com.au"
+  },
+  {
+    "sector": "Telecoms",
+    "name": "Aussie Broadband",
+    "host": "www.aussiebroadband.com.au"
+  },
+  {
+    "sector": "Telecoms",
+    "name": "NBN Co",
+    "host": "www.nbnco.com.au"
+  },
+  {
+    "sector": "Universities",
+    "name": "UNSW Sydney",
+    "host": "www.unsw.edu.au"
+  },
+  {
+    "sector": "Universities",
+    "name": "University of Sydney",
+    "host": "www.sydney.edu.au"
+  },
+  {
+    "sector": "Universities",
+    "name": "University of Melbourne",
+    "host": "www.unimelb.edu.au"
+  },
+  {
+    "sector": "Universities",
+    "name": "Monash University",
+    "host": "www.monash.edu"
+  },
+  {
+    "sector": "Universities",
+    "name": "Australian National University",
+    "host": "www.anu.edu.au"
+  },
+  {
+    "sector": "Universities",
+    "name": "University of Queensland",
+    "host": "www.uq.edu.au"
+  },
+  {
+    "sector": "Universities",
+    "name": "UTS",
+    "host": "www.uts.edu.au"
+  },
+  {
+    "sector": "Retail & travel",
+    "name": "Woolworths",
+    "host": "www.woolworths.com.au"
+  },
+  {
+    "sector": "Retail & travel",
+    "name": "Coles",
+    "host": "www.coles.com.au"
+  },
+  {
+    "sector": "Retail & travel",
+    "name": "Bunnings",
+    "host": "www.bunnings.com.au"
+  },
+  {
+    "sector": "Retail & travel",
+    "name": "JB Hi-Fi",
+    "host": "www.jbhifi.com.au"
+  },
+  {
+    "sector": "Retail & travel",
+    "name": "Australia Post",
+    "host": "auspost.com.au"
+  },
+  {
+    "sector": "Retail & travel",
+    "name": "Qantas",
+    "host": "www.qantas.com"
+  },
+  {
+    "sector": "Retail & travel",
+    "name": "Virgin Australia",
+    "host": "www.virginaustralia.com"
+  },
+  {
+    "sector": "Retail & travel",
+    "name": "SEEK",
+    "host": "www.seek.com.au"
+  },
+  {
+    "sector": "Retail & travel",
+    "name": "realestate.com.au",
+    "host": "www.realestate.com.au"
+  },
+  {
+    "sector": "Media",
+    "name": "ABC",
+    "host": "www.abc.net.au"
+  },
+  {
+    "sector": "Media",
+    "name": "SBS",
+    "host": "www.sbs.com.au"
+  },
+  {
+    "sector": "Media",
+    "name": "Sydney Morning Herald",
+    "host": "www.smh.com.au"
+  },
+  {
+    "sector": "Media",
+    "name": "news.com.au",
+    "host": "www.news.com.au"
+  },
+  {
+    "sector": "Health & energy",
+    "name": "Medibank",
+    "host": "www.medibank.com.au"
+  },
+  {
+    "sector": "Health & energy",
+    "name": "Bupa Australia",
+    "host": "www.bupa.com.au"
+  },
+  {
+    "sector": "Health & energy",
+    "name": "AGL",
+    "host": "www.agl.com.au"
+  },
+  {
+    "sector": "Health & energy",
+    "name": "Origin Energy",
+    "host": "www.originenergy.com.au"
+  },
+  {
+    "sector": "Tech",
+    "name": "Canva",
+    "host": "www.canva.com"
+  },
+  {
+    "sector": "Tech",
+    "name": "Atlassian",
+    "host": "www.atlassian.com"
+  },
+  {
+    "sector": "Tech",
+    "name": "Afterpay",
+    "host": "www.afterpay.com"
+  },
+  {
+    "sector": "PQC companies",
+    "name": "QuintessenceLabs",
+    "host": "www.quintessencelabs.com"
+  },
+  {
+    "sector": "PQC companies",
+    "name": "Senetas",
+    "host": "www.senetas.com"
+  },
+  {
+    "sector": "PQC companies",
+    "name": "ExeQuantum",
+    "host": "www.exequantum.com"
+  }
+]

@@ -1241,6 +1241,143 @@ function renderHandshake() {
 }
 
 // ---------------------------------------------------------------------------
+// 7. Who is using it in Australia (data/au-scan.json, from scan/scan_au.mjs)
+// ---------------------------------------------------------------------------
+const AU_FILE = "data/au-scan.json";
+const CDNS = new Set(["Cloudflare", "Amazon CloudFront", "Akamai", "Imperva", "Fastly", "Azure Front Door", "Google", "Vercel", "Netlify"]);
+const auProvider = (s) => (s.provider.startsWith("Own servers") ? "Own servers" : s.provider === "Unknown" ? "Not identified" : s.provider);
+const auReason = (s) => (s.pq ? "Yes" : s.tls_version === "TLSv1.2" ? "No: TLS 1.2 only" : "No: classical groups only");
+
+function auGroups(sites, keyFn) {
+  const map = new Map();
+  for (const s of sites) {
+    const k = keyFn(s);
+    if (!map.has(k)) map.set(k, []);
+    map.get(k).push(s);
+  }
+  return [...map.entries()].map(([label, list]) => ({ label, list, yes: list.filter((s) => s.pq).length, no: list.filter((s) => !s.pq).length }));
+}
+
+// Horizontal bars of site counts, split into "negotiates hybrid ML-KEM" and "does not".
+function auStackChart(host, rows) {
+  const W = Math.max(300, Math.floor(host.clientWidth));
+  const narrow = W < 460;
+  const labelW = narrow ? 112 : 150;
+  const valueW = 64;
+  const rowH = 30;
+  const barH = 14;
+  const top = 4;
+  const plotW = W - labelW - valueW;
+  const max = Math.max(...rows.map((r) => r.yes + r.no));
+  const scale = linScale(max, narrow ? 3 : 4);
+  const X = (v) => labelW + scale.map(v) * plotW;
+  const bottom = top + rows.length * rowH;
+  const H = bottom + 26;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": rows.map((r) => `${r.label}: ${r.yes} of ${r.yes + r.no}`).join("; ") });
+  for (const tk of scale.ticks) {
+    if (tk && !Number.isInteger(tk)) continue;
+    const x = X(tk);
+    if (tk) svgEl("line", { x1: x, x2: x, y1: top - 2, y2: bottom, class: "grid" }, svg);
+    svgText(svg, x, bottom + 17, String(tk), "t2", tk === 0 ? "start" : "middle");
+  }
+  svgEl("line", { x1: labelW, x2: labelW, y1: top - 2, y2: bottom, class: "axis" }, svg);
+  const list = svgEl("g", { role: "list" }, svg);
+  rows.forEach((r, i) => {
+    const cy = top + i * rowH + rowH / 2;
+    const g = svgEl("g", { class: "row", tabindex: 0, role: "listitem", "aria-label": `${r.label}: ${r.yes} of ${r.yes + r.no} negotiate hybrid ML-KEM` }, list);
+    svgEl("rect", { class: "hit", x: 0, y: cy - rowH / 2 + 1, width: W, height: rowH - 2, rx: 6 }, g);
+    svgText(g, labelW - 10, cy + 4, narrow ? r.label.replace("Amazon ", "") : r.label, "t1 lbl", "end");
+    const xYes = X(r.yes);
+    const xAll = X(r.yes + r.no);
+    if (r.no) {
+      if (r.yes) svgEl("rect", { class: "bar f-pq", x: labelW, y: cy - barH / 2, width: Math.max(0.5, xYes - labelW - 2), height: barH }, g);
+      svgEl("path", { class: "bar f-classical", d: barPath(r.yes ? xYes : labelW, xAll, cy - barH / 2, barH) }, g);
+    } else {
+      svgEl("path", { class: "bar f-pq", d: barPath(labelW, xYes, cy - barH / 2, barH) }, g);
+    }
+    svgText(g, xAll + 6, cy + 4, `${r.yes} / ${r.yes + r.no}`, "t1 val");
+    attachTip(g, () => ({
+      value: `${r.yes} of ${r.yes + r.no} sites`,
+      name: `${r.label}: negotiate hybrid ML-KEM`,
+      keyClass: "bg-pq",
+      lines: [
+        r.list.filter((s) => s.pq).map((s) => s.name).join(", "),
+        r.no ? `Not yet: ${r.list.filter((s) => !s.pq).map((s) => `${s.name} (${auReason(s).replace("No: ", "")})`).join(", ")}` : null,
+      ],
+    }));
+  });
+  host.replaceChildren(svg);
+}
+
+const listJoin = (a) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
+
+function renderAustralia() {
+  const d = state.auData;
+  if (!d) return;
+  const sites = d.sites.filter((s) => s.reachable);
+  const date = new Date(d.generated_at).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  for (const n of document.querySelectorAll('[data-fill="au-n"]')) n.textContent = String(sites.length);
+  for (const n of document.querySelectorAll('[data-fill="au-date"]')) n.textContent = date;
+
+  const yes = sites.filter((s) => s.pq);
+  const cdn = sites.filter((s) => CDNS.has(s.provider));
+  const own = sites.filter((s) => s.provider.startsWith("Own servers"));
+  const banks = sites.filter((s) => s.sector === "Banking");
+  const noTls13 = sites.filter((s) => s.tls_version === "TLSv1.2");
+  const tiles = [
+    { label: "Negotiate hybrid ML-KEM", value: `${yes.length} of ${sites.length}`, detail: `well-known Australian websites, tested ${date}` },
+    { label: "Behind a CDN", value: `${cdn.filter((s) => s.pq).length} of ${cdn.length}`, detail: auGroups(cdn, auProvider).sort((a, b) => b.yes + b.no - (a.yes + a.no)).map((g) => `${g.label} ${g.yes}/${g.yes + g.no}`).join(", ") },
+    { label: "On their own servers", value: `${own.filter((s) => s.pq).length} of ${own.length}`, detail: own.map((s) => s.name).join(", ") },
+    { label: "Banking sites", value: `${banks.filter((s) => s.pq).length} of ${banks.length}`, detail: "including the big four banks' internet-banking login hosts" },
+  ];
+  $("#au-tiles").replaceChildren(
+    ...tiles.map((tl) => h("div", { class: "tile" }, h("div", { class: "tile-label", text: tl.label }), h("div", { class: "tile-value", text: tl.value }), h("div", { class: "tile-detail", text: tl.detail }))),
+  );
+  $("#au-legend").replaceChildren(
+    h("span", {}, h("i", { class: "bg-pq" }), document.createTextNode("Hybrid ML-KEM")),
+    h("span", {}, h("i", { class: "bg-classical" }), document.createTextNode("Classical only")),
+  );
+
+  const sectorOrder = [...new Set(d.sites.map((s) => s.sector))];
+  auStackChart($("#au-sector"), auGroups(sites, (s) => s.sector).sort((a, b) => sectorOrder.indexOf(a.label) - sectorOrder.indexOf(b.label)));
+  const prov = auGroups(sites, auProvider).sort((a, b) => b.yes + b.no - (a.yes + a.no) || a.label.localeCompare(b.label));
+  auStackChart($("#au-provider"), prov);
+  $("#au-provider-note").textContent =
+    `Support follows the hosting provider far more than the organisation or sector. ${noTls13.length ? `${listJoin(noTls13.map((s) => s.name))} ${noTls13.length === 1 ? "is" : "are"} still on TLS 1.2, which cannot carry the hybrid key share at all. ` : ""}` +
+    "The UNSW study saw the same pattern across 250,000 Australian domains.";
+
+  const take = document.querySelector('[data-fill="take-au"]');
+  const yesCdn = yes.filter((s) => CDNS.has(s.provider)).length;
+  if (take) take.textContent = `${yes.length} of ${sites.length} well-known Australian websites I tested already negotiate hybrid ML-KEM, and ${yesCdn === yes.length ? "every one of them" : `${yesCdn} of them`} sits behind a CDN.`;
+
+  const icon = (ok) => {
+    const span = h("span", { class: "au-icon", "aria-hidden": "true" });
+    span.innerHTML = ok ? ICONS.good : ICONS.warn; // static markup, no data in it
+    return span;
+  };
+  const head = ["Organisation", "Sector", "Host", "Hosted by", "TLS", "Hybrid ML-KEM"];
+  const rows = [...sites]
+    .sort((a, b) => sectorOrder.indexOf(a.sector) - sectorOrder.indexOf(b.sector) || a.name.localeCompare(b.name))
+    .map((s) =>
+      h(
+        "tr",
+        {},
+        h("td", { text: s.name }),
+        h("td", { text: s.sector }),
+        h("td", {}, h("code", { text: s.final_host })),
+        h("td", { text: auProvider(s) }),
+        h("td", { text: (s.tls_version || "").replace("TLSv", "") }),
+        h("td", { class: "au-status" }, icon(s.pq), document.createTextNode(auReason(s))),
+      ),
+    );
+  $("#au-table").replaceChildren(
+    h("caption", { class: "visually-hidden", text: "Australian websites tested for hybrid ML-KEM" }),
+    h("thead", {}, h("tr", {}, ...head.map((c) => h("th", { scope: "col", text: c })))),
+    h("tbody", {}, ...rows),
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Method: environment and full tables
 // ---------------------------------------------------------------------------
 function renderMethod() {
@@ -1322,6 +1459,10 @@ async function main() {
   setupTheme();
   const runId = new URLSearchParams(location.search).get("run");
   const run = Object.prototype.hasOwnProperty.call(RUNS, runId) ? RUNS[runId] : RUNS.main;
+  const auLoad = loadJson(AU_FILE).then(
+    (d) => ({ d }),
+    (err) => ({ err }),
+  );
   const tlsLoad = loadJson(TLS_FILE).then(
     (d) => ({ d }),
     (err) => ({ err }),
@@ -1351,6 +1492,16 @@ async function main() {
     renderTls(); // its ClientHello note uses the measured hello size
   }
 
+  const au = await auLoad;
+  if (au.err) {
+    $("#au-loading").textContent = `Could not load ${AU_FILE} (${au.err.message}).`;
+  } else {
+    state.auData = au.d;
+    $("#au-loading").remove();
+    $("#au-body").hidden = false;
+    renderAustralia();
+  }
+
   let frame = 0;
   let lastW = $("main").clientWidth;
   new ResizeObserver(() => {
@@ -1365,6 +1516,7 @@ async function main() {
       renderSpeed();
       renderTls();
       renderHandshake();
+      renderAustralia();
     });
   }).observe($("main"));
 }
