@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LinkedIn image: post-quantum cryptography, measured</title>
+<!-- Square image for a LinkedIn post. Render with:
+     chrome --headless=new --window-size=1200,1200 --force-device-scale-factor=2 --screenshot=linkedin-image.png linkedin-card.html -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,600;1,8..60,400&amp;display=swap">
+<style>
+  :root { --paper: #fbfaf7; --ink: #1d1b18; --muted: #6b6760; --rule: #d9d5cc; --classical: #f47230; --pq: #257de0; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 1200px; background: var(--paper); }
+  body { font-family: "Source Sans 3", system-ui, sans-serif; color: var(--ink); padding: 86px 96px 0; position: relative; }
+  .kicker { font-size: 24px; color: var(--muted); font-variant-caps: all-small-caps; letter-spacing: 0.08em; font-weight: 600; }
+  h1 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: 74px; line-height: 1.04; letter-spacing: -0.02em; margin: 18px 0 0; }
+  h1 em { font-style: italic; font-weight: 400; color: var(--muted); }
+  .rule { height: 2px; background: var(--ink); margin: 46px 0 34px; }
+  .row-label { font-size: 26px; color: var(--muted); margin-bottom: 12px; }
+  .row-label b { color: var(--ink); font-weight: 600; }
+  .squares { display: grid; grid-template-columns: repeat(13, 58px); gap: 11px; }
+  .sq { width: 58px; height: 58px; border-radius: 8px; }
+  .classical { background: var(--classical); }
+  .pq { background: var(--pq); }
+  .gap { height: 40px; }
+  .numbers { position: absolute; left: 96px; right: 96px; bottom: 112px; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--rule); }
+  .num { padding: 24px 24px 0 0; }
+  .num + .num { padding-left: 24px; border-left: 1px solid var(--rule); }
+  .num .v { font-family: "Source Serif 4", Georgia, serif; font-size: 58px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; }
+  .num .l { font-size: 23px; color: var(--muted); margin-top: 10px; line-height: 1.3; }
+  .foot { position: absolute; left: 96px; right: 96px; bottom: 44px; display: flex; justify-content: space-between; font-size: 21px; color: var(--muted); }
+  .foot b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="kicker">Post-quantum cryptography, measured</div>
+  <h1>The new keys are fast.<br><em>They are just much bigger.</em></h1>
+  <div class="rule"></div>
+
+  <div class="row-label"><b>X25519 public key</b> · 32 bytes · today's default</div>
+  <div class="squares"><div class="sq classical"></div></div>
+  <div class="gap"></div>
+  <div class="row-label"><b>ML-KEM-768 public key</b> · 1,184 bytes · its post-quantum replacement</div>
+  <div class="squares" id="pq"></div>
+
+  <div class="numbers">
+    <div class="num"><div class="v">37×</div><div class="l">larger public key</div></div>
+    <div class="num"><div class="v">2.5×</div><div class="l">faster full key exchange</div></div>
+    <div class="num"><div class="v">53 / 60</div><div class="l">Australian sites already use it</div></div>
+  </div>
+  <div class="foot"><span>Each square is 32 bytes</span><b>tonieeie.github.io/pqc-benchmark</b></div>
+  <script>
+    const host = document.getElementById("pq");
+    for (let i = 0; i < 37; i++) { const d = document.createElement("div"); d.className = "sq pq"; host.appendChild(d); }
+  </script>
+</body>
+</html>
