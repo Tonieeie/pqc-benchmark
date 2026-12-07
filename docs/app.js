@@ -1655,10 +1655,115 @@ function renderMethod() {
 }
 
 // ---------------------------------------------------------------------------
+// Article furniture: Figure 1 squares, contents highlighting, copy BibTeX
+// ---------------------------------------------------------------------------
+function renderHero() {
+  const host = $("#hero-squares");
+  const x = state.data && find("kem", "X25519");
+  const mk = state.data && find("kem", "ML-KEM-768");
+  if (!host || !x || !mk) return;
+  const W = Math.max(280, Math.floor(host.clientWidth));
+  const s = W < 560 ? 12 : 16;
+  const pitch = s + 4;
+  const cols = Math.max(8, Math.floor((W + 4) / pitch));
+  const blocks = [
+    { label: `X25519 public key · ${nf.format(x.sizes.public_key)} bytes`, n: x.sizes.public_key / 32, cls: "f-classical" },
+    { label: `ML-KEM-768 public key · ${nf.format(mk.sizes.public_key)} bytes · ${fmtRatio(mk.sizes.public_key / x.sizes.public_key)} larger`, n: mk.sizes.public_key / 32, cls: "f-pq" },
+  ].map((b) => ({ ...b, lines: Math.ceil(b.n / cols) }));
+  const H = blocks.reduce((a, b) => a + 24 + b.lines * pitch + 16, 0);
+  const svg = svgEl("svg", {
+    viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img",
+    "aria-label": `An X25519 public key is ${x.sizes.public_key} bytes, one square; an ML-KEM-768 public key is ${mk.sizes.public_key} bytes, ${mk.sizes.public_key / 32} squares`,
+  });
+  if (state.heroDrawn) svg.classList.add("no-anim"); // animate once, not on every resize
+  let y = 0;
+  let k = 0;
+  for (const b of blocks) {
+    svgText(svg, 0, y + 15, b.label, "t1 lbl", "start");
+    y += 24;
+    const g = svgEl("g", { class: b.cls }, svg);
+    const full = Math.floor(b.n);
+    for (let i = 0; i < Math.ceil(b.n); i++) {
+      const w = i < full ? s : s * (b.n - full);
+      const r = svgEl("rect", { x: (i % cols) * pitch, y: y + Math.floor(i / cols) * pitch, width: w, height: s, rx: 2.5, class: "sq" }, g);
+      r.style.animationDelay = `${k++ * 22}ms`;
+    }
+    y += b.lines * pitch + 16;
+  }
+  host.replaceChildren(svg);
+  state.heroDrawn = true;
+}
+
+function setupToc() {
+  const links = [...document.querySelectorAll(".side-toc a[href^='#']")];
+  const secs = links.map((a) => document.getElementById(a.getAttribute("href").slice(1)));
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let idx = 0;
+    secs.forEach((sec, i) => {
+      if (sec && sec.getBoundingClientRect().top <= 140) idx = i;
+    });
+    links.forEach((a, i) => a.classList.toggle("active", i === idx));
+  };
+  addEventListener(
+    "scroll",
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    },
+    { passive: true },
+  );
+  update();
+}
+
+// Margin notes sit inside their paragraph so they float beside it on wide screens.
+// On narrow screens that would split a sentence, so move each note to just after its
+// paragraph (in order), and put it back when the screen is wide again.
+function placeSidenotes() {
+  const narrow = innerWidth < 1000;
+  const lastAfter = new Map();
+  for (const note of document.querySelectorAll(".sidenote")) {
+    if (!note._home) {
+      note._home = document.createComment("sidenote");
+      note.before(note._home);
+      note._para = note.closest("p");
+    }
+    if (!note._para) continue;
+    if (narrow) {
+      const anchor = lastAfter.get(note._para) || note._para;
+      anchor.after(note);
+      lastAfter.set(note._para, note);
+    } else if (!note._para.contains(note)) {
+      note._home.after(note);
+    }
+  }
+}
+
+function setupCopy() {
+  for (const btn of document.querySelectorAll(".copy-btn")) {
+    const label = btn.textContent;
+    btn.addEventListener("click", async () => {
+      const text = document.getElementById(btn.dataset.copy).textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = "Copied";
+      } catch (err) {
+        btn.textContent = "Select the text to copy";
+      }
+      setTimeout(() => (btn.textContent = label), 2000);
+    });
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Boot
 // ---------------------------------------------------------------------------
 function renderAll() {
   renderTiles();
+  renderHero();
   renderSizes();
   renderUnits();
   renderAnatomy();
@@ -1689,6 +1794,10 @@ async function loadJson(file) {
 
 async function main() {
   setupTheme();
+  setupToc();
+  setupCopy();
+  placeSidenotes();
+  addEventListener("resize", placeSidenotes);
   const runId = new URLSearchParams(location.search).get("run");
   const run = Object.prototype.hasOwnProperty.call(RUNS, runId) ? RUNS[runId] : RUNS.main;
   const threatLoad = loadJson(THREAT_FILE).then(
@@ -1758,6 +1867,7 @@ async function main() {
     lastW = w;
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
+      renderHero();
       renderSizes();
       renderUnits();
       renderAnatomy();
