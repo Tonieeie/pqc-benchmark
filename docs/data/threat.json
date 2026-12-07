@@ -1,0 +1,85 @@
+{
+  "updated": "2026-12-07",
+  "note": "Physical-qubit estimates for running Shor's algorithm against RSA-2048 and 256-bit elliptic curves. All assume a 0.1% physical error rate and a 1 microsecond error-correction cycle, which no machine has at this scale yet.",
+  "estimates": [
+    {
+      "date": "2019-05",
+      "year": 2019.4,
+      "target": "RSA-2048",
+      "qubits": 20000000,
+      "bound": "about",
+      "runtime": "about 8 hours",
+      "who": "Gidney & Ekerå (Google)",
+      "how": "Surface-code error correction on a square grid of qubits",
+      "source": "https://arxiv.org/abs/1905.09749",
+      "label_side": "right"
+    },
+    {
+      "date": "2025-05",
+      "year": 2025.4,
+      "target": "RSA-2048",
+      "qubits": 1000000,
+      "bound": "under",
+      "runtime": "under a week",
+      "who": "Gidney (Google)",
+      "how": "Same hardware assumptions; smarter arithmetic and denser storage of idle qubits",
+      "source": "https://arxiv.org/abs/2505.15917",
+      "label_side": "left"
+    },
+    {
+      "date": "2026-02",
+      "year": 2026.1,
+      "target": "RSA-2048",
+      "qubits": 100000,
+      "bound": "under",
+      "runtime": "not stated in the abstract",
+      "who": "Iceberg Quantum (Sydney), Pinnacle",
+      "how": "QLDPC error-correcting codes instead of surface codes; these need hardware with longer-range connections than a flat grid",
+      "source": "https://arxiv.org/abs/2602.11457",
+      "label_side": "left"
+    },
+    {
+      "date": "2026-03",
+      "year": 2026.25,
+      "target": "ECC-256",
+      "qubits": 500000,
+      "bound": "under",
+      "runtime": "minutes",
+      "who": "Google Quantum AI",
+      "how": "Shor's algorithm for 256-bit elliptic curves on superconducting hardware; circuits withheld and validated with a zero-knowledge proof",
+      "source": "https://arxiv.org/abs/2603.28846",
+      "label_side": "right"
+    },
+    {
+      "date": "2026-10",
+      "year": 2026.8,
+      "target": "RSA-2048",
+      "qubits": 72000,
+      "bound": "about",
+      "runtime": "about 3.7 days (expected)",
+      "who": "Iceberg Quantum, Pinnacle 1.2",
+      "how": "Updated Pinnacle architecture and decoder; reported by Iceberg, circuits and decoder not yet published",
+      "source": "https://postquantum.com/security-pqc/iceberg-pinnacle-crevasse-rsa/",
+      "reported": true,
+      "label_side": "right"
+    }
+  ],
+  "today": {
+    "min": 98,
+    "max": 448,
+    "label": "Leading error-correction experiments today",
+    "examples": [
+      { "name": "Google Willow", "date": "2024-12", "qubits": 105, "detail": "superconducting; errors fall as the code grows (below threshold)", "source": "https://blog.google/technology/research/google-willow-quantum-chip/" },
+      { "name": "Quantinuum Helios", "date": "2025-11", "qubits": 98, "detail": "trapped ions; 48 error-corrected logical qubits", "source": "https://www.quantinuum.com/press-releases/quantinuum-announces-commercial-launch-of-new-helios-quantum-computer-that-offers-unprecedented-accuracy-to-enable-generative-quantum-ai-genqai" },
+      { "name": "Harvard, MIT and QuEra", "date": "2025-11", "qubits": 448, "detail": "neutral atoms; surface code 2.1x below threshold (Nature)", "source": "https://cua.mit.edu/publications/a-fault-tolerant-neutral-atom-architecture-for-universal-quantum-computation" }
+    ]
+  },
+  "survey": {
+    "name": "Global Risk Institute, Quantum Threat Timeline Report 2025",
+    "published": "2026-03",
+    "experts": 26,
+    "within_10_years": "28-49%",
+    "within_15_years": "51-70%",
+    "source": "https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/"
+  }
+}

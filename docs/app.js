@@ -1378,6 +1378,238 @@ function renderAustralia() {
 }
 
 // ---------------------------------------------------------------------------
+// 8. When to migrate: threat estimates (data/threat.json), Mosca's inequality, trade-offs
+// ---------------------------------------------------------------------------
+const THREAT_FILE = "data/threat.json";
+const fmtQubits = (n) => (n >= 1e6 ? `${Number((n / 1e6).toFixed(1))}M` : n >= 1000 ? `${Math.round(n / 1000)}K` : String(n));
+const boundSign = (e) => (e.bound === "under" ? "<" : e.bound === "about" ? "≈" : "");
+const shortRuntime = (r) =>
+  ({ "about 8 hours": "8 h", "under a week": "<1 week", minutes: "minutes", "about 3.7 days (expected)": "3.7 days" })[r] || "";
+const monthYear = (ym) => new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("en-AU", { month: "short", year: "numeric", timeZone: "UTC" });
+
+function markerIcon(shape, hollow) {
+  const svg = svgEl("svg", { width: 14, height: 14, viewBox: "0 0 14 14", "aria-hidden": "true" });
+  const cls = hollow ? "mk-hollow" : "f-classical";
+  if (shape === "diamond") svgEl("path", { d: "M7 1.5 L12.5 7 L7 12.5 L1.5 7 Z", class: cls }, svg);
+  else svgEl("circle", { cx: 7, cy: 7, r: 5, class: cls }, svg);
+  return svg;
+}
+
+function renderThreat() {
+  const d = state.threat;
+  if (!d) return;
+  const est = d.estimates;
+  $("#threat-legend").replaceChildren(
+    h("span", {}, markerIcon("circle", false), document.createTextNode("RSA-2048")),
+    h("span", {}, markerIcon("diamond", false), document.createTextNode("256-bit elliptic curve")),
+    h("span", {}, markerIcon("circle", true), document.createTextNode("Reported, not yet published")),
+    h("span", {}, h("i", { class: "band-key" }), document.createTextNode("Error-correction experiments today")),
+  );
+
+  const host = $("#threat-chart");
+  const W = Math.max(300, Math.floor(host.clientWidth));
+  const narrow = W < 600;
+  const left = narrow ? 40 : 52;
+  const right = narrow ? 10 : 20;
+  const top = 10;
+  const bottom = 28;
+  const H = narrow ? 300 : 360;
+  const plotW = W - left - right;
+  const plotH = H - top - bottom;
+  const yr0 = 2018.5;
+  const yr1 = 2027.5;
+  const X = (y) => left + ((y - yr0) / (yr1 - yr0)) * plotW;
+  const lo = 1;
+  const hi = 8;
+  const Y = (q) => top + (1 - (Math.log10(q) - lo) / (hi - lo)) * plotH;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": "Estimated physical qubits needed to break RSA-2048 and 256-bit elliptic curves, by year of estimate" });
+
+  for (let p = lo; p <= hi; p++) {
+    const y = Y(10 ** p);
+    svgEl("line", { x1: left, x2: W - right, y1: y, y2: y, class: p === lo ? "axis" : "grid" }, svg);
+    svgText(svg, left - 8, y + 4, fmtQubits(10 ** p), "t2", "end");
+  }
+  for (let yr = 2019; yr <= 2027; yr++) {
+    if (narrow && yr % 2 === 0) continue;
+    svgText(svg, X(yr), H - 8, String(yr), "t2", "middle");
+  }
+  // Today's machines: a band, not a point, because the experiments differ in kind.
+  const t = d.today;
+  svgEl("rect", { x: left, y: Y(t.max), width: plotW, height: Math.max(2, Y(t.min) - Y(t.max)), class: "threat-band" }, svg);
+  svgText(svg, left + 8, Y(t.max) - 6, narrow ? `Today: ${t.min}–${t.max} qubits` : `${t.label}: ${t.min}–${t.max} qubits`, "t2", "start");
+
+  // Trend through the published RSA estimates.
+  const rsa = est.filter((e) => e.target === "RSA-2048" && !e.reported).sort((a, b) => a.year - b.year);
+  svgEl("polyline", { points: rsa.map((e) => `${X(e.year)},${Y(e.qubits)}`).join(" "), class: "trend" }, svg);
+
+  for (const e of est) {
+    const cx = X(e.year);
+    const cy = Y(e.qubits);
+    const g = svgEl("g", { class: "row", tabindex: 0, role: "img", "aria-label": `${e.date}, ${e.target}: ${boundSign(e)}${fmtQubits(e.qubits)} physical qubits, ${e.runtime}, ${e.who}` }, svg);
+    svgEl("circle", { cx, cy, r: 16, class: "hit" }, g);
+    const cls = `bar ${e.reported ? "mk-hollow" : "f-classical"}`;
+    if (e.target === "RSA-2048") svgEl("circle", { cx, cy, r: 6, class: cls }, g);
+    else svgEl("path", { d: `M${cx} ${cy - 7.5} L${cx + 7.5} ${cy} L${cx} ${cy + 7.5} L${cx - 7.5} ${cy} Z`, class: cls }, g);
+    const rt = shortRuntime(e.runtime);
+    const label = narrow ? `${boundSign(e)}${fmtQubits(e.qubits)}` : `${boundSign(e)}${fmtQubits(e.qubits)}${rt ? ` · ${rt}` : ""}`;
+    const sideRight = e.label_side !== "left";
+    svgText(g, sideRight ? cx + 12 : cx - 12, cy + 4, label, "t1 val", sideRight ? "start" : "end");
+    attachTip(g, () => ({
+      value: `${boundSign(e)}${fmtQubits(e.qubits)} physical qubits`,
+      name: `${e.target} · ${e.who}`,
+      keyClass: "bg-classical",
+      lines: [monthYear(e.date), `Runtime: ${e.runtime}`, e.how, e.reported ? "Reported by the company; not yet published in full" : null],
+    }));
+  }
+  host.replaceChildren(svg);
+
+  const published = est.filter((e) => !e.reported && e.target === "RSA-2048");
+  const smallest = Math.min(...published.map((e) => e.qubits));
+  $("#threat-note").textContent =
+    `The smallest published RSA-2048 estimate (${fmtQubits(smallest)}) is still about ${Math.round(smallest / t.max)} times today's largest error-correction experiment (${t.max} qubits). ` +
+    "All estimates assume a 0.1% error rate and a 1-microsecond error-correction cycle, which suits fast-clock hardware such as superconducting or photonic qubits; slower trapped-ion and neutral-atom machines would take longer. Hover a point for its assumptions.";
+
+  const linkCell = (url) => {
+    let host2 = url;
+    try {
+      host2 = new URL(url).hostname.replace(/^www\./, "");
+    } catch (err) {
+      /* keep raw */
+    }
+    return h("td", {}, h("a", { href: url, text: host2 }));
+  };
+  const head = ["Date", "Breaks", "Physical qubits", "Runtime", "Who", "How", "Source"];
+  $("#threat-table").replaceChildren(
+    h("caption", { class: "visually-hidden", text: "Resource estimates for breaking RSA-2048 and 256-bit elliptic curves" }),
+    h("thead", {}, h("tr", {}, ...head.map((c) => h("th", { scope: "col", text: c })))),
+    h(
+      "tbody",
+      {},
+      ...est.map((e) =>
+        h("tr", {}, h("td", { text: monthYear(e.date) }), h("td", { text: e.target }), h("td", { text: `${boundSign(e)}${nf.format(e.qubits)}` }), h("td", { text: e.runtime }), h("td", { text: e.who + (e.reported ? " (reported)" : "") }), h("td", { class: "wrap", text: e.how }), linkCell(e.source)),
+      ),
+      ...t.examples.map((x) =>
+        h("tr", { class: "today-row" }, h("td", { text: monthYear(x.date) }), h("td", { text: "Today's hardware" }), h("td", { text: nf.format(x.qubits) }), h("td", { text: "—" }), h("td", { text: x.name }), h("td", { class: "wrap", text: x.detail }), linkCell(x.source)),
+      ),
+    ),
+  );
+
+  const sv = d.survey;
+  const fill = document.querySelector('[data-fill="survey"]');
+  if (fill) {
+    fill.replaceChildren(
+      document.createTextNode(`${sv.experts} experts surveyed for the `),
+      h("a", { href: sv.source, text: sv.name }),
+      document.createTextNode(` (published ${monthYear(sv.published)}) put a quantum computer able to break today's public-key cryptography at ${sv.within_10_years.replace("-", "–")} likely within 10 years, and ${sv.within_15_years.replace("-", "–")} within 15.`),
+    );
+  }
+}
+
+const MOSCA_PRESETS = [
+  { id: "1", label: "Session data · 1 yr", x: 1 },
+  { id: "7", label: "Financial records · 7 yrs", x: 7 },
+  { id: "25", label: "Health or identity data · 25 yrs", x: 25 },
+  { id: "50", label: "State secrets · 50 yrs", x: 50 },
+];
+state.mosca = { x: 7, y: 4, z: 10 };
+const yrs = (n) => `${n} year${n === 1 ? "" : "s"}`;
+
+function renderMosca() {
+  const m = state.mosca;
+  for (const k of ["x", "y", "z"]) {
+    const input = $(`[data-control="mosca-${k}"]`);
+    if (Number(input.value) !== m[k]) input.value = m[k];
+    input.oninput = () => {
+      m[k] = Number(input.value);
+      renderMosca();
+    };
+    $(`[data-out="mosca-${k}"]`).textContent = yrs(m[k]);
+  }
+  const preset = MOSCA_PRESETS.find((p) => p.x === m.x);
+  seg("mosca-preset", MOSCA_PRESETS, preset ? preset.id : "", (v) => {
+    m.x = MOSCA_PRESETS.find((p) => p.id === v).x;
+    renderMosca();
+  });
+  $("#mosca-legend").replaceChildren(
+    h("span", {}, h("i", { class: "bg-r2" }), document.createTextNode("Migration (Y)")),
+    h("span", {}, h("i", { class: "bg-r4" }), document.createTextNode("Data must stay secret (X)")),
+    h("span", {}, h("i", { class: "bg-classical" }), document.createTextNode("Exposed after a quantum computer arrives")),
+  );
+
+  const now = new Date().getFullYear();
+  const host = $("#mosca-chart");
+  const W = Math.max(300, Math.floor(host.clientWidth));
+  const narrow = W < 560;
+  const labelW = narrow ? 70 : 140;
+  const right = 18;
+  const top = 26;
+  const rowH = 42;
+  const barH = 20;
+  const plotW = W - labelW - right;
+  const end = m.y + m.x;
+  const scale = linScale(Math.max(end, m.z) + 1, narrow ? 3 : 6);
+  const X = (v) => labelW + scale.map(v) * plotW;
+  const H = top + rowH * 2 + 28;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": `Migration ends ${now + m.y}, data must stay secret until ${now + end}, quantum computer assumed in ${now + m.z}` });
+  for (const tk of scale.ticks) {
+    const x = X(tk);
+    if (tk) svgEl("line", { x1: x, x2: x, y1: top - 4, y2: top + rowH * 2, class: "grid" }, svg);
+    svgText(svg, x, top + rowH * 2 + 18, String(now + tk), "t2", tk === 0 ? "start" : "middle");
+  }
+  svgEl("line", { x1: labelW, x2: labelW, y1: top - 4, y2: top + rowH * 2, class: "axis" }, svg);
+
+  const row = (i, label) => {
+    const cy = top + i * rowH + rowH / 2;
+    svgText(svg, labelW - 10, cy + 4, label, "t1 lbl", "end");
+    return cy;
+  };
+  const seg2 = (cy, a, b, cls, text, light) => {
+    if (b <= a) return;
+    const x0 = X(a);
+    const x1 = X(b);
+    svgEl("rect", { x: x0, y: cy - barH / 2, width: Math.max(1, x1 - x0 - 2), height: barH, rx: 3, class: cls }, svg);
+    if (text && x1 - x0 > text.length * 6.6 + 12) svgText(svg, x0 + 7, cy + 4, text, light ? "ink-dark" : "ink-light", "start");
+  };
+  const c0 = row(0, narrow ? "Data" : "Your data");
+  seg2(c0, 0, m.y, "f-r2", `Migrate · ${yrs(m.y)}`, false);
+  seg2(c0, m.y, end, "f-r4", `Keep secret · ${yrs(m.x)}`, true);
+  const c1 = row(1, narrow ? "Risk" : "Exposure");
+  if (end > m.z) seg2(c1, m.z, end, "f-classical", `${yrs(end - m.z)} exposed`, true);
+  const zx = X(m.z);
+  svgEl("line", { x1: zx, x2: zx, y1: top - 12, y2: top + rowH * 2, class: "zline" }, svg);
+  svgText(svg, zx, top - 15, `Quantum computer? ${now + m.z}`, "t1 val", zx > W - 120 ? "end" : "middle");
+  host.replaceChildren(svg);
+
+  const items = [];
+  if (end > m.z) {
+    items.push(statusItem("crit", `At risk: data encrypted when your migration ends (${now + m.y}) must stay secret until ${now + end}, ${yrs(end - m.z)} after a quantum computer could arrive (${now + m.z}). Anything encrypted with classical keys before then is exposed for longer.`));
+  } else if (m.z - end <= 2) {
+    items.push(statusItem("warn", `Tight: secrecy ends in ${now + end}, only ${yrs(m.z - end)} before a quantum computer could arrive (${now + m.z}).`));
+  } else {
+    items.push(statusItem("good", `Safe margin: secrecy ends in ${now + end}, ${yrs(m.z - end)} before a quantum computer could arrive (${now + m.z}).`));
+  }
+  $("#mosca-status").replaceChildren(...items);
+}
+
+function renderTradeoffs() {
+  const x = find("kem", "X25519");
+  const mk = find("kem", "ML-KEM-768");
+  const sp = document.querySelector('[data-fill="tr-speed"]');
+  if (sp && x && mk) {
+    const a = OPS.kem[3].get(mk);
+    const b = OPS.kem[3].get(x);
+    const verdict = a < b * 0.87 ? `${fmtRatio(b / a)} faster than` : a > b * 1.15 ? `${fmtRatio(a / b)} slower than` : "about as fast as";
+    sp.textContent = `a full ML-KEM-768 exchange took ${fmtTime(a)}, ${verdict} X25519 (${fmtTime(b)})`;
+  }
+  const ce = document.querySelector('[data-fill="tr-cert"]');
+  if (ce && state.tlsData) {
+    const pq = state.tlsData.configs.find((c) => c.id === "hybrid-mldsa65");
+    const ec = state.tlsData.configs.find((c) => c.id === "hybrid-ecdsa");
+    if (pq && ec) ce.textContent = `ML-DSA-65 certificates add ${((pq.bytes.total - ec.bytes.total) / 1000).toFixed(1)} KB to a measured handshake`;
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Method: environment and full tables
 // ---------------------------------------------------------------------------
 function renderMethod() {
@@ -1459,6 +1691,10 @@ async function main() {
   setupTheme();
   const runId = new URLSearchParams(location.search).get("run");
   const run = Object.prototype.hasOwnProperty.call(RUNS, runId) ? RUNS[runId] : RUNS.main;
+  const threatLoad = loadJson(THREAT_FILE).then(
+    (d) => ({ d }),
+    (err) => ({ err }),
+  );
   const auLoad = loadJson(AU_FILE).then(
     (d) => ({ d }),
     (err) => ({ err }),
@@ -1502,6 +1738,18 @@ async function main() {
     renderAustralia();
   }
 
+  const threat = await threatLoad;
+  if (threat.err) {
+    $("#threat-loading").textContent = `Could not load ${THREAT_FILE} (${threat.err.message}).`;
+  } else {
+    state.threat = threat.d;
+    $("#threat-loading").remove();
+    $("#threat-body").hidden = false;
+    renderThreat();
+    renderMosca();
+  }
+  renderTradeoffs();
+
   let frame = 0;
   let lastW = $("main").clientWidth;
   new ResizeObserver(() => {
@@ -1517,6 +1765,8 @@ async function main() {
       renderTls();
       renderHandshake();
       renderAustralia();
+      renderThreat();
+      if (state.threat) renderMosca();
     });
   }).observe($("main"));
 }

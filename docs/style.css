@@ -337,3 +337,25 @@ table.data td code { background: none; padding: 0; }
 @media (max-width: 520px) { .news li { grid-template-columns: 1fr; gap: 2px; } }
 #australia details.explain { max-width: none; }
 #au-table th, #au-table td { text-align: left; }
+
+/* 8. Timing --------------------------------------------------------- */
+.threat-band { fill: var(--wash); stroke: var(--border); }
+.trend { stroke: var(--c-classical); stroke-width: 1.5; opacity: 0.45; fill: none; }
+.mk-hollow { fill: var(--surface); stroke: var(--c-classical); stroke-width: 2; }
+.legend svg { display: inline-block; vertical-align: middle; }
+.band-key { background: var(--wash); border: 1px solid var(--border); }
+.zline { stroke: var(--text-1); stroke-width: 1.5; }
+.chart .ink-light { fill: #ffffff; font-size: 12px; font-weight: 600; }
+.chart .ink-dark { fill: #0b0b0b; font-size: 12px; font-weight: 600; }
+.explain.wide { max-width: none; }
+table.data td.wrap { white-space: normal; min-width: 240px; text-align: left; }
+#threat-table th, #threat-table td { text-align: left; }
+#threat-table tr.today-row td { color: var(--text-2); }
+.mosca-controls { gap: 14px 28px; }
+.range { display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--text-2); min-width: 210px; flex: 1; }
+.range input { accent-color: var(--c-pq); width: 100%; }
+.range output { font-weight: 650; color: var(--text-1); font-variant-numeric: tabular-nums; }
+.tradeoffs { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.tradeoffs h4 { margin: 0 0 8px; font-size: 17px; }
+.tradeoffs .plain { font-size: 15px; margin: 0; }
+@media (max-width: 520px) { .tradeoffs { grid-template-columns: 1fr; } .range { min-width: 100%; } }

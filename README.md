@@ -160,6 +160,41 @@ Each item checked against its source; reports that could not be traced to one we
   symmetric half of being quantum-ready; the public-key side is a separate step.
   [AusPayNet AES Migration](https://auspaynet.com.au/insights/AES_Migration)
 
+## When to migrate, and what it costs
+
+Nobody knows when a quantum computer able to break RSA or elliptic curves will exist, but the best known attacks keep
+getting cheaper on paper, faster than the hardware is improving.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/threat-dark.svg">
+  <img src="docs/img/threat-light.svg" alt="Log-scale chart: estimated physical qubits to break RSA-2048 fell from about 20 million (2019) to under 1 million (2025) and under 100,000 (2026); 256-bit elliptic curves under 500,000 (2026); today's error-correction experiments use 98 to 448 qubits" width="100%">
+</picture>
+
+- **Algorithms move the date, not just hardware.** Breaking RSA-2048 went from about 20 million physical qubits
+  ([Gidney & Ekerå 2019](https://arxiv.org/abs/1905.09749)) to under a million ([Gidney 2025](https://arxiv.org/abs/2505.15917))
+  to under 100,000 ([Iceberg Quantum, Pinnacle, 2026](https://arxiv.org/abs/2602.11457)), all on paper.
+- **Elliptic curves look easier than RSA.** [Google Quantum AI (2026)](https://arxiv.org/abs/2603.28846) estimates a
+  256-bit curve, the family behind X25519 and ECDSA here, falls in minutes to under half a million qubits.
+- **The gap is still large.** The leading error-correction experiments use 98 to 448 physical qubits
+  ([Willow](https://blog.google/technology/research/google-willow-quantum-chip/),
+  [Helios](https://www.quantinuum.com/press-releases/quantinuum-announces-commercial-launch-of-new-helios-quantum-computer-that-offers-unprecedented-accuracy-to-enable-generative-quantum-ai-genqai),
+  [Harvard/MIT/QuEra](https://cua.mit.edu/publications/a-fault-tolerant-neutral-atom-architecture-for-universal-quantum-computation)).
+  Raw qubit counts are only a rough guide; error rates, cycle speed and connectivity matter as much.
+- **Experts' odds:** 28–49% within 10 years and 51–70% within 15
+  ([Global Risk Institute, 2026](https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/)).
+- **Mosca's inequality:** if the years data must stay secret plus the years migration takes exceed the years until such
+  a machine exists, data encrypted today is already at risk. The page has an interactive calculator.
+
+| What migrating buys | What it costs |
+|---|---|
+| Protection for long-lived data against harvest-now-decrypt-later | Keys and signatures roughly 30–50 times larger: hard for smart cards, IoT and fixed-size protocol fields |
+| Compliance with ASD's 2030 deadline and APRA's expectations | ML-DSA-65 certificates add 13.5 KB to a measured handshake and an extra round trip |
+| Almost no CPU cost: ML-KEM-768 is 2.5× faster than X25519 here | Larger ClientHellos have broken some servers and middleboxes |
+| Hybrid key exchange is at least as strong as today's | HSMs, smart cards and embedded devices may need replacing; migration takes years |
+| The cryptographic inventory makes the next algorithm change easier | Younger algorithms and still-moving standards (certificates, FN-DSA, HQC) |
+
+The estimates and their sources are in [`docs/data/threat.json`](docs/data/threat.json).
+
 ## What the page shows
 
 1. **Sizes** of public keys, ciphertexts, signatures and secret keys, linear or log scale.
@@ -173,7 +208,9 @@ Each item checked against its source; reports that could not be traced to one we
    handshake times with and without a 50 ms round trip.
 7. **Australia**: which well-known Australian websites already negotiate hybrid ML-KEM, by sector and hosting
    provider, with every site listed and verified news items.
-8. **Method and full data tables.**
+8. **When to migrate**: falling resource estimates against today's hardware, an interactive Mosca's-inequality
+   calculator, and what migrating buys and costs.
+9. **Method and full data tables.**
 
 ## Algorithms
 

@@ -204,6 +204,80 @@ X25519 + ML-KEM-768 同时跑两个算法，把两个共享密钥拼起来再进
 
 **我没放进去的：** 有网站报道"联邦银行和西太平洋银行启动 ML-KEM 银行间报文试点"，但我只找到一个聚合网站的说法，找不到银行自己的公告或其他来源，所以没有采用。媒体说"AusPayNet 把终端迁移到后量子标准"也不准确：官方说的是迁到 AES，后量子公钥部分还没开始实施。
 
+### 3.6 什么时候迁移、值不值得：利弊和量子计算进展（2026 年 12 月核实）
+
+对应网页第 8 节。这一节的数字变化很快，**面试前请再查一次**。所有数字都附了来源；查不到可靠来源的，我没有写进来。
+
+#### 迁移带来什么、代价是什么
+
+| 好处 | 代价 / 风险 |
+|---|---|
+| 防住"先存后解"：长期保密的数据从下一次连接起就受保护 | 密钥和签名大约大 30–50 倍：智能卡、物联网设备、字段长度固定的老协议可能装不下（第 1–3 节） |
+| 满足 ASD 2030 年期限、APRA 的要求、采购和厂商问卷 | ML-DSA-65 证书让实测握手多 13.5 KB，还多一个往返（第 6 节） |
+| 几乎不花 CPU：ML-KEM-768 一次完整交换比 X25519 还快 2.5 倍（第 4 节） | ClientHello 变大，已经让一些服务器和中间设备出过错 |
+| 混合方案保证安全性不低于现在，即使 ML-KEM 被攻破（第 5 节） | HSM、智能卡、嵌入式设备可能要换；APRA 预计迁移要好几年 |
+| 迁移要先做密码资产盘点，这本身就让以后换算法更容易 | 算法还年轻，已经出现过实现漏洞（比如计时泄露）；后量子证书、FN-DSA、HQC 等标准都还在变 |
+
+#### Mosca 不等式：要不要现在就迁移
+
+Michele Mosca（滑铁卢大学）2015 年提出的经验法则：
+
+> 如果 **X（数据要保密的年数）+ Y（迁移要花的年数）> Z（距离量子计算机出现的年数）**，那今天加密的数据已经有风险。
+
+例子：财务记录要保密 7 年（X = 7），迁移按 ASD 的窗口算 4 年（Y = 4），假设 10 年后出现量子计算机（Z = 10）。7 + 4 = 11 > 10，**已经超了 1 年**。这个框架的好处是**不需要知道量子计算机哪天出现**：X 和 Y 是机构自己能控制的，Z 不确定，就按专家调查的概率做风险评估。网页第 8 节有可以拖动的计算器。
+
+专家怎么看 Z：Global Risk Institute 2026 年 3 月发布的调查（26 位专家）认为，10 年内出现的可能性是 28–49%，15 年内是 51–70%。
+
+#### 破解所需的资源一路在降
+
+| 时间 | 目标 | 需要的物理量子比特 | 运行时间 | 谁 |
+|---|---|---|---|---|
+| 2019 年 5 月 | RSA-2048 | 约 2,000 万 | 约 8 小时 | Gidney 和 Ekerå（Google） |
+| 2025 年 5 月 | RSA-2048 | 不到 100 万 | 不到一周 | Gidney（Google） |
+| 2026 年 2 月 | RSA-2048 | 不到 10 万 | 摘要未写明 | Iceberg Quantum（悉尼），Pinnacle 架构 |
+| 2026 年 3 月 | 256 位椭圆曲线 | 不到 50 万 | 几分钟 | Google Quantum AI |
+| 2026 年 10 月 | RSA-2048 | 约 7.2 万 | 约 3.7 天 | Iceberg Quantum，Pinnacle 1.2（据报道，电路和解码器还没公开） |
+
+要点：
+
+- **降下来的主要原因是算法，不是硬件。** 2019 到 2025 年降了 20 倍，靠的全是纸面上更好的电路和纠错方法，并没有造出新机器。
+- **椭圆曲线可能比 RSA 更早被破。** 这对项目很关键：X25519 和 ECDSA 都是椭圆曲线。Google 那篇论文没有公开攻击电路，而是用零知识证明来证明电路确实存在。
+- 所有估算都假设 0.1% 的错误率和 1 微秒的纠错周期，这对应超导、光量子这类"快时钟"硬件。
+- **差距仍然很大**：目前最好的纠错实验只用了 98–448 个物理比特。最小的已发表估算（10 万）大约是它的 220 倍。
+
+#### 为什么"量子比特数"不是好指标
+
+1. **物理比特 ≠ 逻辑比特。** 物理比特会出错，要用几十到上千个物理比特组成一个可靠的"逻辑比特"（量子纠错）。破解 RSA 要看的是能稳定运行多少逻辑比特、多少次操作。
+2. **错误率比数量重要。** 只有错误率低于某个"阈值"，加更多比特才会让错误变少（即"低于阈值"，Google Willow 的意义就在这里）；否则比特越多，错误越多。
+3. **时钟速度。** 超导和光量子的纠错周期是微秒级，离子阱和中性原子慢得多（Google 的论文专门把它们分成"快时钟"和"慢时钟"）。同样的算法，慢时钟机器要跑更久。
+4. **连接方式。** 表面码只需要相邻比特互相作用；Iceberg 用的 QLDPC 码更省比特，但要求比特之间能远距离连接。
+
+所以面试时如果有人说"某公司已经有 1,000 个量子比特了"，可以追问：错误率多少？能组成多少逻辑比特？
+
+#### 各技术路线和代表机构
+
+| 路线 | 原理（一句话） | 代表机构 | 最新可核实的进展 | 和澳洲的关系 |
+|---|---|---|---|---|
+| **超导** | 在接近绝对零度的芯片上，用超导电路做比特 | Google、IBM | Google Willow（2024 年 12 月，105 比特）：第一次做到比特越多、错误越少；IBM 计划 2029 年交付 Starling（200 个逻辑比特、1 亿次操作） | Q-CTRL 的误差抑制软件可以用在 IBM 等超导机器上 |
+| **离子阱** | 用电磁场悬浮带电原子，用激光操控 | Quantinuum、IonQ | Quantinuum Helios（2025 年 11 月）：98 个物理比特，双比特门保真度 99.921%，48 个纠错后的逻辑比特 | Iceberg 据报道和 IonQ、Oxford Ionics 合作 |
+| **中性原子** | 用激光"光镊"排列不带电的原子 | QuEra、Harvard/MIT | Nature（2025 年 11 月）：最多 448 个原子，表面码做到低于阈值 2.1 倍 | — |
+| **光量子** | 用光子做比特，可以用现有半导体工厂生产 | PsiQuantum | 澳洲联邦和昆州政府 2024 年 4 月宣布约 9.4 亿澳元投资，在布里斯班建大规模容错量子计算机。我没找到可核实的 2026 年硬件里程碑 | 文档第二梯队 |
+| **硅自旋** | 在硅芯片里用单个电子或原子核的自旋做比特，能借用现有芯片工艺 | Diraq、SQC | Diraq（Nature 2025）：在 imec 300 毫米工业晶圆上，单、双比特门保真度都超过 99%；2026 年 2 月获国家重建基金 2,000 万澳元。SQC（Nature 2025 年 12 月）：11 比特磷原子处理器，双比特门 99.9%，是硅基纪录 | 两家都在悉尼，文档第二梯队 |
+| **纠错架构**（不是硬件） | 设计更省比特的纠错方案，可以用在多种硬件上 | Iceberg Quantum | Pinnacle（2026 年 2 月）：把破解 RSA-2048 估到 10 万物理比特以下 | 悉尼，文档第一梯队 |
+
+Quantum Brilliance（金刚石色心、室温运行）文档里已经有，我没找到可核实的最新进展，面试时直接问对方即可。
+
+#### 面试时可以这样说
+
+"Resource estimates for breaking RSA-2048 fell from 20 million physical qubits in 2019 to under 100,000 in 2026, mostly through better algorithms rather than better hardware, and elliptic curves look even cheaper to break. The best error-correction experiments today use a few hundred qubits, so the gap is still large, but by Mosca's inequality, any data that must stay secret for a decade is already at risk."
+
+#### 来源
+
+- [Gidney & Ekerå 2019](https://arxiv.org/abs/1905.09749) · [Gidney 2025](https://arxiv.org/abs/2505.15917) · [Iceberg Pinnacle 2026](https://arxiv.org/abs/2602.11457) · [Pinnacle 1.2 报道](https://postquantum.com/security-pqc/iceberg-pinnacle-crevasse-rsa/) · [Google 椭圆曲线 2026](https://arxiv.org/abs/2603.28846)
+- [Global Risk Institute 2025 报告](https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/)
+- [Google Willow](https://blog.google/technology/research/google-willow-quantum-chip/) · [IBM Starling](https://newsroom.ibm.com/2025-06-10-IBM-Sets-the-Course-to-Build-Worlds-First-Large-Scale,-Fault-Tolerant-Quantum-Computer-at-New-IBM-Quantum-Data-Center) · [Quantinuum Helios](https://www.quantinuum.com/press-releases/quantinuum-announces-commercial-launch-of-new-helios-quantum-computer-that-offers-unprecedented-accuracy-to-enable-generative-quantum-ai-genqai) · [Harvard/MIT/QuEra](https://cua.mit.edu/publications/a-fault-tolerant-neutral-atom-architecture-for-universal-quantum-computation)
+- [PsiQuantum（维基百科）](https://en.wikipedia.org/wiki/PsiQuantum) · [Diraq（维基百科）](https://en.wikipedia.org/wiki/Diraq) · [SQC 11 比特处理器](https://arxiv.org/abs/2506.03567) · [Iceberg 的合作伙伴（The Quantum Insider）](https://thequantuminsider.com/2026/03/31/q-day-just-got-closer-three-papers-in-three-months-are-rewriting-the-quantum-threat-timeline/)
+
 ## 4. 工程上的选择
 
 - **Python + liboqs-python + cryptography**：liboqs 是 Open Quantum Safe 的 C 库，业界做 PQC 原型的标准工具；`cryptography` 底层是 OpenSSL。两边都从 Python 调用，每次调用多出的约 1 微秒开销对双方一样。

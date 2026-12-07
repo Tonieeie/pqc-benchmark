@@ -508,12 +508,76 @@ def chart_australia(th: dict, au: dict) -> str:
     return svg.render(y + 18, "Australian websites negotiating hybrid ML-KEM, by sector and hosting provider")
 
 
+def fmt_qubits(n: float) -> str:
+    if n >= 1e6:
+        return f"{n / 1e6:g}M"
+    if n >= 1000:
+        return f"{round(n / 1000)}K"
+    return str(int(n))
+
+
+def chart_threat(th: dict, d: dict) -> str:
+    """Physical qubits needed to break RSA-2048 / ECC-256 by year of estimate (docs/data/threat.json)."""
+    svg = Svg(th)
+    svg.text(24, 34, "The estimates keep falling: physical qubits needed to break today's public-key cryptography", 16, weight="650")
+    svg.text(24, 54, "Published resource estimates (log scale) against today's largest error-correction experiments", 13, th["t2"])
+    # legend: filled circle RSA, diamond ECC, hollow = reported, band = today
+    x = 24
+    svg.add(f'<circle cx="{x + 6}" cy="75" r="5" fill="{th["classical"]}"/>'); svg.text(x + 16, 79.5, "RSA-2048", 12, th["t2"]); x += 16 + text_width("RSA-2048", 12) + 22
+    svg.add(f'<path d="M{x + 6} 69 L{x + 12} 75 L{x + 6} 81 L{x} 75 Z" fill="{th["classical"]}"/>'); svg.text(x + 18, 79.5, "256-bit elliptic curve", 12, th["t2"]); x += 18 + text_width("256-bit elliptic curve", 12) + 22
+    svg.add(f'<circle cx="{x + 6}" cy="75" r="5" fill="{th["bg"]}" stroke="{th["classical"]}" stroke-width="2"/>'); svg.text(x + 16, 79.5, "Reported, not yet published", 12, th["t2"])
+    left, right, top, h = 70, 40, 100, 300
+    plot_w = W - left - right
+    yr0, yr1 = 2018.5, 2028.6  # extra room on the right for labels
+    lo, hi = 1, 8
+    X = lambda yr: left + (yr - yr0) / (yr1 - yr0) * plot_w  # noqa: E731
+    Y = lambda q: top + (1 - (math.log10(q) - lo) / (hi - lo)) * h  # noqa: E731
+    for p_ in range(lo, hi + 1):
+        y = Y(10 ** p_)
+        svg.line(left, y, W - right, y, th["axis"] if p_ == lo else th["grid"])
+        svg.text(left - 8, y + 4, fmt_qubits(10 ** p_), 11, th["t2"], "end")
+    for yr in range(2019, 2028):
+        svg.text(X(yr), top + h + 18, str(yr), 11, th["t2"], "middle")
+    t = d["today"]
+    svg.rect(left, Y(t["max"]), plot_w, max(2, Y(t["min"]) - Y(t["max"])), th["grid"])
+    svg.text(left + 8, Y(t["max"]) - 6, f"{t['label']}: {t['min']}-{t['max']} qubits (Google Willow, Quantinuum Helios, Harvard/MIT/QuEra)", 11, th["t2"])
+    est = d["estimates"]
+    rsa = sorted([e for e in est if e["target"] == "RSA-2048" and not e.get("reported")], key=lambda e: e["year"])
+    pts = " ".join(f"{X(e['year']):.1f},{Y(e['qubits']):.1f}" for e in rsa)
+    svg.add(f'<polyline points="{pts}" fill="none" stroke="{th["classical"]}" stroke-width="1.5" opacity="0.45"/>')
+    short = {"about 8 hours": "8 h", "under a week": "<1 week", "minutes": "minutes", "about 3.7 days (expected)": "3.7 days"}
+    for e in est:
+        cx, cy = X(e["year"]), Y(e["qubits"])
+        fill = th["bg"] if e.get("reported") else th["classical"]
+        stroke = f' stroke="{th["classical"]}" stroke-width="2"' if e.get("reported") else ""
+        if e["target"] == "RSA-2048":
+            svg.add(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="6" fill="{fill}"{stroke}/>')
+        else:
+            svg.add(f'<path d="M{cx:.1f} {cy - 7.5:.1f} L{cx + 7.5:.1f} {cy:.1f} L{cx:.1f} {cy + 7.5:.1f} L{cx - 7.5:.1f} {cy:.1f} Z" fill="{fill}"{stroke}/>')
+        sign = {"under": "<", "about": "~"}.get(e.get("bound"), "")
+        rt = short.get(e["runtime"], "")
+        who = e["who"].split(",")[0].replace(" (Google)", "").replace(" (Sydney)", "")
+        line1 = f"{sign}{fmt_qubits(e['qubits'])}{' · ' + rt if rt else ''}"
+        line2 = f"{who} {e['date'][:4]}{' (reported)' if e.get('reported') else ''}"
+        right_side = e.get("label_side") != "left"
+        lx, anchor_ = (cx + 12, "start") if right_side else (cx - 12, "end")
+        svg.text(lx, cy + 1, line1, 12, th["t1"], anchor_, weight="600")
+        svg.text(lx, cy + 15, line2, 11, th["t2"], anchor_)
+    y = top + h + 44
+    sv = d["survey"]
+    svg.text(24, y, f"Experts surveyed by the Global Risk Institute (published {sv['published']}): {sv['within_10_years']} likely within 10 years, {sv['within_15_years']} within 15.", 12, th["t2"])
+    svg.text(24, y + 18, "All estimates assume a 0.1% error rate and a 1-microsecond error-correction cycle. Sources: docs/data/threat.json.", 11, th["t2"])
+    return svg.render(y + 34, "Estimated physical qubits needed to break RSA-2048 and 256-bit elliptic curves, by year")
+
+
 def main() -> None:
     res = json.loads((DATA / "results.json").read_text(encoding="utf-8"))
     tls_path = DATA / "tls.json"
     tls = json.loads(tls_path.read_text(encoding="utf-8")) if tls_path.exists() else None
     au_path = DATA / "au-scan.json"
     au = json.loads(au_path.read_text(encoding="utf-8")) if au_path.exists() else None
+    threat_path = DATA / "threat.json"
+    threat = json.loads(threat_path.read_text(encoding="utf-8")) if threat_path.exists() else None
     OUT.mkdir(parents=True, exist_ok=True)
     charts = {"squares": chart_squares, "sizes": chart_sizes, "speed": chart_speed, "anatomy": chart_anatomy}
     for mode, th in THEMES.items():
@@ -523,6 +587,8 @@ def main() -> None:
             (OUT / f"handshake-{mode}.svg").write_text(chart_handshake(th, tls), encoding="utf-8")
         if au:
             (OUT / f"australia-{mode}.svg").write_text(chart_australia(th, au), encoding="utf-8")
+        if threat:
+            (OUT / f"threat-{mode}.svg").write_text(chart_threat(th, threat), encoding="utf-8")
     print(f"wrote {len(list(OUT.glob('*.svg')))} SVG files to {OUT.relative_to(ROOT)}")
 
 
