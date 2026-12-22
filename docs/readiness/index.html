@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Post-quantum readiness report for the ISM</title>
+  <meta name="description" content="Load a cryptographic bill of materials (CBOM) and see how each algorithm stands against the Australian Information security manual, which system to migrate first, and what the replacement costs in bytes.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='9' width='6' height='6' rx='1.5' fill='%23f47230'/%3E%3Crect x='11' y='9' width='18' height='6' rx='1.5' fill='%23257de0'/%3E%3Crect x='3' y='17' width='26' height='6' rx='1.5' fill='%23257de0'/%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Post-quantum readiness report for the ISM">
+  <meta property="og:description" content="Compare a cryptographic bill of materials with the Australian Information security manual. Runs in the browser; nothing is uploaded.">
+  <meta property="og:url" content="https://tonieeie.github.io/pqc-benchmark/readiness/">
+  <meta property="og:image" content="https://tonieeie.github.io/pqc-benchmark/img/og.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&amp;display=swap">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="readiness.css">
+  <script>
+    // Apply a saved theme before first paint, so there is no flash.
+    try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body class="rd">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <nav class="topbar" aria-label="Site">
+    <div class="topbar-inner">
+      <a class="brand" href="../">PQC, measured</a>
+      <div class="rd-nav"><span aria-current="page">Readiness report</span></div>
+      <button class="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch light / dark">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </button>
+      <a class="gh" href="https://github.com/Tonieeie/pqc-benchmark/tree/main/docs/readiness" aria-label="Source code on GitHub">GitHub</a>
+    </div>
+  </nav>
+
+  <main id="main" class="rd-main">
+    <header class="rd-head">
+      <h1>Which of your algorithms lose approval after 2030?</h1>
+      <p class="prose">Load a cryptographic bill of materials (CBOM). This page compares each algorithm in it with the
+        Australian Information security manual (ISM), puts your systems in migration order, and shows what each
+        replacement costs in bytes, from <a href="../">this project's own measurements</a>.</p>
+    </header>
+
+    <section class="rd-load" aria-label="Load a CBOM">
+      <div class="drop" id="drop">
+        <p><label class="file-btn" for="files">Choose CBOM files</label>
+          <input class="visually-hidden" type="file" id="files" accept=".json,application/json" multiple>
+          <span class="drop-hint">or drop them here, one file per system</span></p>
+        <p class="small">CycloneDX JSON. Files are read inside this browser tab and are never uploaded.</p>
+      </div>
+      <div class="rd-samples">
+        <span class="small">Or open</span>
+        <button type="button" class="btn" data-sample="example">a fictional organisation</button>
+        <button type="button" class="btn" data-sample="paramiko">a real scan: paramiko 5.1.0</button>
+      </div>
+      <p class="rd-error" id="error" role="alert" hidden></p>
+      <details class="explain">
+        <summary>How to get a CBOM</summary>
+        <p>The paramiko scan was made with <a href="https://github.com/cbomkit/cbomkit">CBOMkit</a>, an open-source
+          scanner. It reads source code, folders and container images:</p>
+        <pre class="rd-code">cbomkit scan code ./service -o service.cbom.json
+cbomkit scan image nginx:alpine -o web.cbom.json</pre>
+        <p>Any tool that writes CycloneDX JSON with cryptographic assets should work.</p>
+      </details>
+    </section>
+
+    <div id="report" hidden>
+      <section class="rd-section" aria-labelledby="verdict">
+        <p class="rd-source" id="source"></p>
+        <h2 id="verdict"></h2>
+        <div class="tiles rd-tiles" id="tiles"></div>
+        <p class="small" id="tiles-note"></p>
+        <div class="rd-actions">
+          <label class="check" id="tests-wrap" hidden><input type="checkbox" id="tests"> <span id="tests-label"></span></label>
+          <button type="button" class="btn" id="print">Print or save as PDF</button>
+        </div>
+      </section>
+
+      <section class="rd-section" aria-labelledby="order-title">
+        <h2 id="order-title">Migration order</h2>
+        <p class="prose" id="order-intro">A scan cannot tell which system matters most, so answer the questions for each
+          one. The order updates as you do. Systems whose long-lived data sits behind a key exchange that a quantum
+          computer would break come first, because traffic recorded today can be decrypted later.</p>
+        <ol class="systems" id="systems"></ol>
+      </section>
+
+      <section class="rd-section" id="cost" aria-labelledby="cost-title" hidden>
+        <h2 id="cost-title">What it costs in a TLS handshake</h2>
+        <p class="prose" id="cost-text"></p>
+        <div class="table-wrap"><table class="data" id="cost-table"></table></div>
+        <p class="small">Real TLS 1.3 handshakes between OpenSSL server and client, both directions.
+          <a href="../#handshake">How they were measured</a>.</p>
+      </section>
+
+      <section class="rd-section" aria-labelledby="controls-title">
+        <h2 id="controls-title">ISM controls used</h2>
+        <p class="prose">Rules follow ISM release <a id="ism-release"></a>, including the text around the controls that says
+          which algorithms are not approved beyond 2030. The summaries here are paraphrased; read ASD's wording before
+          acting on one.</p>
+        <dl class="controls-list" id="controls"></dl>
+      </section>
+    </div>
+
+    <section class="rd-section" aria-labelledby="limits-title">
+      <h2 id="limits-title">What this report cannot tell you</h2>
+      <ul class="plain rd-limits">
+        <li>It is a reading aid, not a compliance assessment, and it is not endorsed by ASD.</li>
+        <li>It knows only what the scanner found. In the paramiko scan, the line that uses ML-KEM-768 was reported as
+          several other algorithms and ML-KEM was not listed at all. CBOMkit also lists the hybrid
+          <code>X25519MLKEM768</code> as two separate algorithms. Cases like these go under “Check by hand”.</li>
+        <li>Minimum sizes are the ones for non-classified to PROTECTED data. SECRET and TOP SECRET systems have stricter
+          ones.</li>
+        <li>It checks algorithms and key sizes, not how they are implemented, configured or managed.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Part of <a href="../">Post-quantum cryptography, measured</a>. Code:
+      <a href="https://github.com/Tonieeie/pqc-benchmark">github.com/Tonieeie/pqc-benchmark</a> (MIT).</p>
+  </footer>
+  <script type="module" src="readiness.js"></script>
+</body>
+</html>

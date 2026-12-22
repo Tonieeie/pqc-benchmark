@@ -160,6 +160,30 @@ Each item checked against its source; reports that could not be traced to one we
   symmetric half of being quantum-ready; the public-key side is a separate step.
   [AusPayNet AES Migration](https://auspaynet.com.au/insights/AES_Migration)
 
+## Readiness report
+
+**https://tonieeie.github.io/pqc-benchmark/readiness/** reads a cryptographic bill of materials (CBOM, CycloneDX JSON)
+and compares every algorithm in it with the cryptography section of the Australian
+[Information security manual](https://www.cyber.gov.au/ism) (ISM), release 2026.12.18. Files are read in the browser and
+never uploaded.
+
+- **The 2030 line is stricter than "use post-quantum".** The ISM stops approving RSA, DH, ECDH and ECDSA after 2030, and
+  also ML-KEM-768, ML-DSA-65, SHA-256 and AES-128. ML-KEM-512, ML-DSA-44 and SLH-DSA are not approved at all.
+- **Which system first?** A scan cannot know what matters, so the page asks three questions per system: is it critical,
+  must its data stay secret beyond 2030, is it slow to update.
+- **What it costs.** Bytes for each replacement come from the measurements in this repository.
+- **It says when the scanner is guessing.** In a real [CBOMkit](https://github.com/cbomkit/cbomkit) scan of
+  [paramiko 5.1.0](https://tonieeie.github.io/pqc-benchmark/readiness/?sample=paramiko), the line that calls
+  `MLKEM768PrivateKey.generate()` is reported as X25519, X448, Ed25519 and Ed448, and ML-KEM is missing. Lines like that
+  are listed for checking by hand instead of being counted.
+- **It leaves out what is not yours to replace.** An `nginx:alpine` image carries 118 public root certificates. They are
+  counted and skipped, while a private CA in the same bundle stays in the report. Test files are skipped too, unless you
+  ask for them.
+
+It is a reading aid, not a compliance assessment. The rules are in [`docs/readiness/rules.js`](docs/readiness/rules.js);
+`node --test "tests/*.test.mjs"` tests them, and `node scripts/check_ism.mjs --latest` reports which cited controls
+changed in ASD's newest ISM release.
+
 ## When to migrate, and what it costs
 
 Nobody knows when a quantum computer able to break RSA or elliptic curves will exist, but the best known attacks keep
@@ -281,14 +305,17 @@ Dockerfile                reproducible environment: liboqs + liboqs-python + cry
 tls-demo/handshake.py     real TLS 1.3 handshakes with OpenSSL 3.5: capture, parse, check, write JSON
 tls-demo/make-certs.sh    root -> issuing CA -> leaf chains (ECDSA, RSA, ML-DSA)
 scan/scan_au.mjs          tests Australian websites for hybrid ML-KEM (sites in scan/sites.json)
-.github/workflows/        the benchmark and the handshake demo, run on GitHub Actions
+.github/workflows/        the benchmark, the handshake demo and the rule tests, run on GitHub Actions
 NOTES.zh-CN.md            study notes in Chinese: why every number looks the way it does
 results/                  raw JSON output of each run
 docs/                     the interactive page (plain HTML, CSS and JavaScript, no dependencies)
+docs/readiness/           the readiness report: rules.js (what the ISM says), page and sample CBOMs
 docs/data/results.json    the run the page shows
 docs/data/tls.json        the handshake measurements the page shows
 docs/img/                 static charts for this README (light and dark), plus a screenshot of the page
 scripts/readme_charts.py  draws those charts from docs/data/*.json
+scripts/check_ism.mjs     compares the controls the rules cite with ASD's machine-readable ISM
+tests/                    tests for the readiness rules
 ```
 
 ## References

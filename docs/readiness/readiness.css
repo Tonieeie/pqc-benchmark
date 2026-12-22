@@ -1,0 +1,130 @@
+/* Readiness report. Tokens, type and table styles come from ../style.css. */
+[hidden] { display: none !important; }
+.rd-main { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+.rd-nav { flex: 1; font-family: var(--font); font-size: 15px; white-space: nowrap; color: var(--text-2); }
+.rd-head { padding: 56px 0 8px; }
+.rd-head h1 { font-size: clamp(32px, 4.4vw, 50px); line-height: 1.08; margin: 0 0 16px; letter-spacing: -0.02em; max-width: 18em; }
+.rd-head p { margin: 0; }
+.rd-section { padding: 48px 0 0; }
+.rd-section .prose { margin: 0 0 16px; }
+body.rd main .table-wrap { margin-right: 0; }
+
+/* loading ------------------------------------------------------------ */
+.rd-load { padding-top: 28px; font-family: var(--font); }
+.drop { border: 1.5px dashed var(--axis); border-radius: var(--radius); background: var(--surface); padding: 20px 22px; transition: border-color 0.15s, background 0.15s; }
+.drop.over { border-color: var(--link); background: var(--wash); }
+.drop p { margin: 0; }
+.drop p + p { margin-top: 10px; }
+.drop-hint { margin-left: 12px; font-size: 16px; color: var(--text-2); }
+.file-btn, .btn {
+  display: inline-block; font: 500 15px/1.4 var(--font); cursor: pointer; border-radius: 7px; padding: 7px 14px;
+  border: 1px solid var(--axis); background: var(--surface); color: var(--text-1); transition: background 0.2s, transform 0.1s;
+}
+.file-btn { background: var(--text-1); color: var(--page); border-color: var(--text-1); }
+.btn:hover { background: var(--wash); }
+.btn:active, .file-btn:active { transform: translateY(1px); }
+.btn[aria-pressed="true"] { border-color: var(--text-1); box-shadow: inset 0 0 0 1px var(--text-1); }
+.btn:focus-visible, .drop:has(#files:focus-visible) .file-btn, .questions input:focus-visible, .system-detail summary:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.rd-samples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 14px; }
+.rd-error { margin: 14px 0 0; padding: 10px 14px; font-size: 15px; background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--crit); border-radius: 8px; overflow-wrap: anywhere; }
+.rd-code { font-family: var(--mono); font-size: 14px; background: var(--wash); border-radius: 6px; padding: 12px 14px; overflow-x: auto; }
+
+/* summary ------------------------------------------------------------ */
+.rd-source { font-family: var(--font); font-size: 15px; color: var(--text-2); margin: 0 0 8px; max-width: 80ch; }
+#verdict { font-size: clamp(24px, 3vw, 34px); max-width: 26em; margin-bottom: 22px; }
+.rd-tiles { grid-template-columns: repeat(5, 1fr); gap: 0; border-top: 1px solid var(--text-1); border-bottom: 1px solid var(--border); }
+body.rd .rd-tiles .tile { padding: 14px 14px 16px 0; border-bottom: 0; }
+body.rd .rd-tiles .tile + .tile { padding-left: 14px; border-left: 1px solid var(--border); }
+.rd-tiles .tile-value { margin: 0 0 6px; }
+.rd-tiles .tile-label { display: flex; gap: 7px; align-items: flex-start; line-height: 1.35; color: var(--text-1); }
+.rd-tiles .is-zero .tile-value { color: var(--text-2); }
+.rd-icon { flex: none; line-height: 0; margin-top: 2px; }
+.rd-actions { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; margin-top: 14px; }
+.rd-actions .btn { margin-left: auto; }
+
+/* systems ------------------------------------------------------------ */
+.systems { list-style: none; margin: 24px 0 0; padding: 0; }
+.system { border-top: 1px solid var(--text-1); padding: 20px 0 28px; }
+.system-head { display: grid; grid-template-columns: 44px 1fr; align-items: baseline; }
+.rank { font: 600 30px/1 var(--serif); }
+.system h3 { font-size: 23px; margin: 0 0 6px; overflow-wrap: anywhere; }
+.system .why { margin: 0; font-size: 17px; line-height: 1.5; max-width: 74ch; }
+.questions { border: 0; margin: 14px 0 0 44px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.questions .check { color: var(--text-1); font-size: 15px; }
+body.rd .check { font-family: var(--font); }
+.system > .small, .rd-cert { margin: 12px 0 0 44px; max-width: 86ch; }
+.rd-cert { font-family: var(--font); font-size: 15px; display: flex; gap: 8px; }
+.system-detail { margin: 16px 0 0 44px; }
+.system-detail > summary { font: 600 15px/1.5 var(--font); cursor: pointer; width: fit-content; border-radius: 4px; }
+.system-detail[open] > summary { margin-bottom: 10px; }
+/* one system: no rank, no questions about order */
+.systems.single .rank, .systems.single .questions { display: none; }
+.systems.single .system-head { grid-template-columns: 1fr; }
+.systems.single .system-detail, .systems.single .system > .small, .systems.single .rd-cert, .systems.single .more-certs { margin-left: 0; }
+
+.findings-table th, .findings-table td, #cost-table th:nth-child(2), #cost-table td:nth-child(2) { text-align: left !important; }
+.findings-table td, .findings-table tbody th { vertical-align: top; padding-top: 10px; padding-bottom: 10px; line-height: 1.45; }
+.findings-table tbody th { font-weight: 600; font-size: 14px; color: var(--text-1); background: none; }
+.findings-table td.wrap { min-width: 170px; }
+.rd-status { display: flex; gap: 7px; white-space: normal; min-width: 130px; }
+.ids { display: inline-flex; flex-wrap: wrap; gap: 0 8px; white-space: nowrap; }
+.cost { display: block; color: var(--text-2); font-size: 13px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.places { list-style: none; margin: 0; padding: 0; }
+.places li { padding-left: 12px; text-indent: -12px; } /* long paths wrap: show where the next one starts */
+.places li + li { margin-top: 2px; }
+.places code, .system code { font-size: 12.5px; overflow-wrap: anywhere; }
+.more summary { cursor: pointer; color: var(--link); font-size: 13px; }
+.more-certs { margin: 10px 0 0 44px; font-family: var(--font); }
+.more-certs summary { font-size: 15px; width: fit-content; }
+.more-certs .rd-cert { margin-left: 0; }
+
+.controls-list { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0; font-family: var(--font); font-size: 15px; }
+.controls-list dt { font-weight: 600; font-variant-numeric: tabular-nums; border-radius: 4px; padding: 0 4px; }
+.controls-list dd { margin: 0; }
+.controls-list dt:target { background: var(--wash); box-shadow: 0 0 0 3px var(--wash); }
+.rd-limits { max-width: 74ch; margin: 0; }
+
+@media screen and (max-width: 860px) {
+  .rd-tiles { grid-template-columns: repeat(2, 1fr); }
+  body.rd .rd-tiles .tile, body.rd .rd-tiles .tile + .tile { padding: 12px 10px 12px 0; border-left: 0; border-bottom: 1px solid var(--border); }
+  /* a five-column table does not fit: each algorithm becomes a block of labelled lines */
+  .findings-table thead { display: none; }
+  .findings-table, .findings-table tbody, .findings-table tr, .findings-table th, .findings-table td { display: block; }
+  .findings-table tr { padding: 12px 14px; border-bottom: 1px solid var(--grid); }
+  .findings-table tr:last-child { border-bottom: 0; }
+  body.rd table.findings-table :is(th, td) { border: 0; padding: 3px 0; white-space: normal; min-width: 0; }
+  .findings-table tbody th { font-size: 16px; }
+  .findings-table td:not([data-label="Status"])::before { content: attr(data-label); display: block; color: var(--text-2); font-size: 12.5px; }
+}
+@media screen and (max-width: 640px) {
+  .rd-main { padding: 0 16px; }
+  body.rd .topbar-inner { gap: 12px; }
+  .rd-head { padding-top: 32px; }
+  .drop-hint { display: block; margin: 10px 0 0; }
+  .questions, .system > .small, .rd-cert, .more-certs, .system-detail { margin-left: 0; }
+  .questions { flex-direction: column; }
+  .system-head { grid-template-columns: 34px 1fr; }
+  .rank { font-size: 25px; }
+  .rd-actions .btn { margin-left: 0; }
+}
+
+@media print {
+  .topbar, .rd-load, .rd-actions, .footer, .skip { display: none !important; }
+  body { background: #fff; font-size: 11pt; }
+  .rd-main { max-width: none; padding: 0; }
+  .rd-head { padding-top: 0; }
+  .rd-head h1 { font-size: 24pt; }
+  .rd-section { padding-top: 20pt; }
+  .rd-section h2, .system-head, .questions, .system-detail > summary { break-after: avoid; }
+  .findings-table tr, .system-head, .controls-list dd { break-inside: avoid; }
+  /* paper is as narrow as a tablet, but a table still reads better there than stacked blocks */
+  .table-wrap { overflow: visible; }
+  body.rd .rd-tiles .tile, body.rd .rd-tiles .tile + .tile { padding: 10px 8px; }
+  .rd-tiles .tile-value { font-size: 22pt; }
+  .rd-tiles .tile-label, table.data, .controls-list { font-size: 9pt; }
+  .questions, .system > .small, .rd-cert, .more-certs, .system-detail { margin-left: 0; }
+  body.rd table.findings-table :is(th, td) { padding: 5px 7px; font-size: 9pt; }
+  .findings-table td.wrap, .rd-status { min-width: 0; }
+  .findings-table td.wrap { white-space: normal; }
+  .places code, .cost { font-size: 8pt; }
+}
