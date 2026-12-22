@@ -31,7 +31,7 @@ question for that migration: *what does switching cost, in bytes and in time?*
 | Signature | ECDSA P-256: 64 B | ML-DSA-65: 3,309 B | **52×** |
 | Signing public key | ECDSA P-256: 65 B | ML-DSA-65: 1,952 B | 30× |
 | Public-key bytes in a TLS 1.3 handshake¹ | X25519 + ECDSA: 514 B | X25519+ML-KEM-768 + ML-DSA-65: 22,785 B | 44× |
-| Whole TLS 1.3 handshake, measured³ | X25519 + ECDSA: 2,002 B | X25519MLKEM768 + ML-DSA-65: 17,753 B | 8.9× |
+| Whole TLS 1.3 handshake, measured³ | X25519 + ECDSA: 2,003 B | X25519MLKEM768 + ML-DSA-65: 17,753 B | 8.9× |
 | Handshake time with a 50 ms round trip³ | 51 ms (1 round trip) | 101 ms (2 round trips) | **+1 round trip** |
 | Full key exchange (keygen + encaps + decaps)² | X25519: 150 µs | ML-KEM-768: 61 µs | **2.5× faster** |
 | Sign / verify² | Ed25519: 36 / 115 µs | ML-DSA-65: 121 / 57 µs | 3.4× slower / 2× faster |
@@ -90,17 +90,18 @@ pitfalls are in [`tls-demo/`](tls-demo/README.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/handshake-dark.svg">
-  <img src="docs/img/handshake-light.svg" alt="Stacked bars of measured TLS 1.3 handshake bytes for seven configurations, split into key shares, certificate keys and signatures, other certificate fields, and TLS framing; ML-DSA-65 and ML-DSA-87 need an extra round trip" width="100%">
+  <img src="docs/img/handshake-light.svg" alt="Stacked bars of measured TLS 1.3 handshake bytes for eight configurations, split into key shares, certificate keys and signatures, other certificate fields, and TLS framing; ML-DSA-65 and ML-DSA-87 need an extra round trip" width="100%">
 </picture>
 
 | Key exchange + certificates | Whole handshake | Calculator estimate | Server's first flight | 50 ms RTT |
 |---|---:|---:|---:|---:|
-| X25519 + ECDSA P-256 | 2,002 B | 386 B (19%) | 2 packets | 51 ms |
-| X25519 + RSA-2048 | 2,978 B | 1,372 B (46%) | 2 packets | 51 ms |
-| X25519MLKEM768 + ECDSA P-256 | 4,265 B | 2,658 B (62%) | 2 packets | 51 ms |
-| X25519MLKEM768 + ML-DSA-44 | 13,806 B | 12,220 B (89%) | 9 packets | 51 ms |
+| X25519 + ECDSA P-256 | 2,003 B | 386 B (19%) | 2 packets | 51 ms |
+| X25519 + RSA-2048 | 2,978 B | 1,372 B (46%) | 2 packets | 52 ms |
+| X25519MLKEM768 + ECDSA P-256 | 4,266 B | 2,658 B (62%) | 2 packets | 52 ms |
+| X25519MLKEM768 + ML-DSA-44 | 13,805 B | 12,220 B (89%) | 9 packets | 52 ms |
 | X25519MLKEM768 + ML-DSA-65 | 17,753 B | 16,167 B (91%) | 13 packets | 101 ms |
-| X25519MLKEM768 + ML-DSA-87 | 22,987 B | 21,401 B (93%) | 17 packets | 101 ms |
+| X25519MLKEM768 + ML-DSA-87 | 22,987 B | 21,401 B (93%) | 17 packets | 103 ms |
+| ML-KEM-1024 + ML-DSA-87 | 23,787 B | 22,201 B (93%) | 18 packets | 102 ms |
 
 - **The calculator is exact for what it counts**, and everything it leaves out (names, validity, extensions,
   algorithm identifiers and DER encoding in two certificates, plus TLS's own messages and framing) is about
@@ -113,7 +114,10 @@ pitfalls are in [`tls-demo/`](tls-demo/README.md).
   and -87 overflow it, the server waits for an acknowledgement, and the handshake takes two round trips. Real
   certificates also carry Certificate Transparency signatures; if those were ML-DSA too, ML-DSA-44 would overflow
   as well.
-- CPU time is not the problem: over loopback a full ML-DSA-65 handshake took 1.3 ms against 0.7 ms for
+- **ASD's 2030 target, ML-KEM-1024 with ML-DSA-87, is 23,787 B**, about 12 times a classical handshake. That is only
+  800 bytes more than the hybrid with ML-DSA-87 and the same two round trips, but the ClientHello grows to 1,769 bytes
+  and no longer fits in one packet.
+- CPU time is not the problem: over loopback a full ML-DSA-65 handshake took 2.0 ms against 1.0 ms for
   X25519 + ECDSA.
 
 ## Who is using it in Australia

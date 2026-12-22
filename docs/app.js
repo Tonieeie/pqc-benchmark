@@ -925,7 +925,7 @@ const HS_SHORT = {
   "hybrid-mldsa44": "Hybrid+ML-DSA-44",
   "hybrid-mldsa65": "Hybrid+ML-DSA-65",
   "hybrid-mldsa87": "Hybrid+ML-DSA-87",
-  "mlkem1024-mldsa87": "ML-KEM-1024+ML-DSA-87",
+  "mlkem1024-mldsa87": "KEM-1024+DSA-87",
 };
 const HS_GROUP_LABEL = { classical: "Classical", hybrid: "Post-quantum key exchange", pq: "Post-quantum key exchange and certificates" };
 const EXT_LABEL = {

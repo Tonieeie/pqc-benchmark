@@ -16,13 +16,14 @@ algorithms, without Certificate Transparency signatures (the demo certificates h
 
 | Key exchange + certificates | ClientHello | Server's first flight | Packets | Whole handshake | Estimate | 50 ms RTT |
 |---|---:|---:|---:|---:|---:|---:|
-| X25519 + ECDSA P-256 | 241 B | 1,681 B | 2 | 2,002 B | 386 B (19%) | 50.9 ms |
-| X25519 + RSA-2048 | 241 B | 2,657 B | 2 | 2,978 B | 1,372 B (46%) | 51.0 ms |
-| X25519MLKEM768 + ECDSA P-256 | 1,417 B | 2,768 B | 2 | 4,265 B | 2,658 B (62%) | 51.2 ms |
-| ML-KEM-768 + ECDSA P-256 | 1,385 B | 2,737 B | 2 | 4,202 B | 2,594 B (62%) | 50.9 ms |
-| X25519MLKEM768 + ML-DSA-44 | 1,417 B | 12,309 B | 9 | 13,806 B | 12,220 B (89%) | 51.2 ms |
-| X25519MLKEM768 + ML-DSA-65 | 1,417 B | 16,256 B | **13** | 17,753 B | 16,167 B (91%) | **100.7 ms** |
-| X25519MLKEM768 + ML-DSA-87 | 1,417 B | 21,490 B | **17** | 22,987 B | 21,401 B (93%) | **101.5 ms** |
+| X25519 + ECDSA P-256 | 241 B | 1,682 B | 2 | 2,003 B | 386 B (19%) | 51.5 ms |
+| X25519 + RSA-2048 | 241 B | 2,657 B | 2 | 2,978 B | 1,372 B (46%) | 52.0 ms |
+| X25519MLKEM768 + ECDSA P-256 | 1,417 B | 2,769 B | 2 | 4,266 B | 2,658 B (62%) | 51.7 ms |
+| ML-KEM-768 + ECDSA P-256 | 1,385 B | 2,737 B | 2 | 4,202 B | 2,594 B (62%) | 51.5 ms |
+| X25519MLKEM768 + ML-DSA-44 | 1,417 B | 12,308 B | 9 | 13,805 B | 12,220 B (89%) | 51.9 ms |
+| X25519MLKEM768 + ML-DSA-65 | 1,417 B | 16,256 B | **13** | 17,753 B | 16,167 B (91%) | **101.4 ms** |
+| X25519MLKEM768 + ML-DSA-87 | 1,417 B | 21,490 B | **17** | 22,987 B | 21,401 B (93%) | **102.5 ms** |
+| ML-KEM-1024 + ML-DSA-87 | 1,769 B | 21,938 B | **18** | 23,787 B | 22,201 B (93%) | **102.4 ms** |
 
 - **The estimate is exact for what it counts.** Key shares, public keys and signatures on the wire match the
   calculator to the byte. Everything else (names, validity, extensions, algorithm identifiers and ASN.1 encoding in
@@ -36,7 +37,9 @@ algorithms, without Certificate Transparency signatures (the demo certificates h
 - **The ClientHello.** With X25519MLKEM768 alone, OpenSSL's ClientHello is 1,417 bytes and still fits in one
   packet. OpenSSL 3.5's default also sends an X25519 key share as a fallback, which makes it 1,475 bytes and two
   packets. Browsers send more extensions, so theirs no longer fit in one packet either.
-- On loopback, with no network delay, a whole handshake takes 0.7 ms with X25519 + ECDSA and 1.3 ms with
+- **ASD's 2030 target.** ML-KEM-1024 with ML-DSA-87 adds 800 bytes to X25519MLKEM768 with ML-DSA-87 and takes the same
+  two round trips. Its ClientHello is 1,769 bytes, so it needs two packets even with a single key share.
+- On loopback, with no network delay, a whole handshake takes 1.0 ms with X25519 + ECDSA and 2.0 ms with
   X25519MLKEM768 + ML-DSA-65. The cost of post-quantum TLS is round trips, not CPU time.
 
 ## What the script does, step by step
