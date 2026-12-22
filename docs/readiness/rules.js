@@ -53,99 +53,134 @@ const TARGET = {
 // ---------------------------------------------------------------------------
 // Which algorithm is this component?
 // ---------------------------------------------------------------------------
+// Scanners name the same algorithm in different ways, and all of these must give the same answer:
+//   CycloneDX registry (CBOMkit)   RSA-PKCS1-1.5-SHA-256-2048, EC-secp256r1, x25519
+//   Java                           SHA256withRSA, RSA/ECB/PKCS1Padding, HmacSHA256
+//   X.509 and OpenSSL              sha256WithRSAEncryption, ecdsa-with-SHA256, id-ecPublicKey
+//   TLS                            X25519MLKEM768, secp256r1, rsa_pss_rsae_sha256
+// A name nobody foresaw ends up under "check by hand", never among the results that are fine.
+
+const num = (v) => (/^\d+$/.test(String(v ?? "")) ? Number(v) : null);
+const first = (text, re) => (text.match(re) || [])[1];
+
 // NIST SP 800-186 curves by the names scanners use, with the key size ISM's minimum refers to.
 const CURVES = [
-  [/(secp|nist\/?p-?|^p-?|prime)(224|256|384|521)(r1|v1)?$/i, (m) => ({ curve: `P-${m[2]}`, bits: Number(m[2]) })],
-  [/^(other\/)?curve25519$|^x25519$/i, () => ({ curve: "Curve25519", bits: 252 })],
-  [/^(other\/)?curve448$|^x448$/i, () => ({ curve: "Curve448", bits: 446 })],
-  [/(secp|nist\/?p-?|^p-?|prime)192(r1|v1)?$/i, () => ({ curve: "P-192", bits: 192 })],
+  [/^(nist\/|secg\/)?(secp|P-?|prime)(224|256|384|521)(r1|v1)?$/i, (m) => ({ curve: `P-${m[3]}`, bits: Number(m[3]) })],
+  [/^(nist\/|secg\/)?(secp|P-?|prime)192(r1|v1)?$/i, () => ({ curve: "P-192", bits: 192 })],
+  [/^(other\/)?(curve|x)25519$/i, () => ({ curve: "Curve25519", bits: 252 })],
+  [/^(other\/)?(curve|x)448$/i, () => ({ curve: "Curve448", bits: 446 })],
 ];
 export function curveOf(...names) {
   for (const n of names) {
-    if (!n) continue;
     for (const [re, make] of CURVES) {
-      const m = String(n).match(re);
+      const m = String(n ?? "").match(re);
       if (m) return make(m);
     }
   }
-  const raw = names.find(Boolean);
-  return raw ? { curve: String(raw).replace(/^[a-z]+\//i, ""), bits: null, unknown: true } : { curve: null, bits: null };
+  const other = names.find(Boolean);
+  if (!other) return { curve: null, bits: null };
+  const curve = String(other).replace(/^[a-z]+\//i, "");
+  return { curve, bits: num(first(curve, /(\d{3})/)), unknown: true };
 }
-const num = (v) => (/^\d+$/.test(String(v ?? "")) ? Number(v) : null);
+const CURVE_IN_NAME = /(secp\d+[a-z]\d|prime\d+v\d|P-?\d{3}(?!\d)|brainpool\w+)/i;
+
+const HASH = "SHA-?3-?(?:224|256|384|512)|SHA[-_]?(?:1|224|256|384|512)(?:\\/(?:224|256))?(?!\\d)|MD[245]";
+const hashIn = (n) => (n.match(new RegExp(HASH, "i")) || [])[0] ?? null;
+
+function rsaBits(n, set) {
+  const plain = first(n, /^RSA[-_ ]?(\d{2,5})$/i);
+  if (plain) return Number(plain);
+  const numbers = n.replace(new RegExp(HASH, "gi"), "").match(/\d{3,5}/g) || [];
+  const size = numbers.map(Number).filter((b) => b >= 512).pop();
+  if (size) return size;
+  // CycloneDX's own examples put the size of the hash here, CBOMkit the size of the key.
+  return hashIn(n)?.includes(String(set)) ? null : num(set);
+}
 
 /** Name + CycloneDX algorithmProperties -> { family, label, use, bits, ... }. */
 export function identify(name = "", props = {}) {
-  const n = String(name).trim();
+  const n = String(name).trim().replace(/@[\d.]+$/, "").replace(/^id-(alg-)?/i, "");
   const fam = props.algorithmFamily || "";
   const set = props.parameterSetIdentifier;
+  const use = { signature: "signature", "key-agree": "exchange", kem: "exchange" }[props.primitive];
   const has = (re) => re.test(n) || re.test(fam);
 
-  // Hybrids first: their names contain the names of both halves.
-  const hybrid =
-    n.match(/^(X25519|SecP256r1|SecP384r1)_?ML-?KEM-?(512|768|1024)$/i) ||
-    n.match(/^ML-?KEM-?(512|768|1024)(x25519|nistp256|nistp384)/i) ||
-    (/^X-?Wing$/i.test(n) ? ["", "", "768"] : null);
-  if (hybrid) {
-    const kem = hybrid.slice(1).find((x) => /^(512|768|1024)$/.test(x));
-    return { family: "hybrid", label: n, use: "exchange", kem: Number(kem) };
+  // Post-quantum. Hybrids first: their names contain the names of both halves.
+  const kem = first(n, /^(?:X25519|SecP256r1|SecP384r1)_?ML-?KEM-?(512|768|1024)$/i) || first(n, /^ML-?KEM-?(512|768|1024)(?:x25519|nistp256|nistp384)/i) || (/^X-?Wing$/i.test(n) ? "768" : null);
+  if (kem) return { family: "hybrid", label: n, use: "exchange", pq: `ML-KEM-${kem}` };
+  const composite = first(n, /^(?:Hash)?ML-?DSA-?(44|65|87)-(?:RSA|ECDSA|Ed25519|Ed448)/i);
+  if (composite) return { family: "hybrid", label: n, use: "signature", pq: `ML-DSA-${composite}` };
+  if (/^Kyber/i.test(n)) return { family: "draft-pq", label: n, use: "exchange" };
+  if (/^Dilithium/i.test(n)) return { family: "draft-pq", label: n, use: "signature" };
+  if (has(/^ML-?KEM/i)) {
+    const k = num(set) ?? num(first(n, /(512|768|1024)/));
+    return { family: "ML-KEM", label: k ? `ML-KEM-${k}` : "ML-KEM", use: "exchange", set: k };
   }
+  if (has(/^(Hash)?ML-?DSA/i)) {
+    const k = num(set) ?? num(first(n, /DSA-?(44|65|87)/i));
+    return { family: "ML-DSA", label: k ? `ML-DSA-${k}` : "ML-DSA", use: "signature", set: k };
+  }
+  if (has(/^(Hash)?SLH-?DSA|^SPHINCS|^(LMS|LMOTS|HSS|XMSS|WOTSP)|^(Falcon|FN-?DSA|MAYO)/i)) return { family: "other-pq", label: n, use: "signature" };
+  if (has(/^(HQC|BIKE|e?FrodoKEM|NTRU|sntrup|Classic[- ]?McEliece|mceliece)/i)) return { family: "other-pq", label: n, use: "exchange" };
 
-  if (has(/^(ML-?KEM|Kyber)/i)) {
-    const k = num(set) ?? num((n.match(/(512|768|1024)/) || [])[1]);
-    const draft = /kyber/i.test(n);
-    return { family: draft ? "Kyber" : "ML-KEM", label: k && !draft ? `ML-KEM-${k}` : n, use: "exchange", set: k };
-  }
-  if (has(/^(Hash)?ML-?DSA|^Dilithium/i)) {
-    const k = num(set) ?? num((n.match(/DSA-?(44|65|87)/i) || [])[1]);
-    const draft = /dilithium/i.test(n);
-    return { family: draft ? "Dilithium" : "ML-DSA", label: k && !draft ? `ML-DSA-${k}` : n, use: "signature", set: k };
-  }
-  if (has(/^(Hash)?SLH-?DSA|^SPHINCS|^(LMS|HSS|XMSS)|^(Falcon|FN-?DSA|MAYO)/i)) return { family: "other-pq", label: n, use: "signature" };
-  if (has(/^(HQC|BIKE|FrodoKEM|NTRU|sntrup|Classic[- ]?McEliece)/i)) return { family: "other-pq", label: n, use: "exchange" };
-
-  if (has(/^HMAC/i)) {
-    const inner = identify(n.replace(/^HMAC[-_ ]?/i, "") || "unknown");
-    if (inner.family === "SHA-2" || inner.family === "weak-hash") return { ...inner, label: n, mac: true };
+  if (has(/^HMAC(?!_DRBG)/i)) {
+    const inner = identify(n.replace(/^HMAC[-_ ]?(with[-_ ]?)?/i, "") || "unknown");
+    if (inner.family === "SHA-2" || inner.family === "weak-hash") return { ...inner, label: `HMAC-${inner.label}` };
     return { family: "unassessed", label: n, use: "hash" };
   }
-  if (has(/^RSA/i)) {
-    const bits = num(set) ?? num((n.match(/^RSA[-_ ]?(\d{2,5})$/i) || [])[1]);
-    const use = /RSASSA|PSS|PKCS1-1\.5-SHA/i.test(`${fam} ${n}`) ? "signature" : /RSAES|OAEP/i.test(`${fam} ${n}`) ? "exchange" : "either";
-    return { family: "RSA", label: bits ? `RSA-${bits}` : "RSA", use, bits };
+
+  // Classical public-key algorithms, wherever they stand in the name: SHA512withRSA is not a hash.
+  if (has(/(^|[^a-z]|with)rsa/i) || /R[Ss][Aa]/.test(n)) {
+    const bits = rsaBits(n, set);
+    const exchange = has(/RSAES|OAEP|KEM/i);
+    const signs = has(/RSASSA|PSS|with|sign/i) || hashIn(n) !== null;
+    return { family: "RSA", label: bits ? `RSA-${bits}` : "RSA", use: exchange ? "exchange" : signs ? "signature" : use || "either", bits };
   }
-  if (has(/^ECDSA/i)) {
-    const c = curveOf(props.curve, props.ellipticCurve, (n.match(/^ECDSA-(P-?\d+|secp\w+)/i) || [])[1]);
+  const curve = () => curveOf(props.curve, props.ellipticCurve, first(n, CURVE_IN_NAME));
+  if (has(/(^|[^a-z]|with)ecdsa/i) || /ECDSA/.test(n)) {
+    const c = curve();
     return { family: "ECDSA", label: c.curve ? `ECDSA ${c.curve}` : "ECDSA", use: "signature", ...c };
   }
-  if (has(/^(EdDSA|Ed25519|Ed448)/i)) return { family: "EdDSA", label: /^Ed\d/i.test(n) ? n : "EdDSA", use: "signature" };
-  if (/^X(25519|448)$/i.test(n)) return { family: "ECDH", label: n.toUpperCase(), use: "exchange", ...curveOf(n) };
-  if (has(/^(ECDHE?|XDH|ECIES|ECMQV|MQV)/i)) {
-    const c = curveOf(props.curve, props.ellipticCurve, (n.match(/^ECDHE?-(P-?\d+|secp\w+)/i) || [])[1]);
-    return { family: "ECDH", label: c.curve ? `ECDH ${c.curve}` : n, use: "exchange", ...c };
+  if (has(/Ed-?(25519|448)|EdDSA/i)) {
+    const size = first(n, /Ed-?(25519|448)/i);
+    return { family: "EdDSA", label: size ? `Ed${size}` : "EdDSA", use: "signature" };
   }
-  if (/^EC(-|$)/i.test(n)) {
-    const c = curveOf(props.curve, props.ellipticCurve, n.replace(/^EC-?/i, ""));
-    return { family: "EC", label: c.curve ? `EC key, ${c.curve}` : "EC key", use: "either", ...c };
+  if (has(/(^|[^a-z]|with)dsa/i)) {
+    const size = first(n, /^DSA-?(\d{3,5})/i);
+    return { family: "legacy-asym", label: size ? `DSA-${size}` : "DSA", use: "signature" };
   }
-  if (has(/^(FFDH|DHE?|Diffie-?Hellman|ffdhe\d+|modp\d+)(-|\d|$)/i)) {
-    const bits = num(set) ?? num((n.match(/(\d{3,5})/) || [])[1]);
+  if (has(/^(EC-?)?ElGamal|^SM[29](-|$)|^BLS|^GOSTR3410|^(J-PAKE|SRP|SPAKE2|X3DH|OPAQUE|(EC-?)?KCDSA)/i)) return { family: "legacy-asym", label: n, use: use || "either" };
+  const x = first(n, /^(?:curve)?(X(?:25519|448))$/i);
+  if (x) return { family: "ECDH", label: x.toUpperCase(), use: "exchange", ...curveOf(x) };
+  if (has(/^(ECDHE?|XDH|ECIES|ECMQV)/i)) {
+    const c = curve();
+    return { family: "ECDH", label: c.curve ? `ECDH ${c.curve}` : first(n, /^(ECIES|ECMQV)/i)?.toUpperCase() ?? "ECDH", use: "exchange", ...c };
+  }
+  if (/^EC(-|$)|^ecPublicKey$/i.test(n) || curveOf(n).unknown === undefined) {
+    const c = curveOf(props.curve, props.ellipticCurve, first(n, CURVE_IN_NAME), n.replace(/^EC(-|$)|^ecPublicKey$/i, ""));
+    const [family, what] = { signature: ["ECDSA", "ECDSA "], exchange: ["ECDH", "ECDH "] }[use] || ["EC", "EC key, "];
+    return { family, label: c.curve ? `${what}${c.curve}` : family === "EC" ? "EC key" : family, use: use || "either", ...c };
+  }
+  if (has(/^(FFDHE?|FFMQV|DHE?|Diffie-?Hellman|ffdhe\d+|modp\d+)([-_\d]|$)/i) || /^dh(KeyAgreement|publicnumber|static)/i.test(n)) {
+    const bits = num(set) ?? num(first(n, /(\d{3,5})/));
     return { family: "DH", label: bits ? `DH-${bits}` : "DH", use: "exchange", bits };
   }
-  if (has(/^DSA(-|$)/i)) return { family: "legacy-asym", label: n, use: "signature" };
-  if (has(/^(ElGamal|SM2)/i)) return { family: "legacy-asym", label: n, use: "either" };
 
-  if (has(/^(3DES|DES|TripleDES|RC2|RC4|Blowfish|ChaCha20|Poly1305|Camellia|SM4|CAST5|IDEA|Salsa20)/i)) return { family: "other-cipher", label: n, use: "cipher" };
+  // Symmetric ciphers and hashes
   if (has(/^AES/i)) {
-    const bits = num(set) ?? num((n.match(/AES[-_]?(128|192|256)/i) || [])[1]);
+    const bits = num(set) ?? num(first(n, /AES[-_]?(128|192|256)/i));
     const ecb = /^ecb$/i.test(props.mode || "") || /(^|[-_/])ECB([-_/]|$)/i.test(n);
-    return { family: "AES", label: bits ? `AES-${bits}${ecb ? "-ECB" : ""}` : `AES${ecb ? "-ECB" : ""}`, use: "cipher", bits, ecb };
+    return { family: "AES", label: `AES${bits ? `-${bits}` : ""}${ecb ? "-ECB" : ""}`, use: "cipher", bits, ecb };
   }
-  if (has(/^(MD2|MD4|MD5|SHA-?1|RIPEMD|Whirlpool|SM3|BLAKE)/i) && !/^SHA-?1\d/i.test(n)) return { family: "weak-hash", label: n, use: "hash" };
-  if (has(/^(SHA-?3|SHAKE|Keccak)/i) && !/^SHA-?384/i.test(n)) return { family: "SHA-3", label: n, use: "hash" };
+  if (has(/^(3DES|DES|TripleDES|RC[2456]|Blowfish|Twofish|Serpent|Skipjack|X?ChaCha|X?Salsa20|Poly1305|Camellia|ARIA|SEED|SM4|CAST|IDEA|GOST28147|Rabbit|Ascon-AEAD)/i)) return { family: "other-cipher", label: n, use: "cipher" };
+  if (has(/^SHA-?1(?!\d)/i)) return { family: "weak-hash", label: "SHA-1", use: "hash" };
+  if (has(/^(MD[245]|RIPEMD|Whirlpool|SM3|BLAKE|GOSTR3411|Tiger|Ascon-(Hash|C?XOF))/i)) return { family: "weak-hash", label: /^md\d$/i.test(n) ? n.toUpperCase() : n, use: "hash" };
+  if (has(/^(SHA-?3(?!84)|c?SHAKE|KMAC|Keccak|TupleHash)/i)) return { family: "SHA-3", label: n, use: "hash" };
   if (has(/^SHA-?(2|224|256|384|512)/i)) {
     // SHA-512/256 has a 256-bit output: the number after the slash is the one that counts.
-    const bits = num((n.match(/SHA-?512\/(224|256)/i) || [])[1]) ?? num((n.match(/SHA-?(224|256|384|512)/i) || [])[1]) ?? num(set);
-    return { family: "SHA-2", label: /^SHA-?\d{3}/i.test(n) ? n : bits ? `SHA-${bits}` : "SHA-2", use: "hash", bits };
+    const short = num(first(n, /SHA-?512\/(224|256)/i));
+    const bits = short ?? num(first(n, /^SHA-?(?:2-?)?(224|256|384|512)/i)) ?? num(set);
+    return { family: "SHA-2", label: short ? `SHA-512/${short}` : bits ? `SHA-${bits}` : "SHA-2", use: "hash", bits };
   }
   return { family: "unassessed", label: n || "Unnamed component", use: "other" };
 }
@@ -191,15 +226,18 @@ export function assess(a) {
       if (a.set === 65) return verdict("until2030", `Safe against known quantum attacks, but ${UNTIL}`, ["ISM-1991", "ISM-1917"], { target: "ML-DSA-87" });
       if (a.set === 44) return verdict("not-approved", "Post-quantum, but ASD approves only ML-DSA-65 and ML-DSA-87.", ["ISM-1991"], { target: "ML-DSA-87" });
       return verdict("check", "The scan does not say which parameter set. Only ML-DSA-87 stays approved beyond 2030.", ["ISM-1991"], { target: "ML-DSA-87" });
-    case "Kyber":
-    case "Dilithium":
+    case "draft-pq":
       return verdict("not-approved", "A draft version from before the NIST standard; it does not interoperate with the final algorithm.", ["ISM-0471"], { target });
     case "other-pq":
       return verdict("not-approved", "Post-quantum, but not on ASD's list of approved algorithms.", ["ISM-0471"], { target });
-    case "hybrid":
-      if (a.kem === 1024) return verdict("target", "Uses ML-KEM-1024. ASD allows hybrids but does not recommend them, so plan for ML-KEM-1024 alone.", ["ISM-1996", "ISM-1995"]);
-      if (a.kem === 768) return verdict("until2030", "Protected by ML-KEM-768, which ASD will not approve beyond 2030. ASD allows hybrids but does not recommend them.", ["ISM-1996", "ISM-1995"], { target: "ML-KEM-1024" });
-      return verdict("check", "ML-KEM-512 is not approved; whether the hybrid is allowed depends on its classical half.", ["ISM-1996", "ISM-1995"], { target: "ML-KEM-1024" });
+    case "hybrid": {
+      // Judged by its post-quantum half; that is what is left once the classical half is broken.
+      const half = assess(identify(a.pq));
+      const ids = ["ISM-1996", half.controls[0]];
+      if (half.status === "target") return verdict("target", `Uses ${a.pq}. ASD allows hybrids but does not recommend them, so plan for ${a.pq} alone.`, ids);
+      if (half.status === "until2030") return verdict("until2030", `Protected by ${a.pq}, which ASD will not approve beyond 2030. ASD allows hybrids but does not recommend them.`, ids, { target });
+      return verdict("check", `${a.pq} is not approved; whether the hybrid is allowed depends on its classical half.`, ids, { target });
+    }
 
     case "SHA-2":
       if (a.bits === null) return verdict("check", "The scan does not say which output size.", ["ISM-1766"], { target });
@@ -216,6 +254,8 @@ export function assess(a) {
       return verdict("until2030", `Not broken by quantum computers, but ${UNTIL}`, ["ISM-1769", "ISM-1917"], { target });
     case "other-cipher":
       return verdict("not-approved", "Not on ASD's list of approved algorithms; AES is the only approved symmetric cipher.", ["ISM-0471"], { target });
+    case "unknown-key":
+      return verdict("check", "The scan found a key but not its algorithm, for example because the key is encrypted.", []);
     default:
       return verdict("check", "These rules do not cover this component.", []);
   }
@@ -239,6 +279,18 @@ const placeKey = (o) => `${o.path}\u0000${o.line ?? ""}`;
 // marks the ones in a root programme; a company's own CA in the same bundle has no such mark.
 const isPublicCa = (c) => (c.properties || []).some((p) => p.name === "cbomkit:rootPrograms" || p.name === "cbomkit:intermediatePrograms");
 
+const flatten = (list) => (list || []).flatMap((c) => (c ? [c, ...flatten(c.components)] : []));
+const cryptoAssets = (bom) => flatten(bom.components).filter((c) => c.cryptoProperties);
+
+/** A key's algorithm: the component it links to, or else whatever its own name and size say. */
+function algorithmOfKey(c, byRef) {
+  const key = c.cryptoProperties.relatedCryptoMaterialProperties;
+  const linked = byRef.get(key.algorithmRef);
+  if (linked?.cryptoProperties.assetType === "algorithm") return { name: linked.name, props: linked.cryptoProperties.algorithmProperties || {} };
+  const props = { parameterSetIdentifier: key.size };
+  return identify(c.name, props).family === "unassessed" ? null : { name: c.name, props };
+}
+
 /** Throws with a message a person can act on when the file is not a usable CBOM. */
 export function parseCbom(text) {
   let bom;
@@ -248,30 +300,36 @@ export function parseCbom(text) {
     throw new Error("This file is not JSON. Export the CBOM as CycloneDX JSON.");
   }
   if (!bom || bom.bomFormat !== "CycloneDX") throw new Error("This JSON is not a CycloneDX file (bomFormat is missing).");
-  const crypto = (bom.components || []).filter((c) => c && c.cryptoProperties);
-  if (!crypto.length) throw new Error("This CycloneDX file lists no cryptographic assets. Scan with a CBOM tool, such as CBOMkit.");
+  if (!cryptoAssets(bom).length) throw new Error("This CycloneDX file lists no cryptographic assets. Scan with a CBOM tool, such as CBOMkit.");
   return bom;
 }
 
 /** One finding per algorithm: { algorithm, status, why, controls, target, shor, places, unsure }. */
 export function analyse(bom, { includeTests = false } = {}) {
-  const comps = (bom.components || []).filter((c) => c && c.cryptoProperties);
+  const comps = cryptoAssets(bom);
   const byRef = new Map(comps.map((c) => [c["bom-ref"], c]));
   const publicCas = comps.filter((c) => c.cryptoProperties.certificateProperties && isPublicCa(c));
   const publicPlaces = new Set(publicCas.flatMap(occurrences).map(placeKey));
 
   const assets = [];
-  const add = (name, props, found) => {
+  const add = (algorithm, found) => {
     const places = found.filter((o) => !publicPlaces.has(placeKey(o)));
-    if (places.length || !found.length) assets.push({ algorithm: identify(name, props), places });
+    if (places.length || !found.length) assets.push({ algorithm, places });
   };
   for (const c of comps) {
     const cp = c.cryptoProperties;
-    if (cp.assetType === "algorithm") add(c.name, cp.algorithmProperties || {}, occurrences(c));
-    else if (cp.assetType === "protocol") {
+    if (cp.assetType === "algorithm") {
+      const algorithm = identify(c.name, cp.algorithmProperties || {});
+      add(algorithm, occurrences(c));
+      // SHA1withRSA is two algorithms to judge, not one.
+      if (algorithm.use === "signature" && assess(algorithm).shor && hashIn(c.name)) add(identify(hashIn(c.name)), occurrences(c));
+    } else if (/^(private-key|public-key|secret-key|key)$/.test(cp.relatedCryptoMaterialProperties?.type)) {
+      const a = algorithmOfKey(c, byRef);
+      add(a ? identify(a.name, a.props) : { family: "unknown-key", label: "Key, algorithm not given", use: "other" }, occurrences(c));
+    } else if (cp.assetType === "protocol") {
       // The TLS groups are the only place a hybrid key exchange shows up by name.
       const groups = new Set((cp.protocolProperties?.cipherSuites || []).flatMap((s) => s.tlsGroups || []));
-      for (const g of groups) add(g, {}, occurrences(c));
+      for (const g of groups) add(identify(g, { primitive: "key-agree" }), occurrences(c));
     }
   }
 
@@ -306,12 +364,12 @@ export function analyse(bom, { includeTests = false } = {}) {
   };
 
   const findings = new Map();
-  let testPlaces = 0;
+  const testPlaces = new Set(); // places, not findings: one certificate holds several algorithms
   for (const { algorithm, places } of assets) {
     const kept = [];
     for (const o of places) {
       const test = isTestPath(o.path);
-      if (test) testPlaces += 1;
+      if (test) testPlaces.add(placeKey(o));
       if (!test || includeTests) kept.push({ ...o, test, guessed: guessed.has(placeKey(o)), half: maybeHalf(algorithm, o) });
     }
     if (places.length && !kept.length) continue; // only in tests
@@ -341,7 +399,7 @@ export function analyse(bom, { includeTests = false } = {}) {
     .map(([k, names]) => ({ path: k.split("\u0000")[0], line: num(k.split("\u0000")[1]), names: names.sort() }))
     .filter((g) => includeTests || !isTestPath(g.path));
 
-  return { findings: out, guessedPlaces, testPlaces, publicCertificates: publicCas.length, certificates: certificates(comps, byRef, includeTests) };
+  return { findings: out, guessedPlaces, testPlaces: testPlaces.size, publicCertificates: publicCas.length, certificates: certificates(comps, byRef, includeTests) };
 }
 
 /** Certificates that are still valid after 2030 and signed or keyed with an algorithm Shor breaks. */
@@ -349,9 +407,9 @@ function certificates(comps, byRef, includeTests) {
   const algorithmOf = (ref) => {
     const c = byRef.get(ref);
     if (!c) return null;
-    const m = c.cryptoProperties.relatedCryptoMaterialProperties;
-    if (m) return m.algorithmRef ? algorithmOf(m.algorithmRef) : null;
-    return identify(c.name, c.cryptoProperties.algorithmProperties || {});
+    if (!c.cryptoProperties.relatedCryptoMaterialProperties) return identify(c.name, c.cryptoProperties.algorithmProperties || {});
+    const a = algorithmOfKey(c, byRef);
+    return a && identify(a.name, a.props);
   };
   const late = [];
   let total = 0;
@@ -363,7 +421,8 @@ function certificates(comps, byRef, includeTests) {
     total += 1;
     const end = p.notValidAfter ? new Date(p.notValidAfter) : null;
     if (!end || Number.isNaN(end.getTime()) || end.getUTCFullYear() <= 2030) continue;
-    const algs = [algorithmOf(p.signatureAlgorithmRef), algorithmOf(p.subjectPublicKeyRef)].filter(Boolean);
+    const refs = [p.signatureAlgorithmRef, p.subjectPublicKeyRef, ...(p.relatedCryptographicAssets || []).filter((a) => a.type !== "issuer").map((a) => a.ref)];
+    const algs = refs.map(algorithmOf).filter(Boolean);
     const weak = algs.filter((a) => assess(a).shor);
     if (weak.length) late.push({ name: p.subjectName || c.name, until: end.toISOString().slice(0, 10), algorithms: [...new Set(weak.map((a) => a.label))], places });
   }

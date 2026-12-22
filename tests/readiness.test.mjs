@@ -78,6 +78,68 @@ test("everything Shor's algorithm breaks is marked, and nothing else", () => {
   for (const n of ["ML-KEM-512", "ML-KEM-768", "X25519MLKEM768", "ML-DSA-87", "AES-128", "SHA-256", "MD5", "PBKDF2"]) assert.equal(shor(n), false, n);
 });
 
+test("names from other tools: Java, X.509, OpenSSL, TLS and CycloneDX's own examples", () => {
+  // [name, parameterSetIdentifier, label]
+  const cases = [
+    ["SHA512withRSA", "512", "RSA"], // in CycloneDX's certificate example, where 512 is the hash
+    ["RSA-PKCS1-1.5-SHA512-2048", "512", "RSA-2048"], // likewise
+    ["RSA-PKCS1-1.5-SHA512", "512", "RSA"],
+    ["RSA-PKCS1-1.5-SHA-256-512", "512", "RSA-512"], // CBOMkit, a real 512-bit key
+    ["RSA-PSS-SHA-256-MGF1-SHA-256-32-3072", "", "RSA-3072"],
+    ["rsa-2048@1.2.840.113549.1.1.1", "2048", "RSA-2048"],
+    ["RSA/ECB/PKCS1Padding", "", "RSA"],
+    ["sha256WithRSAEncryption", "", "RSA"],
+    ["sha1-with-rsa-signature", "", "RSA"],
+    ["rsaEncryption", "", "RSA"],
+    ["rsa_pss_rsae_sha256", "", "RSA"],
+    ["SHA256withECDSA", "", "ECDSA"],
+    ["ecdsa-with-SHA384", "", "ECDSA"],
+    ["ecdsaWithSHA256", "", "ECDSA"],
+    ["ecdsa_secp256r1_sha256", "", "ECDSA P-256"],
+    ["ECDSA-P256", "", "ECDSA P-256"],
+    ["id-ecPublicKey", "", "EC key"],
+    ["secp384r1", "", "EC key, P-384"],
+    ["ED25519", "", "Ed25519"],
+    ["SHA1withDSA", "", "DSA"],
+    ["FFDHE-ffdhe3072", "", "DH-3072"],
+    ["dhKeyAgreement", "", "DH"],
+    ["EC-ElGamal-secp256r1", "", "EC-ElGamal-secp256r1"],
+    ["ECDH-brainpoolP160r1", "", "ECDH brainpoolP160r1"],
+  ];
+  for (const [name, set, label] of cases) {
+    const a = identify(name, { parameterSetIdentifier: set });
+    assert.equal(a.label, label, name);
+    assert.equal(assess(a).shor, true, `${name} is broken by Shor's algorithm`);
+    assert.ok(["replace", "not-approved"].includes(assess(a).status), `${name} must be replaced`);
+  }
+  assert.equal(status("ECDH-brainpoolP160r1"), "not-approved"); // 160 bits
+  const same = { sha256: "SHA-256", "SHA2-256": "SHA-256", hmacWithSHA256: "HMAC-SHA-256", HmacSHA1: "HMAC-SHA-1", "aes128-GCM": "AES-128", "id-alg-ml-kem-768": "ML-KEM-768", "id-ml-dsa-87": "ML-DSA-87", MLKEM1024: "ML-KEM-1024" };
+  for (const [name, label] of Object.entries(same)) assert.equal(identify(name).label, label, name);
+  assert.equal(status("ML-DSA-65-RSA-PSS-3072-SHA-512"), "until2030"); // composite signature
+  assert.equal(status("PBKDF2WithHmacSHA256"), "check");
+});
+
+test("the hash inside a signature name is judged too", () => {
+  const get = (r, l) => r.findings.find((f) => f.algorithm.label === l)?.status;
+  const r = analyse(bom(alg("a", "SHA1withRSA", {}, [["src/Sign.java", 9, "getInstance"]])));
+  assert.deepEqual([get(r, "RSA"), get(r, "SHA-1"), r.guessedPlaces.length], ["replace", "not-approved", 0]);
+});
+
+test("keys count even when no algorithm is linked", () => {
+  const key = (ref, name, props) => ({ type: "cryptographic-asset", "bom-ref": ref, name, cryptoProperties: { assetType: "related-crypto-material", relatedCryptoMaterialProperties: { type: "private-key", ...props } }, evidence: { occurrences: [{ location: `etc/${ref}.pem`, line: 1 }] } });
+  const r = analyse(bom(key("a", "RSA-4096-Revoked-CA-Key", { size: 4096 }), key("b", "private-key@7f3a", {}), key("c", "private-key@91bc", { algorithmRef: "alg" }), alg("alg", "EC-secp256r1", { curve: "secp256r1" }, [])));
+  assert.deepEqual(r.findings.map((f) => [f.algorithm.label, f.status, f.places.map((p) => p.path).join()]), [
+    ["EC key, P-256", "replace", "etc/c.pem"],
+    ["RSA-4096", "replace", "etc/a.pem"],
+    ["Key, algorithm not given", "check", "etc/b.pem"],
+  ]);
+});
+
+test("assets nested inside other components are found", () => {
+  const r = analyse(parseCbom({ bomFormat: "CycloneDX", components: [{ type: "application", name: "app", components: [alg("a", "RSA-2048")] }] }));
+  assert.deepEqual(r.findings.map((f) => f.algorithm.label), ["RSA-2048"]);
+});
+
 test("signature and key-exchange uses get the matching replacement", () => {
   const target = (n, p) => assess(identify(n, p)).target;
   assert.equal(target("x25519"), "ML-KEM-1024");
@@ -145,10 +207,10 @@ test("one row per algorithm, whether it was found as a key or as a signature", (
   const key = alg("a", "RSA-2048", { parameterSetIdentifier: "2048" }, [...cert, ["pki/key.pem", 1, ""]]);
   const signature = alg("b", "RSA-PKCS1-1.5-SHA-256-2048", { algorithmFamily: "RSASSA-PKCS1", parameterSetIdentifier: "2048" }, cert);
   for (const order of [[key, signature], [signature, key]]) {
-    const r = analyse(bom(...order));
-    assert.equal(r.findings.length, 1);
-    assert.match(r.findings[0].target, /ML-KEM-1024.*ML-DSA-87/);
-    assert.deepEqual(r.findings[0].places.map((p) => p.path), ["pki/ca.pem", "pki/key.pem"]);
+    const rows = analyse(bom(...order)).findings.filter((f) => f.shor);
+    assert.equal(rows.length, 1);
+    assert.match(rows[0].target, /ML-KEM-1024.*ML-DSA-87/);
+    assert.deepEqual(rows[0].places.map((p) => p.path).sort(), ["pki/ca.pem", "pki/key.pem"]);
   }
 });
 
@@ -156,7 +218,7 @@ test("a certificate holding several algorithms is not treated as a guess", () =>
   const at = [["etc/server.pem", 1, ""]];
   const r = analyse(bom(alg("a", "RSA-2048", { parameterSetIdentifier: "2048" }, at), alg("b", "ECDSA-SHA-256", { algorithmFamily: "ECDSA" }, at)));
   assert.equal(r.guessedPlaces.length, 0);
-  assert.ok(r.findings.every((f) => f.status === "replace"));
+  assert.deepEqual(r.findings.map((f) => [f.algorithm.label, f.status]), [["ECDSA", "replace"], ["RSA-2048", "replace"], ["SHA-256", "until2030"]]);
 });
 
 test("test files are left out unless asked for, and counted", () => {
@@ -199,8 +261,8 @@ test("public root certificates are left out, a private CA in the same bundle is 
 });
 
 test("TLS groups in a protocol component are read", () => {
-  const r = analyse(bom({ type: "cryptographic-asset", "bom-ref": "t", name: "TLS", cryptoProperties: { assetType: "protocol", protocolProperties: { type: "tls", cipherSuites: [{ tlsGroups: ["X25519MLKEM768", "x25519"] }] } }, evidence: { occurrences: [{ location: "nginx.conf", line: 3 }] } }));
-  assert.deepEqual(r.findings.map((f) => [f.algorithm.label, f.status]), [["X25519", "replace"], ["X25519MLKEM768", "until2030"]]);
+  const r = analyse(bom({ type: "cryptographic-asset", "bom-ref": "t", name: "TLS", cryptoProperties: { assetType: "protocol", protocolProperties: { type: "tls", cipherSuites: [{ tlsGroups: ["X25519MLKEM768", "x25519", "secp256r1", "ffdhe2048"] }] } }, evidence: { occurrences: [{ location: "nginx.conf", line: 3 }] } }));
+  assert.deepEqual(r.findings.map((f) => [f.algorithm.label, f.status]), [["DH-2048", "replace"], ["ECDH P-256", "replace"], ["X25519", "replace"], ["X25519MLKEM768", "until2030"]]);
 });
 
 test("ranking: long-lived data behind a breakable key exchange goes first, finished systems last", () => {

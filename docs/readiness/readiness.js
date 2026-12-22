@@ -141,7 +141,12 @@ function reasons(s, only) {
   if (!s.work.length) return s.findings.some((f) => f.status === "check") ? "Nothing to replace was confirmed. Work through the items to check by hand." : "Nothing to replace.";
   const yes = s.yes.map((q) => q.reason);
   const parts = [];
-  if (s.harvest) parts.push(`Data recorded today could be decrypted later: it must stay secret beyond 2030 and is exchanged with ${list([...new Set(s.exchange.map((f) => f.algorithm.label))])}.`);
+  if (s.harvest) {
+    // An RSA or EC key may be for signing only; the scan does not always say.
+    const sure = s.exchange.filter((f) => f.algorithm.use === "exchange");
+    const names = list((sure.length ? sure : s.exchange).map((f) => f.algorithm.label));
+    parts.push(`Data recorded today could be decrypted later: it must stay secret beyond 2030 and ${sure.length ? "is" : "may be"} exchanged with ${names}.`);
+  }
   const rest = s.harvest ? yes.filter((r) => !/secret/.test(r)) : yes;
   if (rest.length) parts.push(`${s.harvest ? "Also, " : ""}${list(rest)}.`.replace(/^./, (c) => c.toUpperCase()));
   if (s.today.length) parts.push(`${list(s.today.map((f) => f.algorithm.label))} ${s.today.length === 1 ? "is" : "are"} not approved today, so fix ${s.today.length === 1 ? "it" : "them"} without waiting for 2030.`);
