@@ -51,15 +51,20 @@ CONFIGS = [
      "kem_ref": "X25519 + ML-KEM-768", "sig_ref": "ML-DSA-65", "role": "Fully post-quantum, level 3"},
     {"id": "hybrid-mldsa87", "kex": "X25519MLKEM768", "cert": "ml-dsa-87",
      "kem_ref": "X25519 + ML-KEM-768", "sig_ref": "ML-DSA-87", "role": "Fully post-quantum, level 5"},
+    # What the Australian ISM asks new products to support by 2030 (ISM-1917). It advises against hybrids.
+    {"id": "mlkem1024-mldsa87", "kex": "MLKEM1024", "cert": "ml-dsa-87",
+     "kem_ref": "ML-KEM-1024", "sig_ref": "ML-DSA-87", "role": "ASD's 2030 target, no hybrid"},
 ]
 
 # Expected sizes. The run fails if what is on the wire disagrees.
 #   X25519: RFC 7748. ML-KEM-768: FIPS 203 (encapsulation key 1,184 B, ciphertext 1,088 B).
+#   ML-KEM-1024: FIPS 203 (encapsulation key and ciphertext 1,568 B each).
 #   X25519MLKEM768: draft-ietf-tls-ecdhe-mlkem, the ML-KEM part first, then the X25519 part.
 KEX = {
     "X25519": {"code": 0x001D, "label": "X25519", "client": 32, "server": 32},
     "X25519MLKEM768": {"code": 0x11EC, "label": "X25519MLKEM768", "client": 1184 + 32, "server": 1088 + 32},
     "MLKEM768": {"code": 0x0201, "label": "ML-KEM-768", "client": 1184, "server": 1088},
+    "MLKEM1024": {"code": 0x0202, "label": "ML-KEM-1024", "client": 1568, "server": 1568},
 }
 # Raw sizes as the page's calculator counts them: P-256 point uncompressed, ECDSA as r||s,
 # RSA public key as DER RSAPublicKey (what sits inside the certificate's BIT STRING),
