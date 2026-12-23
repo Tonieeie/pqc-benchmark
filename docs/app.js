@@ -791,11 +791,11 @@ function renderImplementations() {
   );
   const all = runs.flatMap((r) => IMPL_ROWS.map((row) => implRatio(r, row)));
   const cpuName = (r) => r.environment.cpu.replace(/\(R\)|\(TM\)|CPU|Processor|\d+-Core|@.*$/g, "").replace(/\s+/g, " ").trim();
-  const cpus = [...new Set([run, ...runs].map(cpuName))];
+  const kinds = new Set(runs.map(cpuName)).size;
   const extra = run.rows.map((r) => r.python.median_us - r.liboqs.median_us);
   $("#impl-note").textContent =
     `${cpuName(run)}${run.environment.cpu === state.data.environment.cpu ? ", the processor of the chart above, whose times also include the calls from Python" : ""}; liboqs ${run.environment.liboqs}; ${nf.format(run.settings.calls)} calls per operation and library.` +
-    (runs.length > 1 ? ` On ${runs.length} machines (${listJoin(cpus)}) fastpq was ${fmtRatio(Math.min(...all))} to ${fmtRatio(Math.max(...all))} as fast in these rows.` : "");
+    (runs.length > 1 ? ` On ${runs.length} machines with ${kinds} kinds of AMD and Intel processor, fastpq was ${fmtRatio(Math.min(...all))} to ${fmtRatio(Math.max(...all))} as fast in these rows.` : "");
   for (const n of document.querySelectorAll('[data-fill="impl-checks"]')) n.textContent = nf.format(run.settings.checks);
   for (const n of document.querySelectorAll('[data-fill="impl-kem"]')) n.textContent = `${fmtTime(implTime(run, kem, "fastpq"))} instead of ${fmtTime(implTime(run, kem, "liboqs"))}`;
   for (const n of document.querySelectorAll('[data-fill="impl-python"]')) n.textContent = `${Math.max(0, Math.min(...extra)).toFixed(0)} to ${Math.max(...extra).toFixed(0)} µs`;
