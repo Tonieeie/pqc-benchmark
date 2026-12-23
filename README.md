@@ -87,9 +87,9 @@ times per parameter set. They were, on every machine.
 |---|---:|---:|---:|
 | ML-KEM-768 exchange | 47 µs | 19 µs | 2.4× |
 | ML-KEM-1024 exchange | 67 µs | 29 µs | 2.3× |
-| ML-DSA-65 sign | 115 µs | 51 µs | 2.2× |
+| ML-DSA-65 sign | 115 µs | 51 µs | 2.3× |
 | ML-DSA-65 verify | 53 µs | 24 µs | 2.2× |
-| ML-DSA-87 sign | 146 µs | 68 µs | 2.2× |
+| ML-DSA-87 sign | 147 µs | 68 µs | 2.2× |
 | ML-DSA-87 verify | 85 µs | 40 µs | 2.1× |
 
 - **Faster code does not shrink the messages.** The standards fix every size, so the extra round trip stays.
