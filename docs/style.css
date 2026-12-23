@@ -171,6 +171,7 @@ main > header.hero, main > section.section { padding-right: calc(var(--margin-co
 .tile-value { font-family: var(--serif); font-size: 42px; font-weight: 600; line-height: 1.1; margin: 6px 0 8px; letter-spacing: -0.02em; }
 .tile-detail { font-family: var(--font); font-size: 14px; color: var(--text-2); line-height: 1.45; }
 @media (max-width: 959px) { .tile:nth-child(odd) { padding-left: 0; border-left: 0; } .tile { border-bottom: 1px solid var(--border); } }
+@media (max-width: 520px) { .tile + .tile { padding-left: 0; border-left: 0; } }
 
 /* cards */
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
@@ -333,6 +334,12 @@ table.data th:first-child, table.data td:first-child { text-align: left; }
 table.data tr:last-child td { border-bottom: 0; }
 table.data .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; }
 table.data .iqr { color: var(--text-2); font-size: 12px; }
+/* Four columns that matter equally: on a phone they wrap instead of scrolling out of sight. */
+@media (max-width: 560px) {
+  #pairs-table th, #pairs-table td { white-space: normal; padding: 7px 6px; vertical-align: top; }
+  #pairs-table { font-size: 13px; }
+  #pairs-table .alg { white-space: nowrap; }
+}
 
 .refs { padding-bottom: 24px; }
 .footer { max-width: 1320px; margin: 32px auto 0; padding: 24px 32px 48px; border-top: 1px solid var(--border); color: var(--text-2); font-size: 15px; }

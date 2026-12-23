@@ -12,7 +12,7 @@ const RUNS = {
   "windows-portable-c": { file: "data/windows-portable-c.json", label: "Windows PC, portable C build" },
 };
 const TLS_FILE = "data/tls.json"; // real handshakes, from tls-demo/handshake.py
-const IMPL_FILE = "data/implementations.json"; // two libraries side by side, from implementations/compare.py
+const IMPL_FILE = "data/implementations.json"; // the same operations in other libraries, from implementations/compare.py
 
 const GROUP_ORDER = { classical: 0, hybrid: 1, pq: 2 };
 const GROUP_LABEL = {
@@ -383,7 +383,7 @@ function renderTiles() {
     tiles.push({
       label: "Key exchange speed",
       value,
-      detail: `ML-KEM-768 vs X25519, full exchange: ${fmtTime(a)} vs ${fmtTime(b)}${/portable C/i.test(state.data.environment.note || "") ? " (Windows portable-C build, see Method)" : ""}`,
+      detail: `ML-KEM-768 (liboqs) vs X25519 (OpenSSL): ${fmtTime(a)} vs ${fmtTime(b)}; ${/portable C/i.test(state.data.environment.note || "") ? "a Windows portable-C build, see Method" : "varies by library, see section 4"}`,
     });
   }
   if (x && hy && ec && md) {
@@ -404,10 +404,7 @@ function renderTiles() {
   const span = document.querySelector('[data-fill="take-speed"]');
   const rsa = find("kem", "RSA-2048");
   if (span && x && mk && rsa) {
-    const a = OPS.kem[3].get(mk);
-    const b = OPS.kem[3].get(x);
-    const verdict = a < b * 0.87 ? `${fmtRatio(b / a)} faster than` : a > b * 1.15 ? `${fmtRatio(a / b)} slower than` : "about as fast as";
-    span.textContent = `In this run a full ML-KEM-768 exchange took ${fmtTime(a)}, ${verdict} X25519 (${fmtTime(b)}), while generating one RSA-2048 key took ${fmtTime(t(rsa, "keygen"))}.`;
+    span.textContent = `In this run a full ML-KEM-768 exchange took ${fmtTime(OPS.kem[3].get(mk))} in liboqs, one with X25519 ${fmtTime(OPS.kem[3].get(x))} in OpenSSL, and generating a single RSA-2048 key ${fmtTime(t(rsa, "keygen"))}.`;
   }
 }
 
@@ -764,8 +761,16 @@ function renderSpeed() {
 }
 
 // ---------------------------------------------------------------------------
-// 4. The same algorithms in a faster library
+// 4. The same operations in other libraries (data/implementations.json)
 // ---------------------------------------------------------------------------
+const cpuName = (run) => run.environment.cpu.replace(/\(R\)|\(TM\)|CPU|Processor|\d+-Core|@.*$/g, "").replace(/\s+/g, " ").trim();
+const machines = (runs) => `${runs.length} machines with ${new Set(runs.map(cpuName)).size} kinds of AMD and Intel processor`;
+// The machine with the chart's processor, so that the two can be compared; if possible one that ran both programs.
+function chartRun(runs) {
+  const same = runs.filter((r) => r.environment.cpu === state.data.environment.cpu);
+  return same.find((r) => r.pairs) || same[0] || runs[0];
+}
+
 const EXCHANGE = ["keygen", "encaps", "decaps"];
 const IMPL_ROWS = [
   { label: "ML-KEM-768 exchange", algorithm: "ML-KEM-768", ops: EXCHANGE },
@@ -781,8 +786,7 @@ const implRatio = (run, row) => implTime(run, row, "liboqs") / implTime(run, row
 function renderImplementations() {
   const runs = state.implData?.runs;
   if (!runs?.length || !state.data) return;
-  // The machine with the chart's processor, so that the two can be compared.
-  const run = runs.find((r) => r.environment.cpu === state.data.environment.cpu) || runs[0];
+  const run = chartRun(runs);
   const [kem] = IMPL_ROWS;
   $("#impl-table").replaceChildren(
     h("caption", { class: "visually-hidden", text: "Median time of the same operations in liboqs and fastpq" }),
@@ -790,16 +794,76 @@ function renderImplementations() {
     h("tbody", {}, ...IMPL_ROWS.map((r) => h("tr", {}, h("td", { text: r.label }), h("td", { text: fmtTime(implTime(run, r, "liboqs")) }), h("td", { text: fmtTime(implTime(run, r, "fastpq")) }), h("td", { text: fmtRatio(implRatio(run, r)) })))),
   );
   const all = runs.flatMap((r) => IMPL_ROWS.map((row) => implRatio(r, row)));
-  const cpuName = (r) => r.environment.cpu.replace(/\(R\)|\(TM\)|CPU|Processor|\d+-Core|@.*$/g, "").replace(/\s+/g, " ").trim();
-  const kinds = new Set(runs.map(cpuName)).size;
-  const extra = run.rows.map((r) => r.python.median_us - r.liboqs.median_us);
+  // Without signing: it takes a random number of attempts, and their spread would drown a few microseconds.
+  const extra = run.rows.filter((r) => r.operation !== "sign").map((r) => r.python.median_us - r.liboqs.median_us);
   $("#impl-note").textContent =
     `${cpuName(run)}${run.environment.cpu === state.data.environment.cpu ? ", the processor of the chart above, whose times also include the calls from Python" : ""}; liboqs ${run.environment.liboqs}; ${nf.format(run.settings.calls)} calls per operation and library.` +
-    (runs.length > 1 ? ` On ${runs.length} machines with ${kinds} kinds of AMD and Intel processor, fastpq was ${fmtRatio(Math.min(...all))} to ${fmtRatio(Math.max(...all))} as fast in these rows.` : "");
+    (runs.length > 1 ? ` On ${machines(runs)}, fastpq was ${fmtRatio(Math.min(...all))} to ${fmtRatio(Math.max(...all))} as fast in these rows.` : "");
   for (const n of document.querySelectorAll('[data-fill="impl-checks"]')) n.textContent = nf.format(run.settings.checks);
   for (const n of document.querySelectorAll('[data-fill="impl-kem"]')) n.textContent = `${fmtTime(implTime(run, kem, "fastpq"))} instead of ${fmtTime(implTime(run, kem, "liboqs"))}`;
   for (const n of document.querySelectorAll('[data-fill="impl-python"]')) n.textContent = `${Math.max(0, Math.min(...extra)).toFixed(0)} to ${Math.max(...extra).toFixed(0)} µs`;
   $("#impl-body").hidden = false;
+}
+
+// Each classical algorithm next to its replacement: inside one library, and with the fastest code for each side
+const PAIRS = [
+  { id: "x25519", from: "X25519", to: "ML-KEM-768", ops: EXCHANGE, what: "full key exchange" },
+  { id: "p384", from: "ECDH P-384", to: "ML-KEM-1024", ops: EXCHANGE, what: "full key exchange" },
+  { id: "sign", from: "ECDSA P-384", to: "ML-DSA-87", ops: ["sign"], what: "sign" },
+  { id: "verify", from: "ECDSA P-384", to: "ML-DSA-87", ops: ["verify"], what: "verify" },
+];
+const LIBRARY = { awslc: "AWS-LC", openssl: "OpenSSL", liboqs: "liboqs", fastpq: "fastpq", notes: "crypto-notes 000002" };
+
+// [library, microseconds] for everything that timed the algorithm on this machine, fastest first
+function libraryTimes(run, algorithm, ops) {
+  const out = [];
+  for (const rows of [run.pairs.rows, run.rows]) {
+    const found = ops.map((op) => rows.find((r) => r.algorithm === algorithm && r.operation === op));
+    if (found.every(Boolean)) for (const lib of Object.keys(LIBRARY)) if (found.every((r) => r[lib])) out.push([lib, found.reduce((sum, r) => sum + r[lib].median_us, 0)]);
+  }
+  return out.sort((a, b) => a[1] - b[1]);
+}
+function pairCells(run, pair) {
+  const from = libraryTimes(run, pair.from, pair.ops);
+  const to = libraryTimes(run, pair.to, pair.ops);
+  const inside = (lib) => ({ from: from.find((x) => x[0] === lib), to: to.find((x) => x[0] === lib) });
+  return [inside("openssl"), inside("awslc"), { from: from[0], to: to[0] }].map((c) => ({ ...c, ratio: c.from[1] / c.to[1] }));
+}
+const faster = (ratio) => (ratio >= 1 ? `${fmtRatio(ratio)} faster` : `${fmtRatio(1 / ratio)} slower`);
+function fasterRange(ratios) {
+  const lo = Math.min(...ratios);
+  const hi = Math.max(...ratios);
+  if (lo >= 1) return `${fmtRatio(lo)} to ${faster(hi)}`;
+  if (hi <= 1) return `${fmtRatio(1 / hi)} to ${faster(lo)}`;
+  return `anywhere from ${faster(lo)} to ${faster(hi)}`;
+}
+
+function renderPairs() {
+  const runs = state.implData?.runs?.filter((r) => r.pairs);
+  if (!runs?.length || !state.data) return;
+  const run = chartRun(runs);
+  const rows = PAIRS.map((p) => ({ ...p, cells: pairCells(run, p) }));
+  const version = (lib) => run.pairs.versions[lib].split(" ").slice(0, 2).join(" ");
+  const whole = (text) => text.replace(/ /g, "\u00a0"); // no line break between a number and its unit
+  $("#pairs-table").replaceChildren(
+    h("caption", { class: "visually-hidden", text: "Median time of each classical algorithm and of its post-quantum replacement, by library" }),
+    h("thead", {}, h("tr", {}, ...["Called from C, median", version("openssl"), version("awslc"), "Fastest code of each"].map((c) => h("th", { scope: "col", text: c })))),
+    h("tbody", {}, ...rows.map((r) => h("tr", {},
+      h("td", {}, h("span", { class: "alg", text: r.from }), document.createTextNode(" → "), h("span", { class: "alg", text: r.to }), h("div", { class: "iqr", text: r.what })),
+      ...r.cells.map((c) => h("td", {}, document.createTextNode(`${whole(fmtTime(c.from[1]))} →\u200b ${whole(fmtTime(c.to[1]))}`), h("div", { class: "iqr", text: whole(faster(c.ratio)) })))))),
+  );
+  const [x, p] = rows;
+  $("#pairs-note").textContent =
+    `${cpuName(run)}${run.environment.cpu === state.data.environment.cpu ? ", the processor of the chart above" : ""}; ${nf.format(run.pairs.calls)} calls per operation and library. The fastest code came from ${LIBRARY[x.cells[2].from[0]]} for X25519, ${LIBRARY[p.cells[2].from[0]]} for P-384 and ${listJoin([...new Set(rows.map((r) => LIBRARY[r.cells[2].to[0]]))])} for ML-KEM and ML-DSA. ` +
+    `Before anything was timed, ${listJoin(Object.keys(run.pairs.versions).map((lib) => LIBRARY[lib]))} had to finish each other's key exchanges and accept each other's signatures, ${nf.format(run.pairs.checks)} times per algorithm.`;
+  const all = (id) => runs.flatMap((r) => pairCells(r, PAIRS.find((q) => q.id === id)).map((c) => c.ratio));
+  const fill = {
+    "pairs-p384": `Over ${machines(runs)}, ML-KEM-1024 was ${fasterRange(all("p384"))} than P-384 in every column.`,
+    "pairs-x25519": `Between X25519 and ML-KEM-768 the code decides: ML-KEM came out ${fasterRange(all("x25519"))}.`,
+    "pairs-sig": `ML-DSA-87 verified ${fasterRange(all("verify"))} than ECDSA with P-384, and signed ${fasterRange(all("sign"))}.`,
+  };
+  for (const [id, text] of Object.entries(fill)) for (const n of document.querySelectorAll(`[data-fill="${id}"]`)) n.textContent = text;
+  $("#pairs-body").hidden = false;
 }
 
 // ---------------------------------------------------------------------------
@@ -1273,7 +1337,7 @@ function renderHandshake() {
     if (pq.latency.rtt && base.latency.rtt) {
       s += `, and with a ${d.settings.rtt_ms} ms round trip it took ${fmtTime(pq.latency.rtt.median_ms * 1000)} instead of ${fmtTime(base.latency.rtt.median_ms * 1000)}, because the server's first flight no longer fits in ${PACKETS_IW} packets`;
     }
-    take.textContent = `${s}. This is why post-quantum certificates are still being worked out.`;
+    take.textContent = `${s}.`;
   }
   renderHsSizes();
   renderHsBreakdown();
@@ -1363,13 +1427,16 @@ function renderAustralia() {
   const yes = sites.filter((s) => s.pq);
   const cdn = sites.filter((s) => CDNS.has(s.provider));
   const own = sites.filter((s) => s.provider.startsWith("Own servers"));
-  const banks = sites.filter((s) => s.sector === "Banking");
+  const ready = sites.filter((s) => s.pq1024); // ML-KEM-1024, alone or paired with P-384
+  const names = (list) => listJoin(list.map((s) => s.name));
+  const ownYes = names(own.filter((s) => s.pq));
+  const ownNo = names(own.filter((s) => !s.pq));
   const noTls13 = sites.filter((s) => s.tls_version === "TLSv1.2");
   const tiles = [
     { label: "Negotiate hybrid ML-KEM", value: `${yes.length} of ${sites.length}`, detail: `well-known Australian websites, tested ${date}` },
+    { label: "Accept ML-KEM-1024", value: `${ready.length} of ${sites.length}`, detail: "the only ML-KEM that the ISM approves beyond 2030" },
     { label: "Behind a CDN", value: `${cdn.filter((s) => s.pq).length} of ${cdn.length}`, detail: auGroups(cdn, auProvider).sort((a, b) => b.yes + b.no - (a.yes + a.no)).map((g) => `${g.label} ${g.yes}/${g.yes + g.no}`).join(", ") },
-    { label: "On their own servers", value: `${own.filter((s) => s.pq).length} of ${own.length}`, detail: own.map((s) => s.name).join(", ") },
-    { label: "Banking sites", value: `${banks.filter((s) => s.pq).length} of ${banks.length}`, detail: "including the big four banks' internet-banking login hosts" },
+    { label: "On their own servers", value: `${own.filter((s) => s.pq).length} of ${own.length}`, detail: [ownYes, ownNo && `not yet ${ownNo}`].filter(Boolean).join("; ") },
   ];
   $("#au-tiles").replaceChildren(
     ...tiles.map((tl) => h("div", { class: "tile" }, h("div", { class: "tile-label", text: tl.label }), h("div", { class: "tile-value", text: tl.value }), h("div", { class: "tile-detail", text: tl.detail }))),
@@ -1387,9 +1454,12 @@ function renderAustralia() {
     `Support follows the hosting provider far more than the organisation or sector. ${noTls13.length ? `${listJoin(noTls13.map((s) => s.name))} ${noTls13.length === 1 ? "is" : "are"} still on TLS 1.2, which cannot carry the hybrid key share at all. ` : ""}` +
     "The UNSW study saw the same pattern across 250,000 Australian domains.";
 
+  for (const n of document.querySelectorAll('[data-fill="au-1024"]')) {
+    n.textContent = ready.length ? `${ready.length} of the ${sites.length} sites completed a handshake: ${names(ready)}` : `none of the ${sites.length} sites completed a handshake`;
+  }
   const take = document.querySelector('[data-fill="take-au"]');
   const yesCdn = yes.filter((s) => CDNS.has(s.provider)).length;
-  if (take) take.textContent = `${yes.length} of ${sites.length} well-known Australian websites I tested already negotiate hybrid ML-KEM, and ${yesCdn === yes.length ? "every one of them" : `${yesCdn} of them`} sits behind a CDN.`;
+  if (take) take.textContent = `Of ${sites.length} well-known Australian websites tested, ${yes.length} already negotiate hybrid ML-KEM, ${yesCdn === yes.length ? "all of them" : `${yesCdn} of those`} behind a CDN. ${ready.length ? `${ready.length} accept${ready.length === 1 ? "s" : ""}` : "None accepts"} ML-KEM-1024, the size ASD wants by 2030.`;
 
   const icon = (ok) => {
     const span = h("span", { class: "au-icon", "aria-hidden": "true" });
@@ -1637,10 +1707,7 @@ function renderTradeoffs() {
   const mk = find("kem", "ML-KEM-768");
   const sp = document.querySelector('[data-fill="tr-speed"]');
   if (sp && x && mk) {
-    const a = OPS.kem[3].get(mk);
-    const b = OPS.kem[3].get(x);
-    const verdict = a < b * 0.87 ? `${fmtRatio(b / a)} faster than` : a > b * 1.15 ? `${fmtRatio(a / b)} slower than` : "about as fast as";
-    sp.textContent = `a full ML-KEM-768 exchange took ${fmtTime(a)}, ${verdict} X25519 (${fmtTime(b)})`;
+    sp.textContent = `a full ML-KEM-768 exchange took ${fmtTime(OPS.kem[3].get(mk))}, against ${fmtTime(OPS.kem[3].get(x))} for X25519`;
   }
   const ce = document.querySelector('[data-fill="tr-cert"]');
   if (ce && state.tlsData) {
@@ -1871,6 +1938,7 @@ async function main() {
   if (!run.label) {
     state.implData = await implLoad;
     renderImplementations();
+    renderPairs();
   }
 
   const tls = await tlsLoad;

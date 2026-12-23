@@ -4,7 +4,7 @@
  *
  * Downloads ASD's machine-readable ISM (OSCAL) and compares every control the rules cite with its
  * revision there. Also checks the sentences the 2030 dates come from, which are guidance text
- * around the controls and have no revision number.
+ * around the controls and have no revision number, and what the main page says the ISM prefers.
  *
  *     node scripts/check_ism.mjs             # the release the rules were written against
  *     node scripts/check_ism.mjs --latest    # ASD's newest release: what would need a second look?
@@ -28,7 +28,7 @@ let guidance = "";
 const prose = (parts = []) => parts.map((p) => `${p.prose ?? ""}\n${prose(p.parts)}`).join("\n");
 (function walk(node, inside) {
   for (const c of node.controls ?? []) {
-    controls.set(c.id.toUpperCase(), Number(c.props?.find((p) => p.name === "revision")?.value));
+    controls.set(c.id.toUpperCase(), { rev: Number(c.props?.find((p) => p.name === "revision")?.value), text: prose(c.parts) });
     walk(c, inside);
   }
   for (const g of node.groups ?? []) {
@@ -48,14 +48,21 @@ const SENTENCES = [
   "approved exclusively for use within ML-DSA and ML-KEM",
 ];
 
+// [control that the main page cites, the words it relies on]
+const CITED = [
+  ["ISM-1761", "When using ECDH for agreeing on encryption session keys, NIST P-256, P-384 or P-521 curves are used, preferably the NIST P-384 curve"],
+  ["ISM-1763", "When using ECDSA for digital signatures, NIST P-256, P-384 or P-521 curves are used, preferably the NIST P-384 curve"],
+];
+
 const problems = [];
 for (const [id, { rev }] of Object.entries(ISM.controls)) {
   if (!controls.has(id)) problems.push(`${id} is no longer in the ISM`);
-  else if (controls.get(id) !== rev) problems.push(`${id} is at revision ${controls.get(id)}; the rules were written against ${rev}`);
+  else if (controls.get(id).rev !== rev) problems.push(`${id} is at revision ${controls.get(id).rev}; the rules were written against ${rev}`);
 }
 for (const s of SENTENCES) if (!guidance.includes(s)) problems.push(`Guidance no longer says: "${s}"`);
+for (const [id, s] of CITED) if (!controls.get(id)?.text.includes(s)) problems.push(`${id} no longer says: "${s}"`);
 
-console.log(`ISM ${catalog.metadata.version}: ${Object.keys(ISM.controls).length} controls and ${SENTENCES.length} sentences checked`);
+console.log(`ISM ${catalog.metadata.version}: ${Object.keys(ISM.controls).length + CITED.length} controls and ${SENTENCES.length} sentences checked`);
 if (problems.length) {
   console.error(problems.map((p) => `  - ${p}`).join("\n"));
   process.exit(1);

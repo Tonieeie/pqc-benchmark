@@ -11,6 +11,10 @@ on:
         description: "Commit the new results to the repository"
         type: boolean
         default: true
+      processor:
+        description: "Stop at once unless the processor's name contains this, e.g. EPYC 7763"
+        type: string
+        default: ""
   pull_request:
     paths: ["benchmark/**", ".github/workflows/benchmark.yml"]
 
@@ -24,21 +28,33 @@ jobs:
   benchmark:
     runs-on: ubuntu-24.04
     steps:
+      # GitHub's runners come with different processors, and the page compares runs on the same one.
+      - name: Look at the processor
+        id: machine
+        env:
+          WANTED: ${{ inputs.processor }}
+        run: |
+          grep -m1 "model name" /proc/cpuinfo
+          grep -qF -- "$WANTED" /proc/cpuinfo || echo "skip=true" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v7
+        if: steps.machine.outputs.skip != 'true'
 
       - uses: actions/setup-python@v7
+        if: steps.machine.outputs.skip != 'true'
         with:
           python-version: "3.12"
 
       - name: Restore liboqs build
         id: cache
+        if: steps.machine.outputs.skip != 'true'
         uses: actions/cache@v6
         with:
           path: ~/liboqs
           key: liboqs-${{ env.LIBOQS_VERSION }}-${{ runner.os }}-${{ runner.arch }}-v1
 
       - name: Build liboqs ${{ env.LIBOQS_VERSION }}
-        if: steps.cache.outputs.cache-hit != 'true'
+        if: steps.machine.outputs.skip != 'true' && steps.cache.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update && sudo apt-get install -y ninja-build
           git clone --depth 1 --branch "$LIBOQS_VERSION" https://github.com/open-quantum-safe/liboqs /tmp/liboqs
@@ -49,9 +65,11 @@ jobs:
           cmake --install /tmp/liboqs/build
 
       - name: Install Python packages
+        if: steps.machine.outputs.skip != 'true'
         run: pip install -r benchmark/requirements.txt
 
       - name: Run benchmark
+        if: steps.machine.outputs.skip != 'true'
         env:
           BENCH_NOTE: "GitHub Actions, ubuntu-24.04 runner"
         run: |
@@ -61,15 +79,17 @@ jobs:
           cp results/results.json docs/data/results.json
 
       - name: Redraw README charts
+        if: steps.machine.outputs.skip != 'true'
         run: python scripts/readme_charts.py
 
       - uses: actions/upload-artifact@v7
+        if: steps.machine.outputs.skip != 'true'
         with:
           name: results
           path: results/results.json
 
       - name: Commit results
-        if: github.event_name == 'workflow_dispatch' && inputs.commit
+        if: steps.machine.outputs.skip != 'true' && github.event_name == 'workflow_dispatch' && inputs.commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -1,13 +1,19 @@
 name: Implementation comparison
 
-# Times liboqs and fastpq (note 000003 of github.com/anthropics/crypto-notes) side by side, after checking that both give
-# the same keys, ciphertexts and signatures. GitHub's runners come with different processors, so four of them run at once.
+# Times liboqs and fastpq (note 000003 of github.com/anthropics/crypto-notes) side by side, and X25519 and P-384 next to
+# ML-KEM and ML-DSA in OpenSSL, AWS-LC and note 000002, after checking that the libraries agree. GitHub's runners come with
+# different processors, so four of them run at once.
 #
 # The job only reads the repository: it runs research code published as is. To update the page, download the artifacts and
 # merge them with implementations/compare.py --merge into results/implementations.json and docs/data/implementations.json.
 
 on:
   workflow_dispatch:
+    inputs:
+      processor:
+        description: "Stop at once on machines whose processor name does not contain this, e.g. EPYC 7763"
+        type: string
+        default: ""
   push:
     paths: ["implementations/**", ".github/workflows/implementations.yml"]
 
@@ -25,24 +31,35 @@ jobs:
       matrix:
         machine: [1, 2, 3, 4]
     steps:
+      - name: Look at the processor
+        id: machine
+        env:
+          WANTED: ${{ inputs.processor }}
+        run: |
+          grep -m1 "model name" /proc/cpuinfo
+          grep -qF -- "$WANTED" /proc/cpuinfo || echo "skip=true" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v7
+        if: steps.machine.outputs.skip != 'true'
         with:
           persist-credentials: false
 
       - uses: actions/setup-python@v7
+        if: steps.machine.outputs.skip != 'true'
         with:
           python-version: "3.12"
 
       # The same build as in benchmark.yml, so the two can share a cache.
       - name: Restore liboqs build
         id: cache
+        if: steps.machine.outputs.skip != 'true'
         uses: actions/cache@v6
         with:
           path: ~/liboqs
           key: liboqs-${{ env.LIBOQS_VERSION }}-${{ runner.os }}-${{ runner.arch }}-v1
 
       - name: Build liboqs ${{ env.LIBOQS_VERSION }}
-        if: steps.cache.outputs.cache-hit != 'true'
+        if: steps.machine.outputs.skip != 'true' && steps.cache.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update && sudo apt-get install -y ninja-build
           git clone --depth 1 --branch "$LIBOQS_VERSION" https://github.com/open-quantum-safe/liboqs /tmp/liboqs
@@ -52,15 +69,27 @@ jobs:
           cmake --build /tmp/liboqs/build
           cmake --install /tmp/liboqs/build
 
+      - name: Restore OpenSSL and AWS-LC builds
+        if: steps.machine.outputs.skip != 'true'
+        uses: actions/cache@v6
+        with:
+          path: |
+            implementations/work/openssl-4*
+            implementations/work/aws-lc-v*
+          key: pairs-${{ hashFiles('implementations/compare.sh') }}-${{ runner.os }}-${{ runner.arch }}
+
       - name: Install Python packages
+        if: steps.machine.outputs.skip != 'true'
         run: pip install -r benchmark/requirements.txt
 
       - name: Compare
+        if: steps.machine.outputs.skip != 'true'
         env:
           BENCH_NOTE: "GitHub Actions, ubuntu-24.04 runner"
         run: bash implementations/compare.sh "$HOME/liboqs" run-${{ matrix.machine }}.json
 
       - uses: actions/upload-artifact@v7
+        if: steps.machine.outputs.skip != 'true'
         with:
           name: implementations-${{ matrix.machine }}
           path: run-${{ matrix.machine }}.json

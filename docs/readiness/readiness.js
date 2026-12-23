@@ -50,19 +50,20 @@ const list = (a) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} a
 // ---------------------------------------------------------------------------
 const row = (kind, name) => state.sizes?.[kind]?.find((r) => r.name === name);
 const sent = (r) => r.sizes.public_key + r.sizes.ciphertext;
+const MEASURED_CURVES = new Set(["P-256", "P-384"]);
 
 function cost(f) {
   if (!f.target || !state.sizes) return [];
   const a = f.algorithm;
   const out = [];
   if (a.use === "exchange" || a.use === "either") {
-    const name = a.family === "hybrid" ? (/^X25519MLKEM768$/i.test(a.label) ? "X25519 + ML-KEM-768" : null) : a.curve === "P-256" ? "ECDH P-256" : a.label;
+    const name = a.family === "hybrid" ? (/^X25519MLKEM768$/i.test(a.label) ? "X25519 + ML-KEM-768" : null) : MEASURED_CURVES.has(a.curve) ? `ECDH ${a.curve}` : a.label;
     const from = row("kem", name);
     const to = row("kem", "ML-KEM-1024");
     if (from && to) out.push(["Key exchange", sent(from), sent(to)]);
   }
   if (a.use === "signature" || a.use === "either") {
-    const from = row("sig", a.curve === "P-256" ? "ECDSA P-256" : a.label);
+    const from = row("sig", MEASURED_CURVES.has(a.curve) ? `ECDSA ${a.curve}` : a.label);
     const to = row("sig", "ML-DSA-87");
     if (from && to) out.push(["Signature", from.sizes.signature, to.sizes.signature]);
   }

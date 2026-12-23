@@ -3,9 +3,9 @@
 Classical vs post-quantum public-key cryptography: sizes and speed.
 
 Measures, on the machine it runs on:
-  * key-establishment schemes (RSA-OAEP, ECDH P-256, X25519, ML-KEM, hybrid
+  * key-establishment schemes (RSA-OAEP, ECDH P-256 and P-384, X25519, ML-KEM, hybrid
     X25519+ML-KEM-768, and optionally HQC / Classic McEliece)
-  * signature schemes (RSA-PSS, ECDSA P-256, Ed25519, ML-DSA, and optionally
+  * signature schemes (RSA-PSS, ECDSA P-256 and P-384, Ed25519, ML-DSA, and optionally
     Falcon / SLH-DSA)
 
 For every algorithm it records the size of the public key, secret key and
@@ -87,6 +87,8 @@ KEM_META = {
     "RSA-2048": dict(group="classical", family="Integer factoring", standard="PKCS #1 v2.2 (RSA-OAEP)", classical_bits=112, nist_level=None),
     "RSA-3072": dict(group="classical", family="Integer factoring", standard="PKCS #1 v2.2 (RSA-OAEP)", classical_bits=128, nist_level=None),
     "ECDH P-256": dict(group="classical", family="Elliptic curve", standard="NIST SP 800-56A", classical_bits=128, nist_level=None),
+    # The curve that the Australian Information security manual prefers (ISM-1761, ISM-1763)
+    "ECDH P-384": dict(group="classical", family="Elliptic curve", standard="NIST SP 800-56A", classical_bits=192, nist_level=None),
     "X25519": dict(group="classical", family="Elliptic curve", standard="RFC 7748", classical_bits=128, nist_level=None),
     "ML-KEM-512": dict(group="pq", family="Lattice (Module-LWE)", standard="NIST FIPS 203", classical_bits=128, nist_level=1),
     "ML-KEM-768": dict(group="pq", family="Lattice (Module-LWE)", standard="NIST FIPS 203", classical_bits=192, nist_level=3),
@@ -100,6 +102,7 @@ SIG_META = {
     "RSA-2048": dict(group="classical", family="Integer factoring", standard="PKCS #1 v2.2 (RSA-PSS)", classical_bits=112, nist_level=None),
     "RSA-3072": dict(group="classical", family="Integer factoring", standard="PKCS #1 v2.2 (RSA-PSS)", classical_bits=128, nist_level=None),
     "ECDSA P-256": dict(group="classical", family="Elliptic curve", standard="FIPS 186-5", classical_bits=128, nist_level=None),
+    "ECDSA P-384": dict(group="classical", family="Elliptic curve", standard="FIPS 186-5", classical_bits=192, nist_level=None),
     "Ed25519": dict(group="classical", family="Elliptic curve", standard="RFC 8032 / FIPS 186-5", classical_bits=128, nist_level=None),
     "ML-DSA-44": dict(group="pq", family="Lattice (Module-LWE/SIS)", standard="NIST FIPS 204", classical_bits=128, nist_level=2),
     "ML-DSA-65": dict(group="pq", family="Lattice (Module-LWE/SIS)", standard="NIST FIPS 204", classical_bits=192, nist_level=3),
@@ -198,9 +201,7 @@ def kem_rsa(bits: int) -> dict:
     return entry(label, KEM_META[label], sizes, timings, "OpenSSL via cryptography")
 
 
-def kem_ecdh_p256() -> dict:
-    label = "ECDH P-256"
-    curve = ec.SECP256R1()
+def kem_ecdh(label: str, curve: ec.EllipticCurve) -> dict:
     sk = ec.generate_private_key(curve)
     pk = sk.public_key()
     enc = serialization.Encoding.X962
@@ -218,7 +219,7 @@ def kem_ecdh_p256() -> dict:
     assert decaps(ct) == ss
     sizes = {
         "public_key": len(pk.public_bytes(enc, fmt)),
-        "secret_key": 32,  # the private scalar
+        "secret_key": curve.key_size // 8,  # the private scalar
         "ciphertext": len(ct),
         "shared_secret": len(ss),
     }
@@ -345,20 +346,19 @@ def sig_rsa(bits: int) -> dict:
     return entry(label, SIG_META[label], sizes, timings, "OpenSSL via cryptography")
 
 
-def sig_ecdsa_p256() -> dict:
-    label = "ECDSA P-256"
-    curve = ec.SECP256R1()
+def sig_ecdsa(label: str, curve: ec.EllipticCurve, digest: hashes.HashAlgorithm) -> dict:
+    size = curve.key_size // 8
     sk = ec.generate_private_key(curve)
     pk = sk.public_key()
-    alg = ec.ECDSA(hashes.SHA256())
+    alg = ec.ECDSA(digest)
     der = sk.sign(MESSAGE, alg)
     pk.verify(der, MESSAGE, alg)
     r, s = decode_dss_signature(der)
-    raw_len = len(r.to_bytes(32, "big") + s.to_bytes(32, "big"))
+    raw_len = len(r.to_bytes(size, "big") + s.to_bytes(size, "big"))
     der_lengths = [len(sk.sign(MESSAGE, alg)) for _ in range(200)]
     sizes = {
         "public_key": len(pk.public_bytes(serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)),
-        "secret_key": 32,
+        "secret_key": size,
         "signature": raw_len,  # fixed-size r||s; X.509 and TLS wrap it in DER (see below)
         "signature_der_mean": round(statistics.mean(der_lengths), 1),
     }
@@ -476,13 +476,15 @@ def main() -> None:
     kem_jobs: list[tuple[str, Callable[[], dict]]] = [
         ("RSA-2048", lambda: kem_rsa(2048)),
         ("RSA-3072", lambda: kem_rsa(3072)),
-        ("ECDH P-256", kem_ecdh_p256),
+        ("ECDH P-256", lambda: kem_ecdh("ECDH P-256", ec.SECP256R1())),
+        ("ECDH P-384", lambda: kem_ecdh("ECDH P-384", ec.SECP384R1())),
         ("X25519", kem_x25519),
     ]
     sig_jobs: list[tuple[str, Callable[[], dict]]] = [
         ("RSA-2048", lambda: sig_rsa(2048)),
         ("RSA-3072", lambda: sig_rsa(3072)),
-        ("ECDSA P-256", sig_ecdsa_p256),
+        ("ECDSA P-256", lambda: sig_ecdsa("ECDSA P-256", ec.SECP256R1(), hashes.SHA256())),
+        ("ECDSA P-384", lambda: sig_ecdsa("ECDSA P-384", ec.SECP384R1(), hashes.SHA384())),
         ("Ed25519", sig_ed25519),
     ]
     for label, meta in KEM_META.items():

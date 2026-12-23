@@ -4,15 +4,20 @@
  *
  * For each site this opens one TLS 1.3 connection that offers ONLY the hybrid
  * group X25519MLKEM768 (X25519 + ML-KEM-768, what Chrome, Edge and Firefox send
- * by default). If the handshake succeeds, the server negotiated it. A second,
- * ordinary connection sends one HEAD request, to follow redirects to the host a
- * visitor actually ends up on and to read the response headers that reveal the
+ * by default). If the handshake succeeds, the server negotiated it. Another
+ * connection offers ONLY ML-KEM-1024, alone or paired with P-384: the size that
+ * the Australian Information security manual asks new products to support by 2030.
+ * An ordinary connection sends one HEAD request, to follow redirects to the host
+ * a visitor actually ends up on and to read the response headers that reveal the
  * hosting / CDN provider.
+ *
+ * "No" only means something if this client can say yes, so the ML-KEM-1024 test
+ * first has to succeed against Open Quantum Safe's public test server.
  *
  * Needs Node.js built with OpenSSL 3.5 or later (Node 24 is):
  *     node scan/scan_au.mjs                     # writes results/au-scan.json and docs/data/au-scan.json
  *
- * One handshake and one HEAD request per site, like a single browser visit.
+ * Three handshakes and one HEAD request per site, like a single browser visit.
  */
 
 import tls from "node:tls";
@@ -24,6 +29,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SITES = JSON.parse(readFileSync(join(ROOT, "scan", "sites.json"), "utf8"));
 const PQ_GROUP = "X25519MLKEM768";
+const PQ1024_GROUPS = "SecP384r1MLKEM1024:MLKEM1024"; // RFC 10024, and draft-ietf-tls-mlkem
+const CONTROL_HOST = "test.openquantumsafe.org"; // offers each group on a port of its own, listed in assignments.json
 const CLASSICAL_GROUPS = "X25519:P-256:P-384";
 const TIMEOUT_MS = 10000;
 const UA = "pqc-benchmark-scan/1.0 (one-off TLS measurement)";
@@ -31,11 +38,11 @@ const UA = "pqc-benchmark-scan/1.0 (one-off TLS measurement)";
 // Certificates are not verified: this measures key exchange, and a site with an
 // incomplete chain (which browsers repair) should not count as unreachable.
 // Whether the certificate verified is recorded separately.
-function connect(host, groups, minVersion) {
+function connect(host, groups, minVersion, port = 443) {
   return new Promise((resolve) => {
     const started = Date.now();
     const socket = tls.connect({
-      host, port: 443, servername: host, ecdhCurve: groups,
+      host, port, servername: host, ecdhCurve: groups,
       minVersion, ALPNProtocols: ["http/1.1"], rejectUnauthorized: false,
     });
     const done = (result) => { socket.removeAllListeners(); resolve({ ...result, socket, ms: Date.now() - started }); };
@@ -68,6 +75,19 @@ function head(socket, host) {
     socket.on("error", finish);
     socket.write(`HEAD / HTTP/1.1\r\nHost: ${host}\r\nUser-Agent: ${UA}\r\nAccept: */*\r\nConnection: close\r\n\r\n`);
   });
+}
+
+// The ML-KEM-1024 test against a server that is known to offer it, once for each of the two groups.
+async function control() {
+  const ports = (await (await fetch(`https://${CONTROL_HOST}/assignments.json`, { signal: AbortSignal.timeout(TIMEOUT_MS) })).json()).ecdsap256;
+  const results = [];
+  for (const group of ["SecP384r1MLKEM1024", "mlkem1024"]) {
+    const c = await connect(CONTROL_HOST, PQ1024_GROUPS, "TLSv1.3", ports[group]);
+    c.socket.destroy();
+    if (!c.ok) throw new Error(`${group} on port ${ports[group]}: ${c.error}`);
+    results.push({ host: CONTROL_HOST, port: ports[group], group, ok: true });
+  }
+  return results;
 }
 
 const CNAME_PATTERNS = [
@@ -151,6 +171,8 @@ async function scanSite(site) {
   }
   const pq = await connect(host, PQ_GROUP, "TLSv1.3");
   pq.socket.destroy();
+  const pq1024 = await connect(host, PQ1024_GROUPS, "TLSv1.3");
+  pq1024.socket.destroy();
   const cnames = await cnameChain(host);
   return {
     ...site,
@@ -161,6 +183,8 @@ async function scanSite(site) {
     pq: pq.ok,
     pq_group: pq.ok ? (pq.key && pq.key.name) || PQ_GROUP : null,
     pq_error: pq.ok ? null : pq.error,
+    pq1024: pq1024.ok,
+    pq1024_error: pq1024.ok ? null : pq1024.error,
     tls_version: tlsVersion,
     cert_verified: certOk,
     provider: providerFromCname(cnames) || provider(headers),
@@ -170,6 +194,10 @@ async function scanSite(site) {
 }
 
 async function main() {
+  const controls = await control().catch((e) => {
+    console.error(`The ML-KEM-1024 test failed against ${CONTROL_HOST} (${e.message}), so a "no" from a website would prove nothing. Nothing was written.`);
+    process.exit(1);
+  });
   const results = new Array(SITES.length);
   let next = 0;
   const workers = Array.from({ length: 6 }, async () => {
@@ -177,15 +205,16 @@ async function main() {
       const i = next++;
       results[i] = await scanSite(SITES[i]);
       const r = results[i];
-      const mark = !r.reachable ? "unreachable" : r.pq ? "PQ  " : "    ";
+      const mark = !r.reachable ? "unreachable" : r.pq1024 ? "1024" : r.pq ? "PQ  " : "    ";
       console.error(`${mark} ${r.sector.padEnd(14)} ${r.final_host.padEnd(32)} ${r.provider || r.error || ""}`);
     }
   });
   await Promise.all(workers);
   const out = {
     generated_at: new Date().toISOString().replace(/\.\d+Z$/, "Z"),
-    method: `One TLS 1.3 handshake per site offering only ${PQ_GROUP}; success means the server negotiated it. Host = where the site's redirects end. Provider from response headers.`,
+    method: `One TLS 1.3 handshake per site offering only ${PQ_GROUP} (pq), and one offering only ML-KEM-1024 as ${PQ1024_GROUPS.replace(":", " or ")} (pq1024); success means the server negotiated it. Host = where the site's redirects end. Provider from response headers.`,
     environment: { node: process.version, openssl: process.versions.openssl, platform: process.platform },
+    controls,
     sites: results,
   };
   for (const p of ["results/au-scan.json", "docs/data/au-scan.json"]) {
@@ -193,7 +222,7 @@ async function main() {
     writeFileSync(join(ROOT, p), JSON.stringify(out, null, 2) + "\n");
   }
   const ok = results.filter((r) => r.reachable);
-  console.error(`\n${ok.filter((r) => r.pq).length} of ${ok.length} reachable sites negotiate ${PQ_GROUP}`);
+  console.error(`\n${ok.filter((r) => r.pq).length} of ${ok.length} reachable sites negotiate ${PQ_GROUP}, ${ok.filter((r) => r.pq1024).length} accept ML-KEM-1024`);
 }
 
 main();
