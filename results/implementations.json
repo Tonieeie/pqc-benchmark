@@ -367,6 +367,1104 @@
    ]
   },
   {
+   "generated_at": "2026-12-23T02:32:56+00:00",
+   "settings": {
+    "checks": 1000,
+    "calls": 10000,
+    "message_bytes": 256
+   },
+   "environment": {
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "cpu_count": 4,
+    "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "python": "3.12.16",
+    "liboqs": "0.16.0",
+    "liboqs_python": "0.16.0.2",
+    "cryptography": "51.0.1",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026",
+    "note": "GitHub Actions, ubuntu-24.04 runner",
+    "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "fastpq_commit": "a9d52cd52f439085d5bcb306a8c318cd258878e9",
+    "fastpq_target": "zen"
+   },
+   "rows": [
+    {
+     "algorithm": "ML-KEM-512",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 3.355,
+      "p25_us": 3.345,
+      "p75_us": 3.375
+     },
+     "fastpq": {
+      "median_us": 2.073,
+      "p25_us": 2.063,
+      "p75_us": 2.083
+     },
+     "python": {
+      "median_us": 5.969,
+      "p25_us": 5.949,
+      "p75_us": 5.999
+     }
+    },
+    {
+     "algorithm": "ML-KEM-512",
+     "operation": "encaps",
+     "liboqs": {
+      "median_us": 3.906,
+      "p25_us": 3.896,
+      "p75_us": 3.916
+     },
+     "fastpq": {
+      "median_us": 1.953,
+      "p25_us": 1.943,
+      "p75_us": 1.953
+     },
+     "python": {
+      "median_us": 7.071,
+      "p25_us": 7.041,
+      "p75_us": 7.241
+     }
+    },
+    {
+     "algorithm": "ML-KEM-512",
+     "operation": "decaps",
+     "liboqs": {
+      "median_us": 5.338,
+      "p25_us": 5.318,
+      "p75_us": 5.348
+     },
+     "fastpq": {
+      "median_us": 1.582,
+      "p25_us": 1.572,
+      "p75_us": 1.583
+     },
+     "python": {
+      "median_us": 6.901,
+      "p25_us": 6.871,
+      "p75_us": 6.94
+     }
+    },
+    {
+     "algorithm": "ML-KEM-768",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 5.788,
+      "p25_us": 5.768,
+      "p75_us": 5.799
+     },
+     "fastpq": {
+      "median_us": 2.775,
+      "p25_us": 2.735,
+      "p75_us": 2.794
+     },
+     "python": {
+      "median_us": 8.503,
+      "p25_us": 8.473,
+      "p75_us": 8.533
+     }
+    },
+    {
+     "algorithm": "ML-KEM-768",
+     "operation": "encaps",
+     "liboqs": {
+      "median_us": 6.189,
+      "p25_us": 6.17,
+      "p75_us": 6.2
+     },
+     "fastpq": {
+      "median_us": 2.424,
+      "p25_us": 2.414,
+      "p75_us": 2.433
+     },
+     "python": {
+      "median_us": 9.495,
+      "p25_us": 9.464,
+      "p75_us": 9.555
+     }
+    },
+    {
+     "algorithm": "ML-KEM-768",
+     "operation": "decaps",
+     "liboqs": {
+      "median_us": 8.302,
+      "p25_us": 8.282,
+      "p75_us": 8.313
+     },
+     "fastpq": {
+      "median_us": 2.314,
+      "p25_us": 2.313,
+      "p75_us": 2.324
+     },
+     "python": {
+      "median_us": 9.945,
+      "p25_us": 9.915,
+      "p75_us": 9.976
+     }
+    },
+    {
+     "algorithm": "ML-KEM-1024",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 7.761,
+      "p25_us": 7.732,
+      "p75_us": 7.791
+     },
+     "fastpq": {
+      "median_us": 3.556,
+      "p25_us": 3.546,
+      "p75_us": 3.575
+     },
+     "python": {
+      "median_us": 10.566,
+      "p25_us": 10.526,
+      "p75_us": 10.616
+     }
+    },
+    {
+     "algorithm": "ML-KEM-1024",
+     "operation": "encaps",
+     "liboqs": {
+      "median_us": 8.452,
+      "p25_us": 8.432,
+      "p75_us": 8.473
+     },
+     "fastpq": {
+      "median_us": 3.225,
+      "p25_us": 3.215,
+      "p75_us": 3.235
+     },
+     "python": {
+      "median_us": 11.898,
+      "p25_us": 11.868,
+      "p75_us": 11.948
+     }
+    },
+    {
+     "algorithm": "ML-KEM-1024",
+     "operation": "decaps",
+     "liboqs": {
+      "median_us": 11.247,
+      "p25_us": 11.226,
+      "p75_us": 11.277
+     },
+     "fastpq": {
+      "median_us": 2.995,
+      "p25_us": 2.985,
+      "p75_us": 3.005
+     },
+     "python": {
+      "median_us": 12.999,
+      "p25_us": 12.96,
+      "p75_us": 13.04
+     }
+    },
+    {
+     "algorithm": "ML-DSA-44",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 11.557,
+      "p25_us": 11.488,
+      "p75_us": 11.688
+     },
+     "fastpq": {
+      "median_us": 4.807,
+      "p25_us": 4.757,
+      "p75_us": 4.867
+     },
+     "python": {
+      "median_us": 14.362,
+      "p25_us": 14.312,
+      "p75_us": 14.422
+     }
+    },
+    {
+     "algorithm": "ML-DSA-44",
+     "operation": "sign",
+     "liboqs": {
+      "median_us": 33.461,
+      "p25_us": 24.817,
+      "p75_us": 52.579
+     },
+     "fastpq": {
+      "median_us": 12.259,
+      "p25_us": 9.694,
+      "p75_us": 19.028
+     },
+     "python": {
+      "median_us": 36.966,
+      "p25_us": 28.022,
+      "p75_us": 56.212
+     }
+    },
+    {
+     "algorithm": "ML-DSA-44",
+     "operation": "verify",
+     "liboqs": {
+      "median_us": 13.781,
+      "p25_us": 13.721,
+      "p75_us": 13.861
+     },
+     "fastpq": {
+      "median_us": 4.967,
+      "p25_us": 4.937,
+      "p75_us": 4.998
+     },
+     "python": {
+      "median_us": 15.824,
+      "p25_us": 15.774,
+      "p75_us": 15.934
+     }
+    },
+    {
+     "algorithm": "ML-DSA-65",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 20.341,
+      "p25_us": 20.28,
+      "p75_us": 20.411
+     },
+     "fastpq": {
+      "median_us": 7.141,
+      "p25_us": 7.1,
+      "p75_us": 7.191
+     },
+     "python": {
+      "median_us": 23.345,
+      "p25_us": 23.275,
+      "p75_us": 23.435
+     }
+    },
+    {
+     "algorithm": "ML-DSA-65",
+     "operation": "sign",
+     "liboqs": {
+      "median_us": 54.472,
+      "p25_us": 37.246,
+      "p75_us": 82.815
+     },
+     "fastpq": {
+      "median_us": 18.768,
+      "p25_us": 12.959,
+      "p75_us": 27.421
+     },
+     "python": {
+      "median_us": 57.467,
+      "p25_us": 40.121,
+      "p75_us": 86.671
+     }
+    },
+    {
+     "algorithm": "ML-DSA-65",
+     "operation": "verify",
+     "liboqs": {
+      "median_us": 21.883,
+      "p25_us": 21.822,
+      "p75_us": 21.983
+     },
+     "fastpq": {
+      "median_us": 7.261,
+      "p25_us": 7.221,
+      "p75_us": 7.311
+     },
+     "python": {
+      "median_us": 23.776,
+      "p25_us": 23.686,
+      "p75_us": 23.846
+     }
+    },
+    {
+     "algorithm": "ML-DSA-87",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 30.276,
+      "p25_us": 30.186,
+      "p75_us": 30.375
+     },
+     "fastpq": {
+      "median_us": 11.217,
+      "p25_us": 11.157,
+      "p75_us": 11.287
+     },
+     "python": {
+      "median_us": 33.1,
+      "p25_us": 32.96,
+      "p75_us": 33.29
+     }
+    },
+    {
+     "algorithm": "ML-DSA-87",
+     "operation": "sign",
+     "liboqs": {
+      "median_us": 64.242,
+      "p25_us": 47.301,
+      "p75_us": 90.275
+     },
+     "fastpq": {
+      "median_us": 22.915,
+      "p25_us": 16.125,
+      "p75_us": 30.626
+     },
+     "python": {
+      "median_us": 66.591,
+      "p25_us": 50.396,
+      "p75_us": 93.121
+     }
+    },
+    {
+     "algorithm": "ML-DSA-87",
+     "operation": "verify",
+     "liboqs": {
+      "median_us": 32.048,
+      "p25_us": 31.968,
+      "p75_us": 32.129
+     },
+     "fastpq": {
+      "median_us": 10.757,
+      "p25_us": 10.716,
+      "p75_us": 10.806
+     },
+     "python": {
+      "median_us": 34.132,
+      "p25_us": 34.021,
+      "p75_us": 34.241
+     }
+    }
+   ]
+  },
+  {
+   "generated_at": "2026-12-23T02:43:54+00:00",
+   "settings": {
+    "checks": 1000,
+    "calls": 10000,
+    "message_bytes": 256
+   },
+   "environment": {
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "cpu_count": 4,
+    "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "python": "3.12.16",
+    "liboqs": "0.16.0",
+    "liboqs_python": "0.16.0.2",
+    "cryptography": "51.0.1",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026",
+    "note": "GitHub Actions, ubuntu-24.04 runner",
+    "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "fastpq_commit": "a9d52cd52f439085d5bcb306a8c318cd258878e9",
+    "fastpq_target": "zen"
+   },
+   "rows": [
+    {
+     "algorithm": "ML-KEM-512",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 3.205,
+      "p25_us": 3.195,
+      "p75_us": 3.215
+     },
+     "fastpq": {
+      "median_us": 1.963,
+      "p25_us": 1.953,
+      "p75_us": 1.963
+     },
+     "python": {
+      "median_us": 5.569,
+      "p25_us": 5.549,
+      "p75_us": 5.598
+     }
+    },
+    {
+     "algorithm": "ML-KEM-512",
+     "operation": "encaps",
+     "liboqs": {
+      "median_us": 3.705,
+      "p25_us": 3.695,
+      "p75_us": 3.715
+     },
+     "fastpq": {
+      "median_us": 1.833,
+      "p25_us": 1.832,
+      "p75_us": 1.842
+     },
+     "python": {
+      "median_us": 6.61,
+      "p25_us": 6.59,
+      "p75_us": 6.64
+     }
+    },
+    {
+     "algorithm": "ML-KEM-512",
+     "operation": "decaps",
+     "liboqs": {
+      "median_us": 5.118,
+      "p25_us": 5.107,
+      "p75_us": 5.138
+     },
+     "fastpq": {
+      "median_us": 1.482,
+      "p25_us": 1.472,
+      "p75_us": 1.492
+     },
+     "python": {
+      "median_us": 6.61,
+      "p25_us": 6.59,
+      "p75_us": 6.63
+     }
+    },
+    {
+     "algorithm": "ML-KEM-768",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 5.618,
+      "p25_us": 5.548,
+      "p75_us": 5.659
+     },
+     "fastpq": {
+      "median_us": 2.674,
+      "p25_us": 2.644,
+      "p75_us": 2.704
+     },
+     "python": {
+      "median_us": 7.962,
+      "p25_us": 7.932,
+      "p75_us": 7.992
+     }
+    },
+    {
+     "algorithm": "ML-KEM-768",
+     "operation": "encaps",
+     "liboqs": {
+      "median_us": 5.868,
+      "p25_us": 5.848,
+      "p75_us": 5.889
+     },
+     "fastpq": {
+      "median_us": 2.313,
+      "p25_us": 2.303,
+      "p75_us": 2.323
+     },
+     "python": {
+      "median_us": 8.983,
+      "p25_us": 8.934,
+      "p75_us": 9.073
+     }
+    },
+    {
+     "algorithm": "ML-KEM-768",
+     "operation": "decaps",
+     "liboqs": {
+      "median_us": 8.042,
+      "p25_us": 8.022,
+      "p75_us": 8.052
+     },
+     "fastpq": {
+      "median_us": 2.163,
+      "p25_us": 2.154,
+      "p75_us": 2.164
+     },
+     "python": {
+      "median_us": 9.495,
+      "p25_us": 9.415,
+      "p75_us": 9.965
+     }
+    },
+    {
+     "algorithm": "ML-KEM-1024",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 7.681,
+      "p25_us": 7.571,
+      "p75_us": 7.972
+     },
+     "fastpq": {
+      "median_us": 3.625,
+      "p25_us": 3.585,
+      "p75_us": 3.705
+     },
+     "python": {
+      "median_us": 9.825,
+      "p25_us": 9.795,
+      "p75_us": 9.865
+     }
+    },
+    {
+     "algorithm": "ML-KEM-1024",
+     "operation": "encaps",
+     "liboqs": {
+      "median_us": 8.012,
+      "p25_us": 8.001,
+      "p75_us": 8.042
+     },
+     "fastpq": {
+      "median_us": 3.115,
+      "p25_us": 3.114,
+      "p75_us": 3.125
+     },
+     "python": {
+      "median_us": 11.066,
+      "p25_us": 11.037,
+      "p75_us": 11.097
+     }
+    },
+    {
+     "algorithm": "ML-KEM-1024",
+     "operation": "decaps",
+     "liboqs": {
+      "median_us": 10.656,
+      "p25_us": 10.626,
+      "p75_us": 10.706
+     },
+     "fastpq": {
+      "median_us": 2.934,
+      "p25_us": 2.915,
+      "p75_us": 2.945
+     },
+     "python": {
+      "median_us": 12.199,
+      "p25_us": 12.179,
+      "p75_us": 12.219
+     }
+    },
+    {
+     "algorithm": "ML-DSA-44",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 10.976,
+      "p25_us": 10.936,
+      "p75_us": 11.007
+     },
+     "fastpq": {
+      "median_us": 4.507,
+      "p25_us": 4.477,
+      "p75_us": 4.547
+     },
+     "python": {
+      "median_us": 13.4,
+      "p25_us": 13.36,
+      "p75_us": 13.45
+     }
+    },
+    {
+     "algorithm": "ML-DSA-44",
+     "operation": "sign",
+     "liboqs": {
+      "median_us": 32.418,
+      "p25_us": 23.825,
+      "p75_us": 50.796
+     },
+     "fastpq": {
+      "median_us": 11.668,
+      "p25_us": 9.183,
+      "p75_us": 17.967
+     },
+     "python": {
+      "median_us": 34.873,
+      "p25_us": 26.5,
+      "p75_us": 52.818
+     }
+    },
+    {
+     "algorithm": "ML-DSA-44",
+     "operation": "verify",
+     "liboqs": {
+      "median_us": 13.019,
+      "p25_us": 12.999,
+      "p75_us": 13.04
+     },
+     "fastpq": {
+      "median_us": 4.687,
+      "p25_us": 4.667,
+      "p75_us": 4.707
+     },
+     "python": {
+      "median_us": 14.892,
+      "p25_us": 14.853,
+      "p75_us": 14.943
+     }
+    },
+    {
+     "algorithm": "ML-DSA-65",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 19.519,
+      "p25_us": 19.439,
+      "p75_us": 19.83
+     },
+     "fastpq": {
+      "median_us": 6.79,
+      "p25_us": 6.73,
+      "p75_us": 6.88
+     },
+     "python": {
+      "median_us": 21.903,
+      "p25_us": 21.823,
+      "p75_us": 22.233
+     }
+    },
+    {
+     "algorithm": "ML-DSA-65",
+     "operation": "sign",
+     "liboqs": {
+      "median_us": 52.273,
+      "p25_us": 35.784,
+      "p75_us": 79.749
+     },
+     "fastpq": {
+      "median_us": 17.776,
+      "p25_us": 12.339,
+      "p75_us": 26.019
+     },
+     "python": {
+      "median_us": 54.813,
+      "p25_us": 38.322,
+      "p75_us": 83.18
+     }
+    },
+    {
+     "algorithm": "ML-DSA-65",
+     "operation": "verify",
+     "liboqs": {
+      "median_us": 21.682,
+      "p25_us": 21.603,
+      "p75_us": 21.752
+     },
+     "fastpq": {
+      "median_us": 6.86,
+      "p25_us": 6.821,
+      "p75_us": 6.9
+     },
+     "python": {
+      "median_us": 24.187,
+      "p25_us": 24.087,
+      "p75_us": 24.306
+     }
+    },
+    {
+     "algorithm": "ML-DSA-87",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 28.672,
+      "p25_us": 28.602,
+      "p75_us": 28.743
+     },
+     "fastpq": {
+      "median_us": 10.636,
+      "p25_us": 10.575,
+      "p75_us": 10.706
+     },
+     "python": {
+      "median_us": 31.307,
+      "p25_us": 31.217,
+      "p75_us": 31.387
+     }
+    },
+    {
+     "algorithm": "ML-DSA-87",
+     "operation": "sign",
+     "liboqs": {
+      "median_us": 60.56,
+      "p25_us": 44.486,
+      "p75_us": 85.087
+     },
+     "fastpq": {
+      "median_us": 21.692,
+      "p25_us": 14.632,
+      "p75_us": 28.973
+     },
+     "python": {
+      "median_us": 63.626,
+      "p25_us": 47.512,
+      "p75_us": 89.079
+     }
+    },
+    {
+     "algorithm": "ML-DSA-87",
+     "operation": "verify",
+     "liboqs": {
+      "median_us": 30.185,
+      "p25_us": 30.135,
+      "p75_us": 30.255
+     },
+     "fastpq": {
+      "median_us": 10.205,
+      "p25_us": 10.165,
+      "p75_us": 10.245
+     },
+     "python": {
+      "median_us": 32.218,
+      "p25_us": 32.168,
+      "p75_us": 32.679
+     }
+    }
+   ]
+  },
+  {
+   "generated_at": "2026-12-23T02:44:17+00:00",
+   "settings": {
+    "checks": 1000,
+    "calls": 10000,
+    "message_bytes": 256
+   },
+   "environment": {
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "cpu_count": 4,
+    "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "python": "3.12.16",
+    "liboqs": "0.16.0",
+    "liboqs_python": "0.16.0.2",
+    "cryptography": "51.0.1",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026",
+    "note": "GitHub Actions, ubuntu-24.04 runner",
+    "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "fastpq_commit": "a9d52cd52f439085d5bcb306a8c318cd258878e9",
+    "fastpq_target": "zen"
+   },
+   "rows": [
+    {
+     "algorithm": "ML-KEM-512",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 3.325,
+      "p25_us": 3.305,
+      "p75_us": 3.345
+     },
+     "fastpq": {
+      "median_us": 2.033,
+      "p25_us": 2.023,
+      "p75_us": 2.043
+     },
+     "python": {
+      "median_us": 5.949,
+      "p25_us": 5.928,
+      "p75_us": 5.989
+     }
+    },
+    {
+     "algorithm": "ML-KEM-512",
+     "operation": "encaps",
+     "liboqs": {
+      "median_us": 3.876,
+      "p25_us": 3.866,
+      "p75_us": 3.886
+     },
+     "fastpq": {
+      "median_us": 1.893,
+      "p25_us": 1.893,
+      "p75_us": 1.903
+     },
+     "python": {
+      "median_us": 7.0,
+      "p25_us": 6.98,
+      "p75_us": 7.021
+     }
+    },
+    {
+     "algorithm": "ML-KEM-512",
+     "operation": "decaps",
+     "liboqs": {
+      "median_us": 5.338,
+      "p25_us": 5.318,
+      "p75_us": 5.348
+     },
+     "fastpq": {
+      "median_us": 1.542,
+      "p25_us": 1.532,
+      "p75_us": 1.543
+     },
+     "python": {
+      "median_us": 6.99,
+      "p25_us": 6.961,
+      "p75_us": 7.02
+     }
+    },
+    {
+     "algorithm": "ML-KEM-768",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 5.738,
+      "p25_us": 5.709,
+      "p75_us": 5.768
+     },
+     "fastpq": {
+      "median_us": 2.654,
+      "p25_us": 2.644,
+      "p75_us": 2.664
+     },
+     "python": {
+      "median_us": 8.503,
+      "p25_us": 8.473,
+      "p75_us": 8.553
+     }
+    },
+    {
+     "algorithm": "ML-KEM-768",
+     "operation": "encaps",
+     "liboqs": {
+      "median_us": 6.219,
+      "p25_us": 6.189,
+      "p75_us": 6.259
+     },
+     "fastpq": {
+      "median_us": 2.353,
+      "p25_us": 2.334,
+      "p75_us": 2.364
+     },
+     "python": {
+      "median_us": 9.444,
+      "p25_us": 9.404,
+      "p75_us": 9.485
+     }
+    },
+    {
+     "algorithm": "ML-KEM-768",
+     "operation": "decaps",
+     "liboqs": {
+      "median_us": 8.262,
+      "p25_us": 8.182,
+      "p75_us": 8.343
+     },
+     "fastpq": {
+      "median_us": 2.214,
+      "p25_us": 2.193,
+      "p75_us": 2.234
+     },
+     "python": {
+      "median_us": 9.975,
+      "p25_us": 9.925,
+      "p75_us": 10.035
+     }
+    },
+    {
+     "algorithm": "ML-KEM-1024",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 7.711,
+      "p25_us": 7.662,
+      "p75_us": 7.752
+     },
+     "fastpq": {
+      "median_us": 3.515,
+      "p25_us": 3.495,
+      "p75_us": 3.535
+     },
+     "python": {
+      "median_us": 10.456,
+      "p25_us": 10.386,
+      "p75_us": 10.525
+     }
+    },
+    {
+     "algorithm": "ML-KEM-1024",
+     "operation": "encaps",
+     "liboqs": {
+      "median_us": 8.483,
+      "p25_us": 8.443,
+      "p75_us": 8.543
+     },
+     "fastpq": {
+      "median_us": 3.215,
+      "p25_us": 3.195,
+      "p75_us": 3.235
+     },
+     "python": {
+      "median_us": 11.688,
+      "p25_us": 11.637,
+      "p75_us": 11.728
+     }
+    },
+    {
+     "algorithm": "ML-KEM-1024",
+     "operation": "decaps",
+     "liboqs": {
+      "median_us": 11.367,
+      "p25_us": 11.307,
+      "p75_us": 11.457
+     },
+     "fastpq": {
+      "median_us": 3.035,
+      "p25_us": 3.024,
+      "p75_us": 3.064
+     },
+     "python": {
+      "median_us": 12.98,
+      "p25_us": 12.889,
+      "p75_us": 13.199
+     }
+    },
+    {
+     "algorithm": "ML-DSA-44",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 11.677,
+      "p25_us": 11.598,
+      "p75_us": 11.758
+     },
+     "fastpq": {
+      "median_us": 4.817,
+      "p25_us": 4.777,
+      "p75_us": 4.858
+     },
+     "python": {
+      "median_us": 14.412,
+      "p25_us": 14.332,
+      "p75_us": 14.502
+     }
+    },
+    {
+     "algorithm": "ML-DSA-44",
+     "operation": "sign",
+     "liboqs": {
+      "median_us": 34.011,
+      "p25_us": 25.128,
+      "p75_us": 53.46
+     },
+     "fastpq": {
+      "median_us": 12.308,
+      "p25_us": 9.725,
+      "p75_us": 19.048
+     },
+     "python": {
+      "median_us": 36.886,
+      "p25_us": 28.192,
+      "p75_us": 55.962
+     }
+    },
+    {
+     "algorithm": "ML-DSA-44",
+     "operation": "verify",
+     "liboqs": {
+      "median_us": 14.031,
+      "p25_us": 13.961,
+      "p75_us": 14.081
+     },
+     "fastpq": {
+      "median_us": 5.037,
+      "p25_us": 5.007,
+      "p75_us": 5.067
+     },
+     "python": {
+      "median_us": 16.134,
+      "p25_us": 16.084,
+      "p75_us": 16.204
+     }
+    },
+    {
+     "algorithm": "ML-DSA-65",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 20.742,
+      "p25_us": 20.671,
+      "p75_us": 20.821
+     },
+     "fastpq": {
+      "median_us": 7.301,
+      "p25_us": 7.251,
+      "p75_us": 7.361
+     },
+     "python": {
+      "median_us": 23.766,
+      "p25_us": 23.666,
+      "p75_us": 23.876
+     }
+    },
+    {
+     "algorithm": "ML-DSA-65",
+     "operation": "sign",
+     "liboqs": {
+      "median_us": 54.932,
+      "p25_us": 37.516,
+      "p75_us": 83.586
+     },
+     "fastpq": {
+      "median_us": 18.858,
+      "p25_us": 13.08,
+      "p75_us": 27.502
+     },
+     "python": {
+      "median_us": 58.218,
+      "p25_us": 40.964,
+      "p75_us": 87.719
+     }
+    },
+    {
+     "algorithm": "ML-DSA-65",
+     "operation": "verify",
+     "liboqs": {
+      "median_us": 22.323,
+      "p25_us": 22.174,
+      "p75_us": 22.754
+     },
+     "fastpq": {
+      "median_us": 7.381,
+      "p25_us": 7.321,
+      "p75_us": 7.511
+     },
+     "python": {
+      "median_us": 24.196,
+      "p25_us": 24.096,
+      "p75_us": 24.286
+     }
+    },
+    {
+     "algorithm": "ML-DSA-87",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 30.797,
+      "p25_us": 30.676,
+      "p75_us": 30.926
+     },
+     "fastpq": {
+      "median_us": 11.437,
+      "p25_us": 11.367,
+      "p75_us": 11.507
+     },
+     "python": {
+      "median_us": 33.651,
+      "p25_us": 33.47,
+      "p75_us": 33.871
+     }
+    },
+    {
+     "algorithm": "ML-DSA-87",
+     "operation": "sign",
+     "liboqs": {
+      "median_us": 65.088,
+      "p25_us": 48.432,
+      "p75_us": 91.447
+     },
+     "fastpq": {
+      "median_us": 23.285,
+      "p25_us": 17.907,
+      "p75_us": 31.167
+     },
+     "python": {
+      "median_us": 69.915,
+      "p25_us": 53.385,
+      "p75_us": 98.108
+     }
+    },
+    {
+     "algorithm": "ML-DSA-87",
+     "operation": "verify",
+     "liboqs": {
+      "median_us": 32.408,
+      "p25_us": 32.298,
+      "p75_us": 32.499
+     },
+     "fastpq": {
+      "median_us": 10.926,
+      "p25_us": 10.876,
+      "p75_us": 10.967
+     },
+     "python": {
+      "median_us": 34.642,
+      "p25_us": 34.342,
+      "p75_us": 35.213
+     }
+    }
+   ]
+  },
+  {
    "generated_at": "2026-12-23T02:27:12+00:00",
    "settings": {
     "checks": 1000,
@@ -1460,6 +2558,1470 @@
       "median_us": 51.185,
       "p25_us": 50.816,
       "p75_us": 51.616
+     }
+    }
+   ]
+  },
+  {
+   "generated_at": "2026-12-23T02:32:50+00:00",
+   "settings": {
+    "checks": 1000,
+    "calls": 10000,
+    "message_bytes": 256
+   },
+   "environment": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cpu_count": 4,
+    "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "python": "3.12.16",
+    "liboqs": "0.16.0",
+    "liboqs_python": "0.16.0.2",
+    "cryptography": "51.0.1",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026",
+    "note": "GitHub Actions, ubuntu-24.04 runner",
+    "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "fastpq_commit": "a9d52cd52f439085d5bcb306a8c318cd258878e9",
+    "fastpq_target": "zen"
+   },
+   "rows": [
+    {
+     "algorithm": "ML-KEM-512",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 3.926,
+      "p25_us": 3.915,
+      "p75_us": 3.936
+     },
+     "fastpq": {
+      "median_us": 2.915,
+      "p25_us": 2.914,
+      "p75_us": 2.925
+     },
+     "python": {
+      "median_us": 7.441,
+      "p25_us": 7.411,
+      "p75_us": 7.481
+     }
+    },
+    {
+     "algorithm": "ML-KEM-512",
+     "operation": "encaps",
+     "liboqs": {
+      "median_us": 4.557,
+      "p25_us": 4.547,
+      "p75_us": 4.577
+     },
+     "fastpq": {
+      "median_us": 2.454,
+      "p25_us": 2.444,
+      "p75_us": 2.464
+     },
+     "python": {
+      "median_us": 8.853,
+      "p25_us": 8.813,
+      "p75_us": 8.893
+     }
+    },
+    {
+     "algorithm": "ML-KEM-512",
+     "operation": "decaps",
+     "liboqs": {
+      "median_us": 6.199,
+      "p25_us": 6.179,
+      "p75_us": 6.21
+     },
+     "fastpq": {
+      "median_us": 2.694,
+      "p25_us": 2.684,
+      "p75_us": 2.704
+     },
+     "python": {
+      "median_us": 8.423,
+      "p25_us": 8.392,
+      "p75_us": 8.463
+     }
+    },
+    {
+     "algorithm": "ML-KEM-768",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 6.79,
+      "p25_us": 6.77,
+      "p75_us": 6.81
+     },
+     "fastpq": {
+      "median_us": 3.956,
+      "p25_us": 3.946,
+      "p75_us": 3.966
+     },
+     "python": {
+      "median_us": 10.445,
+      "p25_us": 10.405,
+      "p75_us": 10.496
+     }
+    },
+    {
+     "algorithm": "ML-KEM-768",
+     "operation": "encaps",
+     "liboqs": {
+      "median_us": 7.231,
+      "p25_us": 7.211,
+      "p75_us": 7.25
+     },
+     "fastpq": {
+      "median_us": 3.335,
+      "p25_us": 3.325,
+      "p75_us": 3.355
+     },
+     "python": {
+      "median_us": 11.748,
+      "p25_us": 11.707,
+      "p75_us": 11.807
+     }
+    },
+    {
+     "algorithm": "ML-KEM-768",
+     "operation": "decaps",
+     "liboqs": {
+      "median_us": 9.644,
+      "p25_us": 9.624,
+      "p75_us": 9.655
+     },
+     "fastpq": {
+      "median_us": 4.066,
+      "p25_us": 4.046,
+      "p75_us": 4.086
+     },
+     "python": {
+      "median_us": 12.005,
+      "p25_us": 11.956,
+      "p75_us": 12.056
+     }
+    },
+    {
+     "algorithm": "ML-KEM-1024",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 9.284,
+      "p25_us": 9.263,
+      "p75_us": 9.334
+     },
+     "fastpq": {
+      "median_us": 5.708,
+      "p25_us": 5.689,
+      "p75_us": 5.719
+     },
+     "python": {
+      "median_us": 12.908,
+      "p25_us": 12.857,
+      "p75_us": 12.998
+     }
+    },
+    {
+     "algorithm": "ML-KEM-1024",
+     "operation": "encaps",
+     "liboqs": {
+      "median_us": 9.995,
+      "p25_us": 9.975,
+      "p75_us": 10.024
+     },
+     "fastpq": {
+      "median_us": 4.917,
+      "p25_us": 4.907,
+      "p75_us": 4.937
+     },
+     "python": {
+      "median_us": 14.501,
+      "p25_us": 14.46,
+      "p75_us": 14.56
+     }
+    },
+    {
+     "algorithm": "ML-KEM-1024",
+     "operation": "decaps",
+     "liboqs": {
+      "median_us": 13.27,
+      "p25_us": 13.25,
+      "p75_us": 13.3
+     },
+     "fastpq": {
+      "median_us": 5.889,
+      "p25_us": 5.859,
+      "p75_us": 5.938
+     },
+     "python": {
+      "median_us": 15.603,
+      "p25_us": 15.523,
+      "p75_us": 15.753
+     }
+    },
+    {
+     "algorithm": "ML-DSA-44",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 13.861,
+      "p25_us": 13.82,
+      "p75_us": 13.901
+     },
+     "fastpq": {
+      "median_us": 8.272,
+      "p25_us": 8.232,
+      "p75_us": 8.322
+     },
+     "python": {
+      "median_us": 17.966,
+      "p25_us": 17.876,
+      "p75_us": 18.057
+     }
+    },
+    {
+     "algorithm": "ML-DSA-44",
+     "operation": "sign",
+     "liboqs": {
+      "median_us": 40.194,
+      "p25_us": 29.714,
+      "p75_us": 63.244
+     },
+     "fastpq": {
+      "median_us": 18.858,
+      "p25_us": 15.063,
+      "p75_us": 28.693
+     },
+     "python": {
+      "median_us": 45.006,
+      "p25_us": 34.361,
+      "p75_us": 68.651
+     }
+    },
+    {
+     "algorithm": "ML-DSA-44",
+     "operation": "verify",
+     "liboqs": {
+      "median_us": 15.904,
+      "p25_us": 15.883,
+      "p75_us": 15.943
+     },
+     "fastpq": {
+      "median_us": 8.462,
+      "p25_us": 8.433,
+      "p75_us": 8.483
+     },
+     "python": {
+      "median_us": 18.808,
+      "p25_us": 18.748,
+      "p75_us": 18.888
+     }
+    },
+    {
+     "algorithm": "ML-DSA-65",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 24.316,
+      "p25_us": 24.266,
+      "p75_us": 24.386
+     },
+     "fastpq": {
+      "median_us": 13.35,
+      "p25_us": 13.289,
+      "p75_us": 13.42
+     },
+     "python": {
+      "median_us": 28.442,
+      "p25_us": 28.352,
+      "p75_us": 28.552
+     }
+    },
+    {
+     "algorithm": "ML-DSA-65",
+     "operation": "sign",
+     "liboqs": {
+      "median_us": 64.06,
+      "p25_us": 43.845,
+      "p75_us": 97.184
+     },
+     "fastpq": {
+      "median_us": 30.556,
+      "p25_us": 21.913,
+      "p75_us": 43.665
+     },
+     "python": {
+      "median_us": 69.458,
+      "p25_us": 48.565,
+      "p75_us": 103.02
+     }
+    },
+    {
+     "algorithm": "ML-DSA-65",
+     "operation": "verify",
+     "liboqs": {
+      "median_us": 26.319,
+      "p25_us": 26.229,
+      "p75_us": 26.41
+     },
+     "fastpq": {
+      "median_us": 13.45,
+      "p25_us": 13.41,
+      "p75_us": 13.49
+     },
+     "python": {
+      "median_us": 28.942,
+      "p25_us": 28.822,
+      "p75_us": 29.063
+     }
+    },
+    {
+     "algorithm": "ML-DSA-87",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 36.504,
+      "p25_us": 36.414,
+      "p75_us": 36.585
+     },
+     "fastpq": {
+      "median_us": 22.374,
+      "p25_us": 22.293,
+      "p75_us": 22.474
+     },
+     "python": {
+      "median_us": 40.721,
+      "p25_us": 40.6,
+      "p75_us": 40.871
+     }
+    },
+    {
+     "algorithm": "ML-DSA-87",
+     "operation": "sign",
+     "liboqs": {
+      "median_us": 75.832,
+      "p25_us": 57.596,
+      "p75_us": 106.728
+     },
+     "fastpq": {
+      "median_us": 40.17,
+      "p25_us": 33.67,
+      "p75_us": 52.488
+     },
+     "python": {
+      "median_us": 81.231,
+      "p25_us": 63.814,
+      "p75_us": 113.308
+     }
+    },
+    {
+     "algorithm": "ML-DSA-87",
+     "operation": "verify",
+     "liboqs": {
+      "median_us": 37.165,
+      "p25_us": 37.105,
+      "p75_us": 37.235
+     },
+     "fastpq": {
+      "median_us": 21.822,
+      "p25_us": 21.763,
+      "p75_us": 21.882
+     },
+     "python": {
+      "median_us": 40.309,
+      "p25_us": 40.219,
+      "p75_us": 40.43
+     }
+    }
+   ]
+  },
+  {
+   "generated_at": "2026-12-23T02:45:09+00:00",
+   "settings": {
+    "checks": 1000,
+    "calls": 10000,
+    "message_bytes": 256
+   },
+   "environment": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cpu_count": 4,
+    "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "python": "3.12.16",
+    "liboqs": "0.16.0",
+    "liboqs_python": "0.16.0.2",
+    "cryptography": "51.0.1",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026",
+    "note": "GitHub Actions, ubuntu-24.04 runner",
+    "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "fastpq_commit": "a9d52cd52f439085d5bcb306a8c318cd258878e9",
+    "fastpq_target": "zen"
+   },
+   "rows": [
+    {
+     "algorithm": "ML-KEM-512",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 3.925,
+      "p25_us": 3.906,
+      "p75_us": 3.936
+     },
+     "fastpq": {
+      "median_us": 2.924,
+      "p25_us": 2.915,
+      "p75_us": 2.934
+     },
+     "python": {
+      "median_us": 7.361,
+      "p25_us": 7.34,
+      "p75_us": 7.401
+     }
+    },
+    {
+     "algorithm": "ML-KEM-512",
+     "operation": "encaps",
+     "liboqs": {
+      "median_us": 4.557,
+      "p25_us": 4.547,
+      "p75_us": 4.577
+     },
+     "fastpq": {
+      "median_us": 2.424,
+      "p25_us": 2.414,
+      "p75_us": 2.433
+     },
+     "python": {
+      "median_us": 8.713,
+      "p25_us": 8.683,
+      "p75_us": 8.753
+     }
+    },
+    {
+     "algorithm": "ML-KEM-512",
+     "operation": "decaps",
+     "liboqs": {
+      "median_us": 6.22,
+      "p25_us": 6.209,
+      "p75_us": 6.239
+     },
+     "fastpq": {
+      "median_us": 2.674,
+      "p25_us": 2.664,
+      "p75_us": 2.684
+     },
+     "python": {
+      "median_us": 8.393,
+      "p25_us": 8.372,
+      "p75_us": 8.423
+     }
+    },
+    {
+     "algorithm": "ML-KEM-768",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 6.79,
+      "p25_us": 6.77,
+      "p75_us": 6.811
+     },
+     "fastpq": {
+      "median_us": 3.946,
+      "p25_us": 3.936,
+      "p75_us": 3.956
+     },
+     "python": {
+      "median_us": 10.316,
+      "p25_us": 10.285,
+      "p75_us": 10.375
+     }
+    },
+    {
+     "algorithm": "ML-KEM-768",
+     "operation": "encaps",
+     "liboqs": {
+      "median_us": 7.241,
+      "p25_us": 7.23,
+      "p75_us": 7.261
+     },
+     "fastpq": {
+      "median_us": 3.194,
+      "p25_us": 3.175,
+      "p75_us": 3.204
+     },
+     "python": {
+      "median_us": 11.618,
+      "p25_us": 11.568,
+      "p75_us": 11.678
+     }
+    },
+    {
+     "algorithm": "ML-KEM-768",
+     "operation": "decaps",
+     "liboqs": {
+      "median_us": 9.644,
+      "p25_us": 9.634,
+      "p75_us": 9.664
+     },
+     "fastpq": {
+      "median_us": 3.986,
+      "p25_us": 3.966,
+      "p75_us": 3.996
+     },
+     "python": {
+      "median_us": 11.927,
+      "p25_us": 11.887,
+      "p75_us": 11.968
+     }
+    },
+    {
+     "algorithm": "ML-KEM-1024",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 9.314,
+      "p25_us": 9.274,
+      "p75_us": 9.364
+     },
+     "fastpq": {
+      "median_us": 5.659,
+      "p25_us": 5.649,
+      "p75_us": 5.678
+     },
+     "python": {
+      "median_us": 12.759,
+      "p25_us": 12.699,
+      "p75_us": 12.959
+     }
+    },
+    {
+     "algorithm": "ML-KEM-1024",
+     "operation": "encaps",
+     "liboqs": {
+      "median_us": 10.005,
+      "p25_us": 9.994,
+      "p75_us": 10.035
+     },
+     "fastpq": {
+      "median_us": 4.868,
+      "p25_us": 4.857,
+      "p75_us": 4.887
+     },
+     "python": {
+      "median_us": 14.391,
+      "p25_us": 14.331,
+      "p75_us": 14.482
+     }
+    },
+    {
+     "algorithm": "ML-KEM-1024",
+     "operation": "decaps",
+     "liboqs": {
+      "median_us": 13.21,
+      "p25_us": 13.179,
+      "p75_us": 13.25
+     },
+     "fastpq": {
+      "median_us": 5.768,
+      "p25_us": 5.748,
+      "p75_us": 5.788
+     },
+     "python": {
+      "median_us": 15.593,
+      "p25_us": 15.482,
+      "p75_us": 15.663
+     }
+    },
+    {
+     "algorithm": "ML-DSA-44",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 13.871,
+      "p25_us": 13.831,
+      "p75_us": 13.921
+     },
+     "fastpq": {
+      "median_us": 8.292,
+      "p25_us": 8.243,
+      "p75_us": 8.342
+     },
+     "python": {
+      "median_us": 17.886,
+      "p25_us": 17.796,
+      "p75_us": 17.977
+     }
+    },
+    {
+     "algorithm": "ML-DSA-44",
+     "operation": "sign",
+     "liboqs": {
+      "median_us": 40.23,
+      "p25_us": 29.755,
+      "p75_us": 63.254
+     },
+     "fastpq": {
+      "median_us": 18.858,
+      "p25_us": 15.093,
+      "p75_us": 28.653
+     },
+     "python": {
+      "median_us": 44.475,
+      "p25_us": 34.11,
+      "p75_us": 67.299
+     }
+    },
+    {
+     "algorithm": "ML-DSA-44",
+     "operation": "verify",
+     "liboqs": {
+      "median_us": 15.834,
+      "p25_us": 15.804,
+      "p75_us": 15.864
+     },
+     "fastpq": {
+      "median_us": 8.503,
+      "p25_us": 8.473,
+      "p75_us": 8.533
+     },
+     "python": {
+      "median_us": 18.618,
+      "p25_us": 18.528,
+      "p75_us": 18.708
+     }
+    },
+    {
+     "algorithm": "ML-DSA-65",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 24.316,
+      "p25_us": 24.256,
+      "p75_us": 24.376
+     },
+     "fastpq": {
+      "median_us": 13.45,
+      "p25_us": 13.39,
+      "p75_us": 13.511
+     },
+     "python": {
+      "median_us": 28.432,
+      "p25_us": 28.342,
+      "p75_us": 28.542
+     }
+    },
+    {
+     "algorithm": "ML-DSA-65",
+     "operation": "sign",
+     "liboqs": {
+      "median_us": 63.925,
+      "p25_us": 43.735,
+      "p75_us": 97.075
+     },
+     "fastpq": {
+      "median_us": 30.485,
+      "p25_us": 21.873,
+      "p75_us": 43.435
+     },
+     "python": {
+      "median_us": 69.333,
+      "p25_us": 48.507,
+      "p75_us": 103.042
+     }
+    },
+    {
+     "algorithm": "ML-DSA-65",
+     "operation": "verify",
+     "liboqs": {
+      "median_us": 25.789,
+      "p25_us": 25.738,
+      "p75_us": 25.848
+     },
+     "fastpq": {
+      "median_us": 13.55,
+      "p25_us": 13.49,
+      "p75_us": 13.611
+     },
+     "python": {
+      "median_us": 28.402,
+      "p25_us": 28.322,
+      "p75_us": 28.512
+     }
+    },
+    {
+     "algorithm": "ML-DSA-87",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 36.455,
+      "p25_us": 36.364,
+      "p75_us": 36.544
+     },
+     "fastpq": {
+      "median_us": 22.354,
+      "p25_us": 22.273,
+      "p75_us": 22.453
+     },
+     "python": {
+      "median_us": 40.64,
+      "p25_us": 40.519,
+      "p75_us": 40.78
+     }
+    },
+    {
+     "algorithm": "ML-DSA-87",
+     "operation": "sign",
+     "liboqs": {
+      "median_us": 75.803,
+      "p25_us": 56.214,
+      "p75_us": 106.238
+     },
+     "fastpq": {
+      "median_us": 40.084,
+      "p25_us": 33.48,
+      "p75_us": 52.248
+     },
+     "python": {
+      "median_us": 80.919,
+      "p25_us": 63.681,
+      "p75_us": 111.925
+     }
+    },
+    {
+     "algorithm": "ML-DSA-87",
+     "operation": "verify",
+     "liboqs": {
+      "median_us": 37.155,
+      "p25_us": 37.095,
+      "p75_us": 37.215
+     },
+     "fastpq": {
+      "median_us": 21.793,
+      "p25_us": 21.732,
+      "p75_us": 21.892
+     },
+     "python": {
+      "median_us": 40.109,
+      "p25_us": 40.019,
+      "p75_us": 40.24
+     }
+    }
+   ]
+  },
+  {
+   "generated_at": "2026-12-23T02:45:16+00:00",
+   "settings": {
+    "checks": 1000,
+    "calls": 10000,
+    "message_bytes": 256
+   },
+   "environment": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cpu_count": 4,
+    "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "python": "3.12.16",
+    "liboqs": "0.16.0",
+    "liboqs_python": "0.16.0.2",
+    "cryptography": "51.0.1",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026",
+    "note": "GitHub Actions, ubuntu-24.04 runner",
+    "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "fastpq_commit": "a9d52cd52f439085d5bcb306a8c318cd258878e9",
+    "fastpq_target": "zen"
+   },
+   "rows": [
+    {
+     "algorithm": "ML-KEM-512",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 3.926,
+      "p25_us": 3.906,
+      "p75_us": 3.936
+     },
+     "fastpq": {
+      "median_us": 2.944,
+      "p25_us": 2.925,
+      "p75_us": 2.954
+     },
+     "python": {
+      "median_us": 7.351,
+      "p25_us": 7.321,
+      "p75_us": 7.401
+     }
+    },
+    {
+     "algorithm": "ML-KEM-512",
+     "operation": "encaps",
+     "liboqs": {
+      "median_us": 4.557,
+      "p25_us": 4.547,
+      "p75_us": 4.577
+     },
+     "fastpq": {
+      "median_us": 2.443,
+      "p25_us": 2.434,
+      "p75_us": 2.444
+     },
+     "python": {
+      "median_us": 8.703,
+      "p25_us": 8.663,
+      "p75_us": 8.753
+     }
+    },
+    {
+     "algorithm": "ML-KEM-512",
+     "operation": "decaps",
+     "liboqs": {
+      "median_us": 6.2,
+      "p25_us": 6.189,
+      "p75_us": 6.219
+     },
+     "fastpq": {
+      "median_us": 2.664,
+      "p25_us": 2.654,
+      "p75_us": 2.674
+     },
+     "python": {
+      "median_us": 8.392,
+      "p25_us": 8.362,
+      "p75_us": 8.432
+     }
+    },
+    {
+     "algorithm": "ML-KEM-768",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 6.801,
+      "p25_us": 6.78,
+      "p75_us": 6.83
+     },
+     "fastpq": {
+      "median_us": 3.936,
+      "p25_us": 3.926,
+      "p75_us": 3.956
+     },
+     "python": {
+      "median_us": 10.325,
+      "p25_us": 10.285,
+      "p75_us": 10.395
+     }
+    },
+    {
+     "algorithm": "ML-KEM-768",
+     "operation": "encaps",
+     "liboqs": {
+      "median_us": 7.241,
+      "p25_us": 7.221,
+      "p75_us": 7.26
+     },
+     "fastpq": {
+      "median_us": 3.205,
+      "p25_us": 3.195,
+      "p75_us": 3.215
+     },
+     "python": {
+      "median_us": 11.637,
+      "p25_us": 11.577,
+      "p75_us": 11.788
+     }
+    },
+    {
+     "algorithm": "ML-KEM-768",
+     "operation": "decaps",
+     "liboqs": {
+      "median_us": 9.645,
+      "p25_us": 9.634,
+      "p75_us": 9.674
+     },
+     "fastpq": {
+      "median_us": 4.016,
+      "p25_us": 4.006,
+      "p75_us": 4.036
+     },
+     "python": {
+      "median_us": 11.928,
+      "p25_us": 11.887,
+      "p75_us": 11.997
+     }
+    },
+    {
+     "algorithm": "ML-KEM-1024",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 9.284,
+      "p25_us": 9.254,
+      "p75_us": 9.324
+     },
+     "fastpq": {
+      "median_us": 5.708,
+      "p25_us": 5.698,
+      "p75_us": 5.738
+     },
+     "python": {
+      "median_us": 12.799,
+      "p25_us": 12.748,
+      "p75_us": 12.929
+     }
+    },
+    {
+     "algorithm": "ML-KEM-1024",
+     "operation": "encaps",
+     "liboqs": {
+      "median_us": 10.035,
+      "p25_us": 10.005,
+      "p75_us": 10.075
+     },
+     "fastpq": {
+      "median_us": 4.877,
+      "p25_us": 4.857,
+      "p75_us": 4.897
+     },
+     "python": {
+      "median_us": 14.552,
+      "p25_us": 14.501,
+      "p75_us": 14.671
+     }
+    },
+    {
+     "algorithm": "ML-KEM-1024",
+     "operation": "decaps",
+     "liboqs": {
+      "median_us": 13.3,
+      "p25_us": 13.269,
+      "p75_us": 13.35
+     },
+     "fastpq": {
+      "median_us": 5.819,
+      "p25_us": 5.799,
+      "p75_us": 5.848
+     },
+     "python": {
+      "median_us": 15.963,
+      "p25_us": 15.904,
+      "p75_us": 16.034
+     }
+    },
+    {
+     "algorithm": "ML-DSA-44",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 13.891,
+      "p25_us": 13.85,
+      "p75_us": 13.941
+     },
+     "fastpq": {
+      "median_us": 8.322,
+      "p25_us": 8.272,
+      "p75_us": 8.372
+     },
+     "python": {
+      "median_us": 17.912,
+      "p25_us": 17.807,
+      "p75_us": 18.077
+     }
+    },
+    {
+     "algorithm": "ML-DSA-44",
+     "operation": "sign",
+     "liboqs": {
+      "median_us": 40.344,
+      "p25_us": 29.915,
+      "p75_us": 63.454
+     },
+     "fastpq": {
+      "median_us": 18.908,
+      "p25_us": 15.122,
+      "p75_us": 28.762
+     },
+     "python": {
+      "median_us": 45.062,
+      "p25_us": 34.261,
+      "p75_us": 68.098
+     }
+    },
+    {
+     "algorithm": "ML-DSA-44",
+     "operation": "verify",
+     "liboqs": {
+      "median_us": 15.853,
+      "p25_us": 15.823,
+      "p75_us": 15.893
+     },
+     "fastpq": {
+      "median_us": 8.543,
+      "p25_us": 8.503,
+      "p75_us": 8.593
+     },
+     "python": {
+      "median_us": 18.878,
+      "p25_us": 18.798,
+      "p75_us": 18.968
+     }
+    },
+    {
+     "algorithm": "ML-DSA-65",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 24.326,
+      "p25_us": 24.266,
+      "p75_us": 24.396
+     },
+     "fastpq": {
+      "median_us": 13.35,
+      "p25_us": 13.27,
+      "p75_us": 13.44
+     },
+     "python": {
+      "median_us": 28.502,
+      "p25_us": 28.412,
+      "p75_us": 28.622
+     }
+    },
+    {
+     "algorithm": "ML-DSA-65",
+     "operation": "sign",
+     "liboqs": {
+      "median_us": 64.281,
+      "p25_us": 43.965,
+      "p75_us": 97.664
+     },
+     "fastpq": {
+      "median_us": 30.475,
+      "p25_us": 21.872,
+      "p75_us": 43.564
+     },
+     "python": {
+      "median_us": 68.591,
+      "p25_us": 48.722,
+      "p75_us": 102.541
+     }
+    },
+    {
+     "algorithm": "ML-DSA-65",
+     "operation": "verify",
+     "liboqs": {
+      "median_us": 26.269,
+      "p25_us": 26.179,
+      "p75_us": 26.399
+     },
+     "fastpq": {
+      "median_us": 13.4,
+      "p25_us": 13.359,
+      "p75_us": 13.46
+     },
+     "python": {
+      "median_us": 28.392,
+      "p25_us": 28.302,
+      "p75_us": 28.532
+     }
+    },
+    {
+     "algorithm": "ML-DSA-87",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 36.504,
+      "p25_us": 36.404,
+      "p75_us": 36.614
+     },
+     "fastpq": {
+      "median_us": 22.353,
+      "p25_us": 22.263,
+      "p75_us": 22.443
+     },
+     "python": {
+      "median_us": 40.74,
+      "p25_us": 40.56,
+      "p75_us": 41.171
+     }
+    },
+    {
+     "algorithm": "ML-DSA-87",
+     "operation": "sign",
+     "liboqs": {
+      "median_us": 76.143,
+      "p25_us": 57.255,
+      "p75_us": 106.758
+     },
+     "fastpq": {
+      "median_us": 40.279,
+      "p25_us": 33.67,
+      "p75_us": 52.528
+     },
+     "python": {
+      "median_us": 80.529,
+      "p25_us": 61.651,
+      "p75_us": 112.081
+     }
+    },
+    {
+     "algorithm": "ML-DSA-87",
+     "operation": "verify",
+     "liboqs": {
+      "median_us": 37.145,
+      "p25_us": 37.085,
+      "p75_us": 37.235
+     },
+     "fastpq": {
+      "median_us": 21.812,
+      "p25_us": 21.753,
+      "p75_us": 21.903
+     },
+     "python": {
+      "median_us": 40.1,
+      "p25_us": 40.009,
+      "p75_us": 40.29
+     }
+    }
+   ]
+  },
+  {
+   "generated_at": "2026-12-23T02:33:03+00:00",
+   "settings": {
+    "checks": 1000,
+    "calls": 10000,
+    "message_bytes": 256
+   },
+   "environment": {
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cpu_count": 4,
+    "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "python": "3.12.16",
+    "liboqs": "0.16.0",
+    "liboqs_python": "0.16.0.2",
+    "cryptography": "51.0.1",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026",
+    "note": "GitHub Actions, ubuntu-24.04 runner",
+    "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "fastpq_commit": "a9d52cd52f439085d5bcb306a8c318cd258878e9",
+    "fastpq_target": "avx512y"
+   },
+   "rows": [
+    {
+     "algorithm": "ML-KEM-512",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 4.66,
+      "p25_us": 4.52,
+      "p75_us": 4.862
+     },
+     "fastpq": {
+      "median_us": 3.751,
+      "p25_us": 3.728,
+      "p75_us": 3.858
+     },
+     "python": {
+      "median_us": 8.19,
+      "p25_us": 7.985,
+      "p75_us": 8.411
+     }
+    },
+    {
+     "algorithm": "ML-KEM-512",
+     "operation": "encaps",
+     "liboqs": {
+      "median_us": 5.513,
+      "p25_us": 5.395,
+      "p75_us": 5.745
+     },
+     "fastpq": {
+      "median_us": 3.09,
+      "p25_us": 3.071,
+      "p75_us": 3.164
+     },
+     "python": {
+      "median_us": 9.99,
+      "p25_us": 9.736,
+      "p75_us": 10.21
+     }
+    },
+    {
+     "algorithm": "ML-KEM-512",
+     "operation": "decaps",
+     "liboqs": {
+      "median_us": 7.54,
+      "p25_us": 7.318,
+      "p75_us": 7.798
+     },
+     "fastpq": {
+      "median_us": 3.218,
+      "p25_us": 3.139,
+      "p75_us": 3.247
+     },
+     "python": {
+      "median_us": 9.977,
+      "p25_us": 9.787,
+      "p75_us": 10.274
+     }
+    },
+    {
+     "algorithm": "ML-KEM-768",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 8.085,
+      "p25_us": 8.005,
+      "p75_us": 8.375
+     },
+     "fastpq": {
+      "median_us": 4.997,
+      "p25_us": 4.975,
+      "p75_us": 5.021
+     },
+     "python": {
+      "median_us": 11.814,
+      "p25_us": 11.607,
+      "p75_us": 12.087
+     }
+    },
+    {
+     "algorithm": "ML-KEM-768",
+     "operation": "encaps",
+     "liboqs": {
+      "median_us": 8.75,
+      "p25_us": 8.526,
+      "p75_us": 9.015
+     },
+     "fastpq": {
+      "median_us": 4.32,
+      "p25_us": 4.213,
+      "p75_us": 4.359
+     },
+     "python": {
+      "median_us": 13.503,
+      "p25_us": 13.241,
+      "p75_us": 13.842
+     }
+    },
+    {
+     "algorithm": "ML-KEM-768",
+     "operation": "decaps",
+     "liboqs": {
+      "median_us": 11.587,
+      "p25_us": 11.529,
+      "p75_us": 12.197
+     },
+     "fastpq": {
+      "median_us": 5.261,
+      "p25_us": 5.15,
+      "p75_us": 5.292
+     },
+     "python": {
+      "median_us": 14.071,
+      "p25_us": 13.693,
+      "p75_us": 14.543
+     }
+    },
+    {
+     "algorithm": "ML-KEM-1024",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 10.903,
+      "p25_us": 10.6,
+      "p75_us": 11.253
+     },
+     "fastpq": {
+      "median_us": 7.064,
+      "p25_us": 6.852,
+      "p75_us": 7.1
+     },
+     "python": {
+      "median_us": 14.586,
+      "p25_us": 14.331,
+      "p75_us": 14.943
+     }
+    },
+    {
+     "algorithm": "ML-KEM-1024",
+     "operation": "encaps",
+     "liboqs": {
+      "median_us": 12.078,
+      "p25_us": 11.984,
+      "p75_us": 12.437
+     },
+     "fastpq": {
+      "median_us": 6.395,
+      "p25_us": 6.25,
+      "p75_us": 6.428
+     },
+     "python": {
+      "median_us": 16.714,
+      "p25_us": 16.363,
+      "p75_us": 17.011
+     }
+    },
+    {
+     "algorithm": "ML-KEM-1024",
+     "operation": "decaps",
+     "liboqs": {
+      "median_us": 16.022,
+      "p25_us": 15.821,
+      "p75_us": 16.472
+     },
+     "fastpq": {
+      "median_us": 7.731,
+      "p25_us": 7.665,
+      "p75_us": 7.774
+     },
+     "python": {
+      "median_us": 18.302,
+      "p25_us": 17.818,
+      "p75_us": 18.553
+     }
+    },
+    {
+     "algorithm": "ML-DSA-44",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 16.503,
+      "p25_us": 16.272,
+      "p75_us": 16.858
+     },
+     "fastpq": {
+      "median_us": 11.31,
+      "p25_us": 11.028,
+      "p75_us": 11.489
+     },
+     "python": {
+      "median_us": 20.238,
+      "p25_us": 19.799,
+      "p75_us": 20.726
+     }
+    },
+    {
+     "algorithm": "ML-DSA-44",
+     "operation": "sign",
+     "liboqs": {
+      "median_us": 50.426,
+      "p25_us": 36.657,
+      "p75_us": 78.598
+     },
+     "fastpq": {
+      "median_us": 27.678,
+      "p25_us": 20.987,
+      "p75_us": 41.693
+     },
+     "python": {
+      "median_us": 56.007,
+      "p25_us": 41.669,
+      "p75_us": 84.41
+     }
+    },
+    {
+     "algorithm": "ML-DSA-44",
+     "operation": "verify",
+     "liboqs": {
+      "median_us": 18.838,
+      "p25_us": 18.362,
+      "p75_us": 19.324
+     },
+     "fastpq": {
+      "median_us": 12.474,
+      "p25_us": 12.225,
+      "p75_us": 12.556
+     },
+     "python": {
+      "median_us": 21.877,
+      "p25_us": 21.388,
+      "p75_us": 22.342
+     }
+    },
+    {
+     "algorithm": "ML-DSA-65",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 28.55,
+      "p25_us": 27.931,
+      "p75_us": 29.08
+     },
+     "fastpq": {
+      "median_us": 18.265,
+      "p25_us": 17.793,
+      "p75_us": 18.593
+     },
+     "python": {
+      "median_us": 32.583,
+      "p25_us": 31.862,
+      "p75_us": 33.347
+     }
+    },
+    {
+     "algorithm": "ML-DSA-65",
+     "operation": "sign",
+     "liboqs": {
+      "median_us": 82.68,
+      "p25_us": 56.131,
+      "p75_us": 126.695
+     },
+     "fastpq": {
+      "median_us": 44.536,
+      "p25_us": 31.837,
+      "p75_us": 65.609
+     },
+     "python": {
+      "median_us": 85.994,
+      "p25_us": 60.69,
+      "p75_us": 131.608
+     }
+    },
+    {
+     "algorithm": "ML-DSA-65",
+     "operation": "verify",
+     "liboqs": {
+      "median_us": 29.696,
+      "p25_us": 29.053,
+      "p75_us": 30.099
+     },
+     "fastpq": {
+      "median_us": 19.09,
+      "p25_us": 18.533,
+      "p75_us": 19.508
+     },
+     "python": {
+      "median_us": 33.339,
+      "p25_us": 32.568,
+      "p75_us": 33.923
+     }
+    },
+    {
+     "algorithm": "ML-DSA-87",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 43.321,
+      "p25_us": 42.174,
+      "p75_us": 43.865
+     },
+     "fastpq": {
+      "median_us": 30.378,
+      "p25_us": 29.677,
+      "p75_us": 31.126
+     },
+     "python": {
+      "median_us": 47.608,
+      "p25_us": 46.315,
+      "p75_us": 48.344
+     }
+    },
+    {
+     "algorithm": "ML-DSA-87",
+     "operation": "sign",
+     "liboqs": {
+      "median_us": 98.691,
+      "p25_us": 71.497,
+      "p75_us": 140.636
+     },
+     "fastpq": {
+      "median_us": 57.887,
+      "p25_us": 45.742,
+      "p75_us": 77.786
+     },
+     "python": {
+      "median_us": 103.157,
+      "p25_us": 78.308,
+      "p75_us": 145.359
+     }
+    },
+    {
+     "algorithm": "ML-DSA-87",
+     "operation": "verify",
+     "liboqs": {
+      "median_us": 44.174,
+      "p25_us": 43.031,
+      "p75_us": 45.044
+     },
+     "fastpq": {
+      "median_us": 31.181,
+      "p25_us": 30.262,
+      "p75_us": 32.04
+     },
+     "python": {
+      "median_us": 47.808,
+      "p25_us": 46.539,
+      "p75_us": 48.486
      }
     }
    ]
@@ -2924,6 +5486,372 @@
       "median_us": 37.139,
       "p25_us": 37.044,
       "p75_us": 37.367
+     }
+    }
+   ]
+  },
+  {
+   "generated_at": "2026-12-23T02:33:09+00:00",
+   "settings": {
+    "checks": 1000,
+    "calls": 10000,
+    "message_bytes": 256
+   },
+   "environment": {
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "cpu_count": 4,
+    "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "python": "3.12.16",
+    "liboqs": "0.16.0",
+    "liboqs_python": "0.16.0.2",
+    "cryptography": "51.0.1",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026",
+    "note": "GitHub Actions, ubuntu-24.04 runner",
+    "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "fastpq_commit": "a9d52cd52f439085d5bcb306a8c318cd258878e9",
+    "fastpq_target": "avx512"
+   },
+   "rows": [
+    {
+     "algorithm": "ML-KEM-512",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 3.635,
+      "p25_us": 3.584,
+      "p75_us": 3.683
+     },
+     "fastpq": {
+      "median_us": 2.37,
+      "p25_us": 2.32,
+      "p75_us": 2.378
+     },
+     "python": {
+      "median_us": 6.278,
+      "p25_us": 6.167,
+      "p75_us": 6.515
+     }
+    },
+    {
+     "algorithm": "ML-KEM-512",
+     "operation": "encaps",
+     "liboqs": {
+      "median_us": 4.336,
+      "p25_us": 4.302,
+      "p75_us": 4.413
+     },
+     "fastpq": {
+      "median_us": 2.291,
+      "p25_us": 2.241,
+      "p75_us": 2.297
+     },
+     "python": {
+      "median_us": 7.717,
+      "p25_us": 7.587,
+      "p75_us": 7.901
+     }
+    },
+    {
+     "algorithm": "ML-KEM-512",
+     "operation": "decaps",
+     "liboqs": {
+      "median_us": 5.883,
+      "p25_us": 5.817,
+      "p75_us": 5.981
+     },
+     "fastpq": {
+      "median_us": 2.209,
+      "p25_us": 2.161,
+      "p75_us": 2.22
+     },
+     "python": {
+      "median_us": 7.717,
+      "p25_us": 7.631,
+      "p75_us": 7.839
+     }
+    },
+    {
+     "algorithm": "ML-KEM-768",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 6.223,
+      "p25_us": 6.157,
+      "p75_us": 6.353
+     },
+     "fastpq": {
+      "median_us": 3.249,
+      "p25_us": 3.186,
+      "p75_us": 3.263
+     },
+     "python": {
+      "median_us": 9.092,
+      "p25_us": 8.934,
+      "p75_us": 9.295
+     }
+    },
+    {
+     "algorithm": "ML-KEM-768",
+     "operation": "encaps",
+     "liboqs": {
+      "median_us": 6.78,
+      "p25_us": 6.74,
+      "p75_us": 6.89
+     },
+     "fastpq": {
+      "median_us": 2.942,
+      "p25_us": 2.875,
+      "p75_us": 3.294
+     },
+     "python": {
+      "median_us": 10.411,
+      "p25_us": 10.265,
+      "p75_us": 10.614
+     }
+    },
+    {
+     "algorithm": "ML-KEM-768",
+     "operation": "decaps",
+     "liboqs": {
+      "median_us": 8.941,
+      "p25_us": 8.896,
+      "p75_us": 9.117
+     },
+     "fastpq": {
+      "median_us": 3.283,
+      "p25_us": 3.214,
+      "p75_us": 3.291
+     },
+     "python": {
+      "median_us": 11.082,
+      "p25_us": 10.876,
+      "p75_us": 11.505
+     }
+    },
+    {
+     "algorithm": "ML-KEM-1024",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 8.393,
+      "p25_us": 8.34,
+      "p75_us": 8.551
+     },
+     "fastpq": {
+      "median_us": 4.603,
+      "p25_us": 4.59,
+      "p75_us": 4.795
+     },
+     "python": {
+      "median_us": 11.331,
+      "p25_us": 11.147,
+      "p75_us": 11.613
+     }
+    },
+    {
+     "algorithm": "ML-KEM-1024",
+     "operation": "encaps",
+     "liboqs": {
+      "median_us": 9.379,
+      "p25_us": 9.287,
+      "p75_us": 9.529
+     },
+     "fastpq": {
+      "median_us": 4.274,
+      "p25_us": 4.259,
+      "p75_us": 4.291
+     },
+     "python": {
+      "median_us": 13.127,
+      "p25_us": 12.875,
+      "p75_us": 13.319
+     }
+    },
+    {
+     "algorithm": "ML-KEM-1024",
+     "operation": "decaps",
+     "liboqs": {
+      "median_us": 12.276,
+      "p25_us": 12.149,
+      "p75_us": 12.51
+     },
+     "fastpq": {
+      "median_us": 4.608,
+      "p25_us": 4.511,
+      "p75_us": 4.876
+     },
+     "python": {
+      "median_us": 14.238,
+      "p25_us": 13.966,
+      "p75_us": 14.43
+     }
+    },
+    {
+     "algorithm": "ML-DSA-44",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 12.95,
+      "p25_us": 12.866,
+      "p75_us": 13.509
+     },
+     "fastpq": {
+      "median_us": 6.974,
+      "p25_us": 6.849,
+      "p75_us": 7.031
+     },
+     "python": {
+      "median_us": 16.23,
+      "p25_us": 15.921,
+      "p75_us": 16.457
+     }
+    },
+    {
+     "algorithm": "ML-DSA-44",
+     "operation": "sign",
+     "liboqs": {
+      "median_us": 39.359,
+      "p25_us": 28.683,
+      "p75_us": 61.037
+     },
+     "fastpq": {
+      "median_us": 17.828,
+      "p25_us": 13.667,
+      "p75_us": 27.312
+     },
+     "python": {
+      "median_us": 43.545,
+      "p25_us": 32.272,
+      "p75_us": 65.5
+     }
+    },
+    {
+     "algorithm": "ML-DSA-44",
+     "operation": "verify",
+     "liboqs": {
+      "median_us": 14.756,
+      "p25_us": 14.676,
+      "p75_us": 15.183
+     },
+     "fastpq": {
+      "median_us": 7.462,
+      "p25_us": 7.324,
+      "p75_us": 7.518
+     },
+     "python": {
+      "median_us": 17.352,
+      "p25_us": 16.993,
+      "p75_us": 17.519
+     }
+    },
+    {
+     "algorithm": "ML-DSA-65",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 22.513,
+      "p25_us": 22.342,
+      "p75_us": 23.224
+     },
+     "fastpq": {
+      "median_us": 11.127,
+      "p25_us": 10.937,
+      "p75_us": 11.231
+     },
+     "python": {
+      "median_us": 25.932,
+      "p25_us": 25.537,
+      "p75_us": 26.268
+     }
+    },
+    {
+     "algorithm": "ML-DSA-65",
+     "operation": "sign",
+     "liboqs": {
+      "median_us": 64.616,
+      "p25_us": 43.948,
+      "p75_us": 98.631
+     },
+     "fastpq": {
+      "median_us": 28.676,
+      "p25_us": 19.858,
+      "p75_us": 42.136
+     },
+     "python": {
+      "median_us": 68.07,
+      "p25_us": 48.081,
+      "p75_us": 102.894
+     }
+    },
+    {
+     "algorithm": "ML-DSA-65",
+     "operation": "verify",
+     "liboqs": {
+      "median_us": 23.476,
+      "p25_us": 23.375,
+      "p75_us": 24.297
+     },
+     "fastpq": {
+      "median_us": 11.559,
+      "p25_us": 11.31,
+      "p75_us": 11.626
+     },
+     "python": {
+      "median_us": 26.483,
+      "p25_us": 26.051,
+      "p75_us": 26.863
+     }
+    },
+    {
+     "algorithm": "ML-DSA-87",
+     "operation": "keygen",
+     "liboqs": {
+      "median_us": 34.061,
+      "p25_us": 33.856,
+      "p75_us": 35.097
+     },
+     "fastpq": {
+      "median_us": 18.104,
+      "p25_us": 17.786,
+      "p75_us": 18.281
+     },
+     "python": {
+      "median_us": 37.653,
+      "p25_us": 37.202,
+      "p75_us": 38.334
+     }
+    },
+    {
+     "algorithm": "ML-DSA-87",
+     "operation": "sign",
+     "liboqs": {
+      "median_us": 77.318,
+      "p25_us": 58.175,
+      "p75_us": 109.633
+     },
+     "fastpq": {
+      "median_us": 35.982,
+      "p25_us": 28.792,
+      "p75_us": 49.854
+     },
+     "python": {
+      "median_us": 80.403,
+      "p25_us": 62.366,
+      "p75_us": 113.502
+     }
+    },
+    {
+     "algorithm": "ML-DSA-87",
+     "operation": "verify",
+     "liboqs": {
+      "median_us": 34.819,
+      "p25_us": 34.676,
+      "p75_us": 35.958
+     },
+     "fastpq": {
+      "median_us": 18.28,
+      "p25_us": 17.862,
+      "p75_us": 18.365
+     },
+     "python": {
+      "median_us": 37.638,
+      "p25_us": 37.094,
+      "p75_us": 38.247
      }
     }
    ]

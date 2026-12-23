@@ -89,10 +89,10 @@ times per parameter set. They were, on every machine.
 | ML-DSA-87 verify | 85 µs | 40 µs | 2.1× |
 
 - **Faster code does not shrink the messages.** The standards fix every size, so the extra round trip stays.
-- On eight machines with four kinds of processor (AMD EPYC 7763 and 9V74, Intel Xeon 6973P-C and 6975P-C), fastpq was
-  1.7× to 2.4× as fast in these rows.
-- The note's own timings held up. Its best times for a full ML-KEM-768 exchange are 9.4 µs on Granite Rapids, 11.1 µs on
-  Zen 4 and 17.3 µs on Zen 3; the best runs here took 9.3, 11.1 and 19.3 µs.
+- On sixteen machines with six kinds of processor (AMD EPYC 7763, 9V45 and 9V74; Intel Xeon Platinum 8573C, 6973P-C
+  and 6975P-C), fastpq was 1.4× to 3.2× as fast in these rows: least on the Xeon Platinum 8573C, most on the EPYC 9V45.
+- The note's own timings held up. Its best times for a full ML-KEM-768 exchange are 6.9 µs on Zen 5, 9.4 µs on Granite
+  Rapids, 11.1 µs on Zen 4 and 17.3 µs on Zen 3; the best runs here took 7.2, 9.3, 11.1 and 19.3 µs.
 - The note is published as is, as working notes. fastpq is research code to learn from, not a library to deploy.
 
 ### Where the bytes come from
