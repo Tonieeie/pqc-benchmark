@@ -108,6 +108,10 @@ X25519 + ML-KEM-768 同时跑两个算法，把两个共享密钥拼起来再进
 **ML-KEM 为什么快：** 多项式乘法用 NTT（数论变换，类似 FFT）做，复杂度 O(n log n)；系数只有 12 bit，很适合 AVX2 这类 SIMD 指令并行处理。
 实测（GitHub Actions 的 Linux 机器，AMD EPYC 7763）：ML-KEM-768 一次完整交换（keygen + encaps + decaps）约 61 µs，X25519 约 150 µs，**ML-KEM 反而快 2.5 倍**。RSA-2048 光生成一次密钥就要约 40 ms。
 
+**还能更快吗：** 能，但意义不大。Anthropic 的 crypto-notes 里有一份工作笔记（[000003](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000003-fast-mlkem-mldsa)），写了一个针对具体 CPU 调过的库 fastpq。[`implementations/`](implementations/compare.c) 用 C 直接调用两个库，喂完全相同的随机字节，先要求密钥、密文、共享密钥、签名逐字节相同（每个参数集 1,000 次），再计时。AMD EPYC 7763 上，ML-KEM-768 一次完整交换 liboqs 要 47 µs，fastpq 要 19 µs，**快约 2.4 倍**。但字节数是标准定死的，再快的代码也省不掉多出来的那个往返。
+
+这次对比还顺便量出了 Python 的开销：同样的 liboqs 调用，从 Python 走比从 C 走每次多 3–7 µs（Python 本身、封装层和系统随机数），比原来估计的"约 1 µs"大。
+
 **ML-DSA 和 Ed25519 比：** 签名慢约 3.4 倍（121 µs vs 36 µs），验签反而快约 2 倍（57 µs vs 115 µs）。
 
 **ML-DSA 签名为什么比验签慢、而且波动大：** 签名用了**拒绝采样**（rejection sampling）：生成候选签名后检查它会不会泄露私钥信息，不合格就重来。按 FIPS 204，平均要试约 4–5 次，所以签名时间是随机的。验签只算一次。
@@ -283,7 +287,7 @@ Quantum Brilliance（金刚石色心、室温运行）文档里已经有，我�
 
 ## 4. 工程上的选择
 
-- **Python + liboqs-python + cryptography**：liboqs 是 Open Quantum Safe 的 C 库，业界做 PQC 原型的标准工具；`cryptography` 底层是 OpenSSL。两边都从 Python 调用，每次调用多出的约 1 微秒开销对双方一样。
+- **Python + liboqs-python + cryptography**：liboqs 是 Open Quantum Safe 的 C 库，业界做 PQC 原型的标准工具；`cryptography` 底层是 OpenSSL。两边都从 Python 调用，每次调用会多出几微秒（liboqs 这边实测过，见 3.2）。
 - **自动校验 FIPS 尺寸**：脚本把测到的字节数和 FIPS 203/204/205 的参数表对比，不一致就直接报错。保证图里的数字是对的。
 - **Dockerfile + GitHub Actions**：任何人都能在干净的 Linux 机器上复现结果，这对 benchmark 的可信度很重要。
 - **网页不用框架**：纯 HTML / CSS / JavaScript，图表直接画 SVG，没有依赖，GitHub Pages 直接托管。

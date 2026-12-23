@@ -70,6 +70,31 @@ See the live page for every algorithm, the spread across runs, and the machine d
   <img src="docs/img/speed-light.svg" alt="Log-scale bar charts of median time for a full key exchange, signing and verifying, classical versus post-quantum" width="100%">
 </picture>
 
+### How much faster could it get?
+
+The numbers above use liboqs.
+[Note 000003](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000003-fast-mlkem-mldsa)
+in Anthropic's crypto-notes describes fastpq, a library tuned for individual processors.
+[`implementations/`](implementations/compare.c) runs the two side by side, called from C and given the same random
+bytes. Before anything is timed, their keys, ciphertexts, shared secrets and signatures have to be identical, 1,000
+times per parameter set. They were, on every machine.
+
+| AMD EPYC 7763, median | liboqs 0.16.0 | fastpq | Faster by |
+|---|---:|---:|---:|
+| ML-KEM-768 exchange | 47 µs | 19 µs | 2.4× |
+| ML-KEM-1024 exchange | 67 µs | 29 µs | 2.3× |
+| ML-DSA-65 sign | 115 µs | 51 µs | 2.2× |
+| ML-DSA-65 verify | 53 µs | 24 µs | 2.2× |
+| ML-DSA-87 sign | 146 µs | 68 µs | 2.2× |
+| ML-DSA-87 verify | 85 µs | 40 µs | 2.1× |
+
+- **Faster code does not shrink the messages.** The standards fix every size, so the extra round trip stays.
+- On eight machines with four kinds of processor (AMD EPYC 7763 and 9V74, Intel Xeon 6973P-C and 6975P-C), fastpq was
+  1.7× to 2.4× as fast in these rows.
+- The note's own timings held up. Its best times for a full ML-KEM-768 exchange are 9.4 µs on Granite Rapids, 11.1 µs on
+  Zen 4 and 17.3 µs on Zen 3; the best runs here took 9.3, 11.1 and 19.3 µs.
+- The note is published as is, as working notes. fastpq is research code to learn from, not a library to deploy.
+
 ### Where the bytes come from
 
 ML-KEM and ML-DSA are built from polynomials with 256 coefficients each, and a public key or signature has to send
@@ -229,7 +254,8 @@ The estimates and their sources are in [`docs/data/threat.json`](docs/data/threa
 2. **Squares**: each square is 32 bytes, so a 37× difference is something you can see.
 3. **Anatomy**: where ML-KEM's and ML-DSA's bytes come from, derived from the FIPS parameter sets and checked
    against the measured sizes (e.g. 1,184 = 3 × 256 × 12 / 8 + 32).
-4. **Speed**: median time for key generation, encapsulation/signing and decapsulation/verification.
+4. **Speed**: median time for key generation, encapsulation/signing and decapsulation/verification, and the same
+   operations in a second, faster library.
 5. **TLS calculator**: pick a key exchange and a signature scheme and see the handshake size against packet and
    congestion-window limits.
 6. **A real handshake**: measured bytes against the calculator's estimate, what the estimate leaves out, and
@@ -279,6 +305,9 @@ such as Node 24), then `python scripts/readme_charts.py` to redraw the charts.
 The README charts are drawn from the same JSON by `python scripts/readme_charts.py` (standard library only); both
 workflows rerun it after each benchmark, so the images stay in step with the data.
 
+To repeat the comparison of the two libraries on Linux, with liboqs installed as above:
+`bash implementations/compare.sh <liboqs install dir>`. It fetches and builds the other library.
+
 The real-handshake demo needs Linux, OpenSSL 3.5 or later and tcpdump; the easiest way is the "TLS handshake demo"
 workflow in the Actions tab. To run it by hand, see [`tls-demo/README.md`](tls-demo/README.md#run-it-yourself).
 
@@ -287,7 +316,8 @@ workflow in the Actions tab. To run it by hand, see [`tls-demo/README.md`](tls-d
 - Post-quantum algorithms: liboqs 0.16.0 via `liboqs-python`. Classical algorithms: OpenSSL via `cryptography`.
 - Each operation runs for at least one second and at least 15 times; the page reports the median and the
   interquartile range.
-- All timings pass through Python, which adds about a microsecond per call for both libraries.
+- The main benchmark's timings pass through Python. For liboqs, Python, the wrapper and the system's random generator
+  add 3 to 7 µs per call, measured by making the same calls from C (AMD EPYC 7763).
 - On Linux, liboqs is built with `OQS_DIST_BUILD` (AVX2 code chosen at run time). The Windows run uses portable C;
   the page always states which build produced the numbers it shows.
 - This compares performance, not security. liboqs is intended for prototyping and experimentation.
@@ -306,16 +336,18 @@ generation arithmetic. Decapsulation is deterministic, so it was unaffected. Tha
 ```
 benchmark/bench.py        the benchmark (sizes, timings, checks against FIPS parameter sets)
 Dockerfile                reproducible environment: liboqs + liboqs-python + cryptography
+implementations/          liboqs and fastpq side by side, called from C: check that they agree, then time them
 tls-demo/handshake.py     real TLS 1.3 handshakes with OpenSSL 3.5: capture, parse, check, write JSON
 tls-demo/make-certs.sh    root -> issuing CA -> leaf chains (ECDSA, RSA, ML-DSA)
 scan/scan_au.mjs          tests Australian websites for hybrid ML-KEM (sites in scan/sites.json)
-.github/workflows/        the benchmark, the handshake demo and the rule tests, run on GitHub Actions
+.github/workflows/        the benchmarks, the handshake demo and the rule tests, run on GitHub Actions
 NOTES.zh-CN.md            study notes in Chinese: why every number looks the way it does
 results/                  raw JSON output of each run
 docs/                     the interactive page (plain HTML, CSS and JavaScript, no dependencies)
 docs/readiness/           the readiness report: rules.js (what the ISM says), page and sample CBOMs
 docs/data/results.json    the run the page shows
 docs/data/tls.json        the handshake measurements the page shows
+docs/data/implementations.json  the comparison of two libraries, one entry per machine
 docs/img/                 static charts for this README (light and dark), plus a screenshot of the page
 scripts/readme_charts.py  draws those charts from docs/data/*.json
 scripts/check_ism.mjs     compares the controls the rules cite with ASD's machine-readable ISM
@@ -329,6 +361,7 @@ tests/                    tests for the readiness rules
 - IETF draft, [Hybrid ECDHE-MLKEM key agreement for TLS 1.3](https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/)
 - IETF draft, [Use of ML-DSA in TLS 1.3](https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/); RFC 6928, [Increasing TCP's Initial Window](https://www.rfc-editor.org/rfc/rfc6928)
 - [OpenSSL 3.5](https://www.openssl.org/) (`s_server`, `s_client`), [tcpdump](https://www.tcpdump.org/)
+- Claude (Anthropic), crypto-notes: [000003, Fast ML-KEM, ML-DSA and SHA-3](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000003-fast-mlkem-mldsa); [000007, ML-DSA with a security proof on the machine code](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000007-verified-ml-dsa). Working notes, published as is.
 - Open Quantum Safe: [liboqs](https://github.com/open-quantum-safe/liboqs), [liboqs-python](https://github.com/open-quantum-safe/liboqs-python)
 
 ## License

@@ -270,6 +270,20 @@
         <div class="chart" id="speed-chart"></div>
         <p class="fig-note" id="speed-note"></p>
       </figure>
+
+      <div id="impl-body" hidden>
+        <h3 class="table-title">How much faster could it get?</h3>
+        <p class="prose">The chart uses liboqs, a library made for research and testing. Faster code exists: one of the working
+          notes in Anthropic's crypto-notes describes <em>fastpq</em>, tuned for individual processors
+          <a class="cite" href="#ref-18">[18]</a>. To test it, both libraries ran on one machine with the same random bytes.
+          Their keys, ciphertexts and signatures were identical in all <span data-fill="impl-checks">1,000</span> trials per
+          parameter set, and fastpq finished a full ML-KEM-768 exchange in <span data-fill="impl-kem">less time</span>.</p>
+        <div class="table-wrap"><table class="data" id="impl-table"></table></div>
+        <p class="fig-note" id="impl-note"></p>
+        <p class="prose"><strong class="runin">Faster code does not shrink the messages.</strong> The standards fix every key,
+          ciphertext and signature to the byte, so a better library saves time that was already short, and none of the
+          bytes that cost a round trip in <a href="#handshake">section 6</a>.</p>
+      </div>
     </section>
 
     <!-- ============================================================ -->
@@ -594,7 +608,8 @@
               <li>Bigger ClientHellos have already broken some servers and middleboxes.</li>
               <li>HSMs, smart cards and embedded devices may need replacing; APRA expects the transition to take years.</li>
               <li>Younger algorithms: less cryptanalysis history, and implementation bugs such as timing leaks have
-                already been found.</li>
+                already been found. One answer is code that comes with machine-checked proofs
+                <a class="cite" href="#ref-18">[18, 19]</a>.</li>
               <li>Standards are still moving: post-quantum certificates, FN-DSA and HQC are not settled, and countries
                 disagree on hybrids.</li>
             </ul>
@@ -649,8 +664,9 @@
               <code>liboqs-python</code>; classical ones on OpenSSL through Python's <code>cryptography</code> package.</li>
             <li>Each operation runs for at least one second (and at least 15 times, RSA key generation included); the chart
               shows the median, and the table below gives the interquartile range.</li>
-            <li>Every timing includes the same small Python call overhead, around a microsecond, which slightly flatters
-              the slower algorithms.</li>
+            <li>Every timing includes the cost of calling from Python, which slightly flatters the slower algorithms. For
+              liboqs it is <span data-fill="impl-python">a few microseconds</span> per call, measured by making the same
+              calls from C (<a href="#speed">section 4</a>).</li>
             <li id="build-note">liboqs is built with <code>OQS_DIST_BUILD</code>: optimised AVX2 code where the CPU supports it,
               chosen at run time.</li>
             <li>Measured sizes are checked against the parameter sets in FIPS 203, 204 and 205; the run fails if they
@@ -707,6 +723,8 @@
         <li id="ref-15">Global Risk Institute, <a href="https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/">Quantum Threat Timeline Report 2025</a> (2026).</li>
         <li id="ref-16">N. Wickramasinghe et al. (UNSW), <a href="https://arxiv.org/abs/2607.29005">Mind the Gap: Policy vs Reality in Post-Quantum TLS Deployment</a> (2026).</li>
         <li id="ref-17">Australian Signals Directorate, <a href="https://github.com/AustralianCyberSecurityCentre/ism-oscal/releases/tag/v2026.12.18">Information security manual, December 2026</a>: guidelines for cryptography, controls ISM-1917, ISM-1995 and ISM-1996.</li>
+        <li id="ref-18">Claude (Anthropic), <a href="https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000003-fast-mlkem-mldsa">Fast ML-KEM, ML-DSA and SHA-3</a>, crypto-notes 000003 (2026). Working notes, published as is.</li>
+        <li id="ref-19">Claude (Anthropic), <a href="https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000007-verified-ml-dsa">ML-DSA with a security proof on the machine code</a>, crypto-notes 000007 (2026). Working notes, published as is.</li>
       </ol>
     </section>
 

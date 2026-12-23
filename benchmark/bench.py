@@ -14,8 +14,9 @@ encapsulation / signing and decapsulation / verification.
 
 Classical algorithms run on OpenSSL through the `cryptography` package.
 Post-quantum algorithms run on liboqs through `liboqs-python`
-(Open Quantum Safe). Both are called from Python, so every timing carries the
-same small per-call overhead (about a microsecond).
+(Open Quantum Safe). Both are called from Python, so every timing carries a
+small per-call overhead: a few microseconds for liboqs, measured by
+implementations/compare.py.
 
 Usage:
     python benchmark/bench.py --out results/results.json
