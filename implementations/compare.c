@@ -1,4 +1,4 @@
-/* ML-KEM and ML-DSA in two libraries, called from C on the same core.
+/* ML-KEM and ML-DSA in two libraries, called in turn from one C program.
  *
  *   liboqs   the library behind the main benchmark, which calls it from Python
  *   fastpq   "Fast ML-KEM, ML-DSA and SHA-3", note 000003 in github.com/anthropics/crypto-notes
