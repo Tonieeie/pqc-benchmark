@@ -59,7 +59,7 @@ CONFIGS = [
 # Expected sizes. The run fails if what is on the wire disagrees.
 #   X25519: RFC 7748. ML-KEM-768: FIPS 203 (encapsulation key 1,184 B, ciphertext 1,088 B).
 #   ML-KEM-1024: FIPS 203 (encapsulation key and ciphertext 1,568 B each).
-#   X25519MLKEM768: draft-ietf-tls-ecdhe-mlkem, the ML-KEM part first, then the X25519 part.
+#   X25519MLKEM768: RFC 10024, the ML-KEM part first, then the X25519 part.
 KEX = {
     "X25519": {"code": 0x001D, "label": "X25519", "client": 32, "server": 32},
     "X25519MLKEM768": {"code": 0x11EC, "label": "X25519MLKEM768", "client": 1184 + 32, "server": 1088 + 32},
@@ -68,7 +68,7 @@ KEX = {
 }
 # Raw sizes as the page's calculator counts them: P-256 point uncompressed, ECDSA as r||s,
 # RSA public key as DER RSAPublicKey (what sits inside the certificate's BIT STRING),
-# ML-DSA per FIPS 204. TLS signature scheme code points: RFC 8446 and draft-ietf-tls-mldsa.
+# ML-DSA per FIPS 204. TLS signature scheme code points: RFC 9846 and draft-ietf-tls-mldsa.
 CERT = {
     "ecdsa-p256": {"label": "ECDSA P-256", "scheme": 0x0403, "public_key": 65, "signature": 64},
     "rsa-2048": {"label": "RSA-2048", "scheme": 0x0804, "public_key": 270, "signature": 256},

@@ -33,19 +33,23 @@ question for that migration: *what does switching cost, in bytes and in time?*
 | Public-key bytes in a TLS 1.3 handshake¹ | X25519 + ECDSA: 514 B | X25519+ML-KEM-768 + ML-DSA-65: 22,785 B | 44× |
 | Whole TLS 1.3 handshake, measured³ | X25519 + ECDSA: 2,003 B | X25519MLKEM768 + ML-DSA-65: 17,753 B | 8.9× |
 | Handshake time with a 50 ms round trip³ | 51 ms (1 round trip) | 101 ms (2 round trips) | **+1 round trip** |
-| Full key exchange (keygen + encaps + decaps)² | X25519: 150 µs | ML-KEM-768: 61 µs | **2.5× faster** |
-| Sign / verify² | Ed25519: 36 / 115 µs | ML-DSA-65: 121 / 57 µs | 3.4× slower / 2× faster |
+| Full key exchange (keygen + encaps + decaps)² | X25519: 150 µs | ML-KEM-768: 60 µs | **2.5× faster** |
+| Sign / verify² | Ed25519: 36 / 115 µs | ML-DSA-65: 122 / 57 µs | 3.4× slower / 2× faster |
 
 ¹ Key shares, two certificates (2 public keys + 2 signatures), CertificateVerify and two Certificate Transparency
 signatures. Other certificate fields not counted.
 ² Median on a GitHub Actions runner (AMD EPYC 7763, ubuntu-24.04), liboqs 0.16.0 with AVX2, OpenSSL via
-`cryptography`, all called from Python. Absolute times vary by machine; the ratios are what carries over.
+`cryptography`, all called from Python. Times vary by machine, and the ratios
+[also by library](#would-faster-classical-code-change-the-answer).
 ³ Real handshakes between OpenSSL 3.5 `s_server` and `s_client`, leaf + issuing CA chain, no Certificate
 Transparency signatures, captured with tcpdump. See [Real handshakes](#real-handshakes-measured-on-the-wire).
 
-- **Size, not speed, is the cost.** ML-KEM is fast: a full ML-KEM-768 exchange took 61 µs, less than half of
-  X25519's 150 µs and a tiny fraction of RSA-2048 key generation (about 40 ms). What grows is the number of bytes, which is what breaks packet limits,
-  constrained devices and protocols with fixed-size fields.
+- **Size, not speed, is the cost.** A full ML-KEM-768 exchange took 60 µs in liboqs, one with X25519 150 µs in OpenSSL,
+  and generating an RSA-2048 key about 40 ms. [Other libraries](#would-faster-classical-code-change-the-answer) change
+  the ratio, but not the scale. What grows is the number of bytes, which is what breaks packet limits, constrained
+  devices and protocols with fixed-size fields.
+- **For the curve that Australia's ISM prefers, P-384, the replacement is faster in every library tested**: an
+  ML-KEM-1024 exchange took 4× to 8× less time.
 - **Key exchange is the easy part.** Hybrid X25519 + ML-KEM-768 adds about 2.2 KB per handshake and is already
   on by default in major browsers.
 - **Signatures are the hard part.** A certificate chain carries several keys and signatures, so ML-DSA pushes the
@@ -89,11 +93,39 @@ times per parameter set. They were, on every machine.
 | ML-DSA-87 verify | 85 µs | 40 µs | 2.1× |
 
 - **Faster code does not shrink the messages.** The standards fix every size, so the extra round trip stays.
-- On sixteen machines with six kinds of processor (AMD EPYC 7763, 9V45 and 9V74; Intel Xeon Platinum 8573C, 6973P-C
+- On 31 machines with six kinds of processor (AMD EPYC 7763, 9V45 and 9V74; Intel Xeon Platinum 8573C, 6973P-C
   and 6975P-C), fastpq was 1.4× to 3.2× as fast in these rows: least on the Xeon Platinum 8573C, most on the EPYC 9V45.
 - The note's own timings held up. Its best times for a full ML-KEM-768 exchange are 6.9 µs on Zen 5, 9.4 µs on Granite
-  Rapids, 11.1 µs on Zen 4 and 17.3 µs on Zen 3; the best runs here took 7.2, 9.3, 11.1 and 19.3 µs.
+  Rapids, 11.1 µs on Zen 4 and 17.3 µs on Zen 3; the best runs here took 7.2, 9.3, 11.1 and 19.2 µs.
 - The note is published as is, as working notes. fastpq is research code to learn from, not a library to deploy.
+
+### Would faster classical code change the answer?
+
+The chart sets ML-KEM in liboqs against elliptic curves in OpenSSL, so it compares two libraries as much as two kinds of
+algorithm. [`implementations/pairs.c`](implementations/pairs.c) times each classical algorithm next to its replacement
+inside one library, in OpenSSL and in [AWS-LC](https://github.com/aws/aws-lc), which ship both, and with the fastest code
+found for each side. For P-384, the curve that the ISM prefers (ISM-1761, ISM-1763), that is the library of
+[note 000002](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000002-fast-p521-p384).
+Before anything is timed, the three have to finish each other's key exchanges and accept each other's signatures, 1,000
+times per algorithm.
+
+| AMD EPYC 7763, median, from C | OpenSSL 4.1.1 | AWS-LC 5.19.0 | Fastest code of each |
+|---|---:|---:|---:|
+| X25519 → ML-KEM-768, full exchange | 144 → 113 µs, 1.3× faster | 72 → 42 µs, 1.7× faster | 72 → 19 µs, 3.7× faster |
+| P-384 → ML-KEM-1024, full exchange | 1,259 → 161 µs, 7.8× faster | 434 → 58 µs, 7.5× faster | 196 → 29 µs, 6.8× faster |
+| ECDSA P-384 → ML-DSA-87, sign | 246 → 322 µs, 1.3× slower | 95 → 139 µs, 1.5× slower | 18 → 68 µs, 3.7× slower |
+| ECDSA P-384 → ML-DSA-87, verify | 570 → 154 µs, 3.7× faster | 221 → 70 µs, 3.1× faster | 64 → 40 µs, 1.6× faster |
+
+- **For the ISM's curve the answer holds.** On 15 machines with five kinds of processor, ML-KEM-1024 was 4.1× to 7.8×
+  faster than P-384, inside either library and with the fastest code.
+- **Between X25519 and ML-KEM-768 the code decides.** ML-KEM came out anywhere from 1.5× slower (OpenSSL on an EPYC 9V45)
+  to 5.8× faster (AWS-LC's X25519 against fastpq on the same processor).
+- **Signatures split.** ML-DSA-87 verified 1.2× to 7.1× faster than ECDSA with P-384. It signed 1.1× faster at best and 5.5×
+  slower at worst.
+- Fastest of each means AWS-LC for X25519, note 000002 for P-384, and fastpq for ML-KEM and ML-DSA. fastpq draws its random
+  bytes from a small generator and the others from their own, which favours it slightly.
+- OpenSSL is built with the options of the copy inside the Python package. On x86-64 it has assembly for X25519, but its
+  P-384 and its ML-KEM arithmetic are C.
 
 ### Where the bytes come from
 
@@ -147,23 +179,26 @@ pitfalls are in [`tls-demo/`](tls-demo/README.md).
 
 ## Who is using it in Australia
 
-Few Australian organisations have announced an ML-KEM deployment by name, so I measured instead. On 2026-12-06 I tested
-60 well-known Australian websites (government, the big four banks and their login pages, telcos, universities,
-retail, media, health, energy) with one TLS 1.3 handshake each that offers **only** `X25519MLKEM768`, the hybrid
-group Chrome, Edge and Firefox send by default. A second connection followed redirects and read headers and DNS
-records to identify the hosting provider. Script: [`scan/scan_au.mjs`](scan/scan_au.mjs) (Node.js 24 ships
+Few Australian organisations have announced an ML-KEM deployment by name, so this project measures instead. On
+2026-12-23 it tested 60 well-known Australian websites (government, the big four banks and their login pages, telcos,
+universities, retail, media, health, energy) with one TLS 1.3 handshake each that offers **only** `X25519MLKEM768`, the
+hybrid group Chrome, Edge and Firefox send by default, and another that offers only ML-KEM-1024, alone or paired with
+P-384. An ordinary connection followed redirects and read headers and DNS records to identify the hosting provider. Script: [`scan/scan_au.mjs`](scan/scan_au.mjs) (Node.js 24 ships
 OpenSSL 3.5); raw data: [`results/au-scan.json`](results/au-scan.json).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/australia-dark.svg">
-  <img src="docs/img/australia-light.svg" alt="Bar charts: 53 of 60 Australian websites negotiate hybrid ML-KEM; by sector and by hosting provider, where CDN-hosted sites almost all do and self-hosted ones do not" width="100%">
+  <img src="docs/img/australia-light.svg" alt="Bar charts: 54 of 60 Australian websites negotiate hybrid ML-KEM; by sector and by hosting provider, where CDN-hosted sites almost all do and one of three self-hosted ones does; none accepts ML-KEM-1024" width="100%">
 </picture>
 
-- **53 of 60 sites already negotiate hybrid ML-KEM**, including all twelve banking hosts tested and 11 of 12
-  government sites.
-- **It follows the hosting provider, not the organisation.** Every site that supports it sits behind a CDN
-  (Cloudflare 15/15, Amazon CloudFront 13/13, Imperva 5/5, Akamai 18/20); none of the three self-hosted sites does.
-  Five sites are still on TLS 1.2, which cannot carry the hybrid key share at all.
+- **54 of 60 sites already negotiate hybrid ML-KEM**, including all twelve banking hosts tested and 11 of 12
+  government sites. On 6 December it was 53.
+- **None accepts ML-KEM-1024**, the size that the ISM asks new products to support by 2030. The same test succeeds
+  against Open Quantum Safe's public test server, and the scan does not start until it has.
+- **It follows the hosting provider, not the organisation.** 53 of the 54 sit behind a CDN (Cloudflare 15/15, Amazon
+  CloudFront 13/13, Imperva 5/5, Akamai 18/20, Fastly 2/3). Of three sites on their own servers one supports it, the
+  University of Queensland, which has switched it on since 6 December. Five sites are still on TLS 1.2, which cannot
+  carry the hybrid key share at all.
 - **What it does not show:** only the front door (browser to edge server) is visible. Certificates are still RSA or
   ECDSA everywhere, and the systems behind the CDN, which ASD's 2030 deadline is really about, cannot be seen from
   outside.
@@ -242,9 +277,9 @@ getting cheaper on paper, faster than the hardware is improving.
 |---|---|
 | Protection for long-lived data against harvest-now-decrypt-later | Keys and signatures roughly 30–50 times larger: hard for smart cards, IoT and fixed-size protocol fields |
 | Compliance with ASD's 2030 deadline and APRA's expectations | ML-DSA-65 certificates add 13.5 KB to a measured handshake and an extra round trip |
-| Almost no CPU cost: ML-KEM-768 is 2.5× faster than X25519 here | Larger ClientHellos have broken some servers and middleboxes |
+| Almost no CPU cost: a full ML-KEM-768 exchange takes well under a millisecond in every library tested | Larger ClientHellos have broken some servers and middleboxes |
 | Hybrid key exchange is at least as strong as today's | HSMs, smart cards and embedded devices may need replacing; migration takes years |
-| The cryptographic inventory makes the next algorithm change easier | Younger algorithms and still-moving standards (certificates, FN-DSA, HQC) |
+| The cryptographic inventory makes the next algorithm change easier | Younger algorithms, and open questions: FN-DSA and HQC are not finished, and Chrome plans [a new kind of certificate](https://blog.google/security/cultivating-a-robust-and-efficient-quantum-safe-https/) for the public web |
 
 The estimates and their sources are in [`docs/data/threat.json`](docs/data/threat.json).
 
@@ -254,14 +289,15 @@ The estimates and their sources are in [`docs/data/threat.json`](docs/data/threa
 2. **Squares**: each square is 32 bytes, so a 37× difference is something you can see.
 3. **Anatomy**: where ML-KEM's and ML-DSA's bytes come from, derived from the FIPS parameter sets and checked
    against the measured sizes (e.g. 1,184 = 3 × 256 × 12 / 8 + 32).
-4. **Speed**: median time for key generation, encapsulation/signing and decapsulation/verification, and the same
-   operations in a second, faster library.
+4. **Speed**: median time for key generation, encapsulation/signing and decapsulation/verification, the same
+   operations in a faster library, and each classical algorithm next to its replacement inside one library and with the
+   fastest code of each.
 5. **TLS calculator**: pick a key exchange and a signature scheme and see the handshake size against packet and
    congestion-window limits.
 6. **A real handshake**: measured bytes against the calculator's estimate, what the estimate leaves out, and
    handshake times with and without a 50 ms round trip.
 7. **Australia**: which well-known Australian websites already negotiate hybrid ML-KEM, by sector and hosting
-   provider, with every site listed and verified news items.
+   provider, whether any accepts ML-KEM-1024, every site listed, and verified news items.
 8. **When to migrate**: falling resource estimates against today's hardware, an interactive Mosca's-inequality
    calculator, and what migrating buys and costs.
 9. **Method and full data tables.**
@@ -271,7 +307,7 @@ The estimates and their sources are in [`docs/data/threat.json`](docs/data/threa
 | Key establishment | Signatures |
 |---|---|
 | RSA-2048, RSA-3072 (RSA-OAEP) | RSA-2048, RSA-3072 (RSA-PSS) |
-| ECDH P-256, X25519 | ECDSA P-256, Ed25519 |
+| ECDH P-256 and P-384, X25519 | ECDSA P-256 and P-384, Ed25519 |
 | **ML-KEM-512 / 768 / 1024** | **ML-DSA-44 / 65 / 87** |
 | X25519 + ML-KEM-768 (hybrid, as in TLS) | Falcon-512 (FN-DSA) |
 | Classic McEliece 348864, HQC-128 (if enabled in liboqs) | SLH-DSA-SHA2-128s / 128f |
@@ -305,8 +341,9 @@ such as Node 24), then `python scripts/readme_charts.py` to redraw the charts.
 The README charts are drawn from the same JSON by `python scripts/readme_charts.py` (standard library only); both
 workflows rerun it after each benchmark, so the images stay in step with the data.
 
-To repeat the comparison of the two libraries on Linux, with liboqs installed as above:
-`bash implementations/compare.sh <liboqs install dir>`. It fetches and builds the other library.
+To repeat the comparisons with other libraries on Linux, with liboqs installed as above:
+`bash implementations/compare.sh <liboqs install dir>`. It fetches and builds the others, which takes a few minutes the
+first time.
 
 The real-handshake demo needs Linux, OpenSSL 3.5 or later and tcpdump; the easiest way is the "TLS handshake demo"
 workflow in the Actions tab. To run it by hand, see [`tls-demo/README.md`](tls-demo/README.md#run-it-yourself).
@@ -317,7 +354,8 @@ workflow in the Actions tab. To run it by hand, see [`tls-demo/README.md`](tls-d
 - Each operation runs for at least one second and at least 15 times; the page reports the median and the
   interquartile range.
 - The main benchmark's timings pass through Python. For liboqs, Python, the wrapper and the system's random generator
-  add 3 to 7 µs per call, measured by making the same calls from C (AMD EPYC 7763).
+  add 3 to 6 µs per call, measured by making the same calls from C (AMD EPYC 7763; without signing, whose work varies
+  from call to call).
 - On Linux, liboqs is built with `OQS_DIST_BUILD` (AVX2 code chosen at run time). The Windows run uses portable C;
   the page always states which build produced the numbers it shows.
 - This compares performance, not security. liboqs is intended for prototyping and experimentation.
@@ -336,10 +374,10 @@ generation arithmetic. Decapsulation is deterministic, so it was unaffected. Tha
 ```
 benchmark/bench.py        the benchmark (sizes, timings, checks against FIPS parameter sets)
 Dockerfile                reproducible environment: liboqs + liboqs-python + cryptography
-implementations/          liboqs and fastpq side by side, called from C: check that they agree, then time them
+implementations/          other libraries, called from C: check that they agree, then time them (compare.c, pairs.c)
 tls-demo/handshake.py     real TLS 1.3 handshakes with OpenSSL 3.5: capture, parse, check, write JSON
 tls-demo/make-certs.sh    root -> issuing CA -> leaf chains (ECDSA, RSA, ML-DSA)
-scan/scan_au.mjs          tests Australian websites for hybrid ML-KEM (sites in scan/sites.json)
+scan/scan_au.mjs          tests Australian websites for hybrid ML-KEM and ML-KEM-1024 (sites in scan/sites.json)
 .github/workflows/        the benchmarks, the handshake demo and the rule tests, run on GitHub Actions
 NOTES.zh-CN.md            study notes in Chinese: why every number looks the way it does
 results/                  raw JSON output of each run
@@ -347,7 +385,7 @@ docs/                     the interactive page (plain HTML, CSS and JavaScript, 
 docs/readiness/           the readiness report: rules.js (what the ISM says), page and sample CBOMs
 docs/data/results.json    the run the page shows
 docs/data/tls.json        the handshake measurements the page shows
-docs/data/implementations.json  the comparison of two libraries, one entry per machine
+docs/data/implementations.json  the comparisons with other libraries, one entry per machine
 docs/img/                 static charts for this README (light and dark), plus a screenshot of the page
 scripts/readme_charts.py  draws those charts from docs/data/*.json
 scripts/check_ism.mjs     compares the controls the rules cite with ASD's machine-readable ISM
@@ -358,10 +396,11 @@ tests/                    tests for the readiness rules
 
 - NIST [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final) (ML-KEM), [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) (ML-DSA), [FIPS 205](https://csrc.nist.gov/pubs/fips/205/final) (SLH-DSA)
 - Australian Signals Directorate, [Planning for post-quantum cryptography](https://www.cyber.gov.au/business-government/secure-design/planning-for-post-quantum-cryptography)
-- IETF draft, [Hybrid ECDHE-MLKEM key agreement for TLS 1.3](https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/)
-- IETF draft, [Use of ML-DSA in TLS 1.3](https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/); RFC 6928, [Increasing TCP's Initial Window](https://www.rfc-editor.org/rfc/rfc6928)
+- [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024), hybrid key agreement for TLS 1.3 (`X25519MLKEM768`, `SecP384r1MLKEM1024`); [RFC 9881](https://www.rfc-editor.org/rfc/rfc9881), ML-DSA in X.509 certificates
+- IETF draft, [Use of ML-DSA in TLS 1.3](https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/) (approved, in the RFC Editor's queue in December 2026); RFC 6928, [Increasing TCP's Initial Window](https://www.rfc-editor.org/rfc/rfc6928)
 - [OpenSSL 3.5](https://www.openssl.org/) (`s_server`, `s_client`), [tcpdump](https://www.tcpdump.org/)
-- Claude (Anthropic), crypto-notes: [000003, Fast ML-KEM, ML-DSA and SHA-3](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000003-fast-mlkem-mldsa); [000007, ML-DSA with a security proof on the machine code](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000007-verified-ml-dsa). Working notes, published as is.
+- [AWS-LC](https://github.com/aws/aws-lc), Amazon's cryptographic library
+- Claude (Anthropic), crypto-notes: [000002, Fast P-384 and P-521](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000002-fast-p521-p384); [000003, Fast ML-KEM, ML-DSA and SHA-3](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000003-fast-mlkem-mldsa); [000007, ML-DSA with a security proof on the machine code](https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000007-verified-ml-dsa). Working notes, published as is.
 - Open Quantum Safe: [liboqs](https://github.com/open-quantum-safe/liboqs), [liboqs-python](https://github.com/open-quantum-safe/liboqs-python)
 
 ## License

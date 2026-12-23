@@ -505,7 +505,9 @@ def chart_australia(th: dict, au: dict) -> str:
             f"{sum(s['pq'] for s in sites if s['provider'].startswith('Own servers'))} of "
             f"{sum(1 for s in sites if s['provider'].startswith('Own servers'))} self-hosted ones do.")
     svg.text(24, y, note, 12, th["t2"])
-    return svg.render(y + 18, "Australian websites negotiating hybrid ML-KEM, by sector and hosting provider")
+    ready = sum(bool(s.get("pq1024")) for s in sites)
+    svg.text(24, y + 18, f"Offered only ML-KEM-1024, alone or paired with P-384: {ready or 'none'} of the {len(sites)} sites accepted.", 12, th["t2"])
+    return svg.render(y + 36, "Australian websites negotiating hybrid ML-KEM, by sector and hosting provider")
 
 
 def fmt_qubits(n: float) -> str:
