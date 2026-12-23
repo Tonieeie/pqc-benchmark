@@ -12,6 +12,7 @@ const RUNS = {
   "windows-portable-c": { file: "data/windows-portable-c.json", label: "Windows PC, portable C build" },
 };
 const TLS_FILE = "data/tls.json"; // real handshakes, from tls-demo/handshake.py
+const IMPL_FILE = "data/implementations.json"; // two libraries side by side, from implementations/compare.py
 
 const GROUP_ORDER = { classical: 0, hybrid: 1, pq: 2 };
 const GROUP_LABEL = {
@@ -760,6 +761,45 @@ function renderSpeed() {
   if (s.kind === "sig" && s.op === "sign" && s.extra) note += " SLH-DSA signs by building many hash trees, so signing is slow; the 's' (small) variant trades even more time for smaller signatures than 'f' (fast).";
   if (/portable C/i.test(env.note || "")) note += " This run used liboqs's portable C code on Windows, so the post-quantum timings are pessimistic.";
   $("#speed-note").textContent = note;
+}
+
+// ---------------------------------------------------------------------------
+// 4. The same algorithms in a faster library
+// ---------------------------------------------------------------------------
+const EXCHANGE = ["keygen", "encaps", "decaps"];
+const IMPL_ROWS = [
+  { label: "ML-KEM-768 exchange", algorithm: "ML-KEM-768", ops: EXCHANGE },
+  { label: "ML-KEM-1024 exchange", algorithm: "ML-KEM-1024", ops: EXCHANGE },
+  { label: "ML-DSA-65 sign", algorithm: "ML-DSA-65", ops: ["sign"] },
+  { label: "ML-DSA-65 verify", algorithm: "ML-DSA-65", ops: ["verify"] },
+  { label: "ML-DSA-87 sign", algorithm: "ML-DSA-87", ops: ["sign"] },
+  { label: "ML-DSA-87 verify", algorithm: "ML-DSA-87", ops: ["verify"] },
+];
+const implTime = (run, row, library) => row.ops.reduce((sum, op) => sum + run.rows.find((r) => r.algorithm === row.algorithm && r.operation === op)[library].median_us, 0);
+const implRatio = (run, row) => implTime(run, row, "liboqs") / implTime(run, row, "fastpq");
+
+function renderImplementations() {
+  const runs = state.implData?.runs;
+  if (!runs?.length || !state.data) return;
+  // The machine with the chart's processor, so that the two can be compared.
+  const run = runs.find((r) => r.environment.cpu === state.data.environment.cpu) || runs[0];
+  const [kem] = IMPL_ROWS;
+  $("#impl-table").replaceChildren(
+    h("caption", { class: "visually-hidden", text: "Median time of the same operations in liboqs and fastpq" }),
+    h("thead", {}, h("tr", {}, ...["Called from C, median", "liboqs", "fastpq", "Faster by"].map((t) => h("th", { scope: "col", text: t })))),
+    h("tbody", {}, ...IMPL_ROWS.map((r) => h("tr", {}, h("td", { text: r.label }), h("td", { text: fmtTime(implTime(run, r, "liboqs")) }), h("td", { text: fmtTime(implTime(run, r, "fastpq")) }), h("td", { text: fmtRatio(implRatio(run, r)) })))),
+  );
+  const all = runs.flatMap((r) => IMPL_ROWS.map((row) => implRatio(r, row)));
+  const cpuName = (r) => r.environment.cpu.replace(/\(R\)|\(TM\)|CPU|Processor|\d+-Core|@.*$/g, "").replace(/\s+/g, " ").trim();
+  const cpus = [...new Set([run, ...runs].map(cpuName))];
+  const extra = run.rows.map((r) => r.python.median_us - r.liboqs.median_us);
+  $("#impl-note").textContent =
+    `${cpuName(run)}${run.environment.cpu === state.data.environment.cpu ? ", the processor of the chart above, whose times also include the calls from Python" : ""}; liboqs ${run.environment.liboqs}; ${nf.format(run.settings.calls)} calls per operation and library.` +
+    (runs.length > 1 ? ` On ${runs.length} machines (${listJoin(cpus)}) fastpq was ${fmtRatio(Math.min(...all))} to ${fmtRatio(Math.max(...all))} as fast in these rows.` : "");
+  for (const n of document.querySelectorAll('[data-fill="impl-checks"]')) n.textContent = nf.format(run.settings.checks);
+  for (const n of document.querySelectorAll('[data-fill="impl-kem"]')) n.textContent = `${fmtTime(implTime(run, kem, "fastpq"))} instead of ${fmtTime(implTime(run, kem, "liboqs"))}`;
+  for (const n of document.querySelectorAll('[data-fill="impl-python"]')) n.textContent = `${Math.max(0, Math.min(...extra)).toFixed(0)} to ${Math.max(...extra).toFixed(0)} µs`;
+  $("#impl-body").hidden = false;
 }
 
 // ---------------------------------------------------------------------------
@@ -1813,6 +1853,7 @@ async function main() {
     (d) => ({ d }),
     (err) => ({ err }),
   );
+  const implLoad = loadJson(IMPL_FILE).catch(() => null); // without it the block stays hidden
   try {
     state.data = await loadJson(run.file);
   } catch (err) {
@@ -1826,6 +1867,11 @@ async function main() {
     $(".hero").insertBefore(banner, $("#tiles"));
   }
   renderAll();
+
+  if (!run.label) {
+    state.implData = await implLoad;
+    renderImplementations();
+  }
 
   const tls = await tlsLoad;
   if (tls.err) {
