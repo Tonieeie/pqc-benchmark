@@ -266,8 +266,8 @@ def chart_sizes(th: dict, res: dict) -> str:
     svg = Svg(th)
     svg.text(24, 34, "How many bytes go over the wire", 17, weight="650")
     legend(svg, 24, 60, [(th["classical"], GROUP_LABEL["classical"]), (th["hybrid"], "Hybrid"), (th["pq"], "Post-quantum")])
-    kem_names = ["RSA-2048", "ECDH P-256", "X25519", "X25519 + ML-KEM-768", "ML-KEM-512", "ML-KEM-768", "ML-KEM-1024"]
-    sig_names = ["RSA-2048", "ECDSA P-256", "Ed25519", "ML-DSA-44", "ML-DSA-65", "ML-DSA-87", "Falcon-512", "SLH-DSA-SHA2-128s"]
+    kem_names = ["RSA-2048", "ECDH P-256", "ECDH P-384", "X25519", "X25519 + ML-KEM-768", "ML-KEM-512", "ML-KEM-768", "ML-KEM-1024"]
+    sig_names = ["RSA-2048", "ECDSA P-256", "ECDSA P-384", "Ed25519", "ML-DSA-44", "ML-DSA-65", "ML-DSA-87", "Falcon-512", "SLH-DSA-SHA2-128s"]
     y = 80
     for kind, names, base_name, title, second in (
         ("kem", kem_names, "X25519", "Key exchange: public key + ciphertext", "ciphertext"),
@@ -296,13 +296,13 @@ def chart_speed(th: dict, res: dict) -> str:
     t = lambda r, op: r["timings"][op]["median_us"]  # noqa: E731
     panels = [
         ("kem", "Full key exchange: key generation + encapsulate + decapsulate", "X25519",
-         ["RSA-2048", "ECDH P-256", "X25519", "X25519 + ML-KEM-768", "ML-KEM-512", "ML-KEM-768", "ML-KEM-1024"],
+         ["RSA-2048", "ECDH P-256", "ECDH P-384", "X25519", "X25519 + ML-KEM-768", "ML-KEM-512", "ML-KEM-768", "ML-KEM-1024"],
          lambda r: t(r, "keygen") + t(r, "encaps") + t(r, "decaps")),
         ("sig", "Signing one message", "Ed25519",
-         ["RSA-2048", "ECDSA P-256", "Ed25519", "ML-DSA-44", "ML-DSA-65", "ML-DSA-87", "Falcon-512", "SLH-DSA-SHA2-128f", "SLH-DSA-SHA2-128s"],
+         ["RSA-2048", "ECDSA P-256", "ECDSA P-384", "Ed25519", "ML-DSA-44", "ML-DSA-65", "ML-DSA-87", "Falcon-512", "SLH-DSA-SHA2-128f", "SLH-DSA-SHA2-128s"],
          lambda r: t(r, "sign")),
         ("sig", "Verifying a signature", "Ed25519",
-         ["RSA-2048", "ECDSA P-256", "Ed25519", "ML-DSA-44", "ML-DSA-65", "ML-DSA-87", "Falcon-512", "SLH-DSA-SHA2-128f", "SLH-DSA-SHA2-128s"],
+         ["RSA-2048", "ECDSA P-256", "ECDSA P-384", "Ed25519", "ML-DSA-44", "ML-DSA-65", "ML-DSA-87", "Falcon-512", "SLH-DSA-SHA2-128f", "SLH-DSA-SHA2-128s"],
          lambda r: t(r, "verify")),
     ]
     y = 80

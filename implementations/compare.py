@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Turn the output of compare.c into results/implementations.json.
+"""Turn the output of compare.c and pairs.c into results/implementations.json.
 
-    compare.py compare.json --commit SHA --out run.json     one machine: add the Python timings and the environment
+    compare.py compare.json --pairs pairs.json --commit SHA --out run.json
+                                                            one machine: add the Python timings and the environment
     compare.py --merge run1.json run2.json ... --out FILE   several machines in one file, as the page reads it
 
 The main benchmark calls liboqs from Python. Timing the same operations both ways on one machine shows how much of its
@@ -19,7 +20,7 @@ from pathlib import Path
 KEEP = ("median_us", "p25_us", "p75_us")
 
 
-def one_machine(measured: Path, commit: str) -> dict:
+def one_machine(measured: Path, pairs: Path, commit: str) -> dict:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "benchmark"))
     import bench
 
@@ -42,6 +43,7 @@ def one_machine(measured: Path, commit: str) -> dict:
         "settings": {k: data[k] for k in ("checks", "calls", "message_bytes")},
         "environment": {**env, "compiler": gcc, "fastpq_commit": commit, "fastpq_target": data["fastpq_target"]},
         "rows": rows,
+        "pairs": json.loads(pairs.read_text(encoding="utf-8")),
     }
 
 
@@ -52,12 +54,21 @@ def show(run: dict) -> None:
     for r in run["rows"]:
         a, b, c = (r[k]["median_us"] for k in ("liboqs", "fastpq", "python"))
         print(f"{r['algorithm'] + ' ' + r['operation']:20}{a:10.2f}{b:10.2f}{a / b:7.2f}x{c:12.2f} ({c - a:+.2f})")
+    if "pairs" not in run:  # runs from before pairs.c
+        return
+    libraries = run["pairs"]["versions"]
+    print("\n" + ", ".join(f"{name}: {version}" for name, version in libraries.items()))
+    print(f"{'':20}" + "".join(f"{name:>10}" for name in libraries))
+    for r in run["pairs"]["rows"]:
+        cells = (f"{r[name]['median_us']:10.2f}" if name in r else f"{'':10}" for name in libraries)
+        print(f"{r['algorithm'] + ' ' + r['operation']:20}" + "".join(cells))
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("inputs", nargs="+", type=Path)
     parser.add_argument("--merge", action="store_true", help="the inputs are finished runs from several machines")
+    parser.add_argument("--pairs", type=Path, help="the output of pairs.c on the same machine")
     parser.add_argument("--commit", help="the crypto-notes commit that was built")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
@@ -66,9 +77,9 @@ def main() -> None:
         runs = sorted((json.loads(p.read_text(encoding="utf-8")) for p in args.inputs), key=lambda r: (r["environment"]["cpu"], r["generated_at"]))
         out: dict = {"runs": runs}
     else:
-        if len(args.inputs) != 1 or not args.commit:
-            parser.error("without --merge, give one input and --commit")
-        runs = [one_machine(args.inputs[0], args.commit)]
+        if len(args.inputs) != 1 or not args.pairs or not args.commit:
+            parser.error("without --merge, give one input, --pairs and --commit")
+        runs = [one_machine(args.inputs[0], args.pairs, args.commit)]
         out = runs[0]
     for run in runs:
         show(run)
