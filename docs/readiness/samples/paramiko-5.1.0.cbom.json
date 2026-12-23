@@ -1,0 +1,645 @@
+{
+  "bomFormat" : "CycloneDX",
+  "specVersion" : "1.7",
+  "serialNumber" : "urn:uuid:a72a8296-8bb1-40a0-8db8-5d8c144c5768",
+  "version" : 1,
+  "metadata" : {
+    "timestamp" : "2026-12-22T22:39:46Z",
+    "lifecycles" : [
+      {
+        "phase" : "build"
+      }
+    ],
+    "tools" : {
+      "services" : [
+        {
+          "provider" : {
+            "name" : "PQCA"
+          },
+          "name" : "CBOMkit"
+        },
+        {
+          "provider" : {
+            "name" : "IBM"
+          },
+          "name" : "Sonar Cryptography Plugin",
+          "version" : "2.0.2"
+        }
+      ]
+    },
+    "properties" : [
+      {
+        "name" : "gitUrl",
+        "value" : "https://github.com/paramiko/paramiko"
+      },
+      {
+        "name" : "revision",
+        "value" : "5.1.0"
+      },
+      {
+        "name" : "commit",
+        "value" : "0e9ccb91e0f9a68f2587233d523ad7fe46e730fe"
+      }
+    ]
+  },
+  "components" : [
+    {
+      "type" : "cryptographic-asset",
+      "bom-ref" : "61ed7af2-72b8-4416-80bb-a9c81ac2a670",
+      "name" : "x25519",
+      "properties" : [
+        {
+          "name" : "cbomkit:library",
+          "value" : "cryptography@*"
+        }
+      ],
+      "evidence" : {
+        "occurrences" : [
+          {
+            "location" : "paramiko/kex_curve25519.py",
+            "line" : 30,
+            "offset" : 12,
+            "additionalContext" : "generate"
+          },
+          {
+            "location" : "paramiko/kex_curve25519.py",
+            "line" : 45,
+            "offset" : 19,
+            "additionalContext" : "generate"
+          },
+          {
+            "location" : "paramiko/kex_mlkem.py",
+            "line" : 75,
+            "offset" : 12,
+            "additionalContext" : "generate"
+          },
+          {
+            "location" : "paramiko/kex_mlkem.py",
+            "line" : 76,
+            "offset" : 12,
+            "additionalContext" : "generate"
+          },
+          {
+            "location" : "paramiko/kex_mlkem.py",
+            "line" : 84,
+            "offset" : 26,
+            "additionalContext" : "generate"
+          },
+          {
+            "location" : "paramiko/kex_mlkem.py",
+            "line" : 88,
+            "offset" : 25,
+            "additionalContext" : "generate"
+          }
+        ]
+      },
+      "cryptoProperties" : {
+        "assetType" : "algorithm",
+        "algorithmProperties" : {
+          "primitive" : "key-agree",
+          "algorithmFamily" : "ECDH",
+          "curve" : "Curve25519",
+          "ellipticCurve" : "other/Curve25519",
+          "cryptoFunctions" : [
+            "keygen"
+          ]
+        },
+        "oid" : "1.3.101.110"
+      }
+    },
+    {
+      "type" : "cryptographic-asset",
+      "bom-ref" : "1a9dc3c9-25ea-4afc-83d9-13a39598ca77",
+      "name" : "x448",
+      "properties" : [
+        {
+          "name" : "cbomkit:library",
+          "value" : "cryptography@*"
+        }
+      ],
+      "evidence" : {
+        "occurrences" : [
+          {
+            "location" : "paramiko/kex_mlkem.py",
+            "line" : 75,
+            "offset" : 12,
+            "additionalContext" : "generate"
+          },
+          {
+            "location" : "paramiko/kex_mlkem.py",
+            "line" : 88,
+            "offset" : 25,
+            "additionalContext" : "generate"
+          }
+        ]
+      },
+      "cryptoProperties" : {
+        "assetType" : "algorithm",
+        "algorithmProperties" : {
+          "primitive" : "key-agree",
+          "algorithmFamily" : "ECDH",
+          "curve" : "Curve448",
+          "ellipticCurve" : "other/Curve448",
+          "cryptoFunctions" : [
+            "keygen"
+          ]
+        },
+        "oid" : "1.3.101.111"
+      }
+    },
+    {
+      "type" : "cryptographic-asset",
+      "bom-ref" : "6146662a-3818-4391-b7a5-28a5fd76dd39",
+      "name" : "private-key@6146662a-3818-4391-b7a5-28a5fd76dd39",
+      "properties" : [
+        {
+          "name" : "cbomkit:library",
+          "value" : "cryptography@*"
+        }
+      ],
+      "evidence" : {
+        "occurrences" : [
+          {
+            "location" : "paramiko/kex_mlkem.py",
+            "line" : 75,
+            "offset" : 12,
+            "additionalContext" : "generate"
+          }
+        ]
+      },
+      "cryptoProperties" : {
+        "assetType" : "related-crypto-material",
+        "relatedCryptoMaterialProperties" : {
+          "type" : "private-key",
+          "algorithmRef" : "8ddde0fb-0386-4629-89d5-7a25a5ab13fb",
+          "relatedCryptographicAssets" : [
+            {
+              "type" : "algorithm",
+              "ref" : "8ddde0fb-0386-4629-89d5-7a25a5ab13fb"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type" : "cryptographic-asset",
+      "bom-ref" : "8ddde0fb-0386-4629-89d5-7a25a5ab13fb",
+      "name" : "Ed25519",
+      "properties" : [
+        {
+          "name" : "cbomkit:library",
+          "value" : "cryptography@*"
+        }
+      ],
+      "evidence" : {
+        "occurrences" : [
+          {
+            "location" : "paramiko/kex_mlkem.py",
+            "line" : 75,
+            "offset" : 12,
+            "additionalContext" : "generate"
+          },
+          {
+            "location" : "paramiko/kex_mlkem.py",
+            "line" : 88,
+            "offset" : 25,
+            "additionalContext" : "generate"
+          }
+        ]
+      },
+      "cryptoProperties" : {
+        "assetType" : "algorithm",
+        "algorithmProperties" : {
+          "primitive" : "signature",
+          "algorithmFamily" : "EdDSA",
+          "curve" : "Edwards25519",
+          "ellipticCurve" : "other/Ed25519",
+          "cryptoFunctions" : [
+            "keygen"
+          ]
+        },
+        "oid" : "1.3.101.112"
+      }
+    },
+    {
+      "type" : "cryptographic-asset",
+      "bom-ref" : "660980fc-e713-4ee6-9485-cbbf89a10e3b",
+      "name" : "SHA-512",
+      "properties" : [
+        {
+          "name" : "cbomkit:library",
+          "value" : "cryptography@*"
+        }
+      ],
+      "evidence" : {
+        "occurrences" : [
+          {
+            "location" : "paramiko/kex_mlkem.py",
+            "line" : 75,
+            "offset" : 12,
+            "additionalContext" : "generate"
+          },
+          {
+            "location" : "paramiko/kex_mlkem.py",
+            "line" : 88,
+            "offset" : 25,
+            "additionalContext" : "generate"
+          }
+        ]
+      },
+      "cryptoProperties" : {
+        "assetType" : "algorithm",
+        "algorithmProperties" : {
+          "primitive" : "hash",
+          "algorithmFamily" : "SHA-2",
+          "parameterSetIdentifier" : "512",
+          "cryptoFunctions" : [
+            "digest"
+          ]
+        },
+        "oid" : "2.16.840.1.101.3.4.2.3"
+      }
+    },
+    {
+      "type" : "cryptographic-asset",
+      "bom-ref" : "09df9436-f11b-4d5f-bd41-d9540d02f89e",
+      "name" : "private-key@09df9436-f11b-4d5f-bd41-d9540d02f89e",
+      "properties" : [
+        {
+          "name" : "cbomkit:library",
+          "value" : "cryptography@*"
+        }
+      ],
+      "evidence" : {
+        "occurrences" : [
+          {
+            "location" : "paramiko/kex_mlkem.py",
+            "line" : 75,
+            "offset" : 12,
+            "additionalContext" : "generate"
+          }
+        ]
+      },
+      "cryptoProperties" : {
+        "assetType" : "related-crypto-material",
+        "relatedCryptoMaterialProperties" : {
+          "type" : "private-key",
+          "algorithmRef" : "801481c6-d7f5-4ba4-8a73-64105ac9a9e4",
+          "relatedCryptographicAssets" : [
+            {
+              "type" : "algorithm",
+              "ref" : "801481c6-d7f5-4ba4-8a73-64105ac9a9e4"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type" : "cryptographic-asset",
+      "bom-ref" : "801481c6-d7f5-4ba4-8a73-64105ac9a9e4",
+      "name" : "Ed448",
+      "properties" : [
+        {
+          "name" : "cbomkit:library",
+          "value" : "cryptography@*"
+        }
+      ],
+      "evidence" : {
+        "occurrences" : [
+          {
+            "location" : "paramiko/kex_mlkem.py",
+            "line" : 75,
+            "offset" : 12,
+            "additionalContext" : "generate"
+          },
+          {
+            "location" : "paramiko/kex_mlkem.py",
+            "line" : 88,
+            "offset" : 25,
+            "additionalContext" : "generate"
+          }
+        ]
+      },
+      "cryptoProperties" : {
+        "assetType" : "algorithm",
+        "algorithmProperties" : {
+          "primitive" : "signature",
+          "algorithmFamily" : "EdDSA",
+          "curve" : "Edwards448",
+          "ellipticCurve" : "other/Ed448",
+          "cryptoFunctions" : [
+            "keygen"
+          ]
+        },
+        "oid" : "1.3.101.113"
+      }
+    },
+    {
+      "type" : "cryptographic-asset",
+      "bom-ref" : "8fbb7ae9-d119-4f9e-9248-47925a412d78",
+      "name" : "SHAKE256",
+      "properties" : [
+        {
+          "name" : "cbomkit:library",
+          "value" : "cryptography@*"
+        }
+      ],
+      "evidence" : {
+        "occurrences" : [
+          {
+            "location" : "paramiko/kex_mlkem.py",
+            "line" : 75,
+            "offset" : 12,
+            "additionalContext" : "generate"
+          },
+          {
+            "location" : "paramiko/kex_mlkem.py",
+            "line" : 88,
+            "offset" : 25,
+            "additionalContext" : "generate"
+          }
+        ]
+      },
+      "cryptoProperties" : {
+        "assetType" : "algorithm",
+        "algorithmProperties" : {
+          "primitive" : "xof",
+          "algorithmFamily" : "SHA-3",
+          "parameterSetIdentifier" : "256",
+          "cryptoFunctions" : [
+            "digest"
+          ]
+        }
+      }
+    },
+    {
+      "type" : "cryptographic-asset",
+      "bom-ref" : "ebb1e285-5107-4bb4-9fe2-c626f9e77c50",
+      "name" : "private-key@ebb1e285-5107-4bb4-9fe2-c626f9e77c50",
+      "properties" : [
+        {
+          "name" : "cbomkit:library",
+          "value" : "cryptography@*"
+        }
+      ],
+      "evidence" : {
+        "occurrences" : [
+          {
+            "location" : "paramiko/kex_mlkem.py",
+            "line" : 88,
+            "offset" : 25,
+            "additionalContext" : "generate"
+          }
+        ]
+      },
+      "cryptoProperties" : {
+        "assetType" : "related-crypto-material",
+        "relatedCryptoMaterialProperties" : {
+          "type" : "private-key",
+          "algorithmRef" : "8ddde0fb-0386-4629-89d5-7a25a5ab13fb",
+          "relatedCryptographicAssets" : [
+            {
+              "type" : "algorithm",
+              "ref" : "8ddde0fb-0386-4629-89d5-7a25a5ab13fb"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type" : "cryptographic-asset",
+      "bom-ref" : "093413f9-6018-4bfc-967f-612d1733f975",
+      "name" : "private-key@093413f9-6018-4bfc-967f-612d1733f975",
+      "properties" : [
+        {
+          "name" : "cbomkit:library",
+          "value" : "cryptography@*"
+        }
+      ],
+      "evidence" : {
+        "occurrences" : [
+          {
+            "location" : "paramiko/kex_mlkem.py",
+            "line" : 88,
+            "offset" : 25,
+            "additionalContext" : "generate"
+          }
+        ]
+      },
+      "cryptoProperties" : {
+        "assetType" : "related-crypto-material",
+        "relatedCryptoMaterialProperties" : {
+          "type" : "private-key",
+          "algorithmRef" : "801481c6-d7f5-4ba4-8a73-64105ac9a9e4",
+          "relatedCryptographicAssets" : [
+            {
+              "type" : "algorithm",
+              "ref" : "801481c6-d7f5-4ba4-8a73-64105ac9a9e4"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type" : "cryptographic-asset",
+      "bom-ref" : "53a349f0-e7f0-486f-a753-d229cebc6723",
+      "name" : "public-key@53a349f0-e7f0-486f-a753-d229cebc6723",
+      "properties" : [
+        {
+          "name" : "cbomkit:library",
+          "value" : "cryptography@*"
+        }
+      ],
+      "evidence" : {
+        "occurrences" : [
+          {
+            "location" : "paramiko/rsakey.py",
+            "line" : 78,
+            "offset" : 23,
+            "additionalContext" : "RSAPublicNumbers"
+          }
+        ]
+      },
+      "cryptoProperties" : {
+        "assetType" : "related-crypto-material",
+        "relatedCryptoMaterialProperties" : {
+          "type" : "public-key",
+          "algorithmRef" : "8bfcf211-e27a-40fe-990a-c920ae21aa86",
+          "relatedCryptographicAssets" : [
+            {
+              "type" : "algorithm",
+              "ref" : "8bfcf211-e27a-40fe-990a-c920ae21aa86"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type" : "cryptographic-asset",
+      "bom-ref" : "8bfcf211-e27a-40fe-990a-c920ae21aa86",
+      "name" : "RSA",
+      "properties" : [
+        {
+          "name" : "cbomkit:library",
+          "value" : "cryptography@*"
+        }
+      ],
+      "evidence" : {
+        "occurrences" : [
+          {
+            "location" : "paramiko/rsakey.py",
+            "line" : 78,
+            "offset" : 23,
+            "additionalContext" : "RSAPublicNumbers"
+          },
+          {
+            "location" : "paramiko/rsakey.py",
+            "line" : 214,
+            "offset" : 29,
+            "additionalContext" : "RSAPublicNumbers"
+          },
+          {
+            "location" : "paramiko/rsakey.py",
+            "line" : 215,
+            "offset" : 18,
+            "additionalContext" : "RSAPrivateNumbers"
+          }
+        ]
+      },
+      "cryptoProperties" : {
+        "assetType" : "algorithm",
+        "algorithmProperties" : {
+          "primitive" : "pke",
+          "cryptoFunctions" : [
+            "keygen"
+          ]
+        },
+        "oid" : "1.2.840.113549.1.1.1"
+      }
+    },
+    {
+      "type" : "cryptographic-asset",
+      "bom-ref" : "b9fb537a-0bdb-42ed-bb04-bc488151cfed",
+      "name" : "public-key@b9fb537a-0bdb-42ed-bb04-bc488151cfed",
+      "properties" : [
+        {
+          "name" : "cbomkit:library",
+          "value" : "cryptography@*"
+        }
+      ],
+      "evidence" : {
+        "occurrences" : [
+          {
+            "location" : "paramiko/rsakey.py",
+            "line" : 214,
+            "offset" : 29,
+            "additionalContext" : "RSAPublicNumbers"
+          }
+        ]
+      },
+      "cryptoProperties" : {
+        "assetType" : "related-crypto-material",
+        "relatedCryptoMaterialProperties" : {
+          "type" : "public-key",
+          "algorithmRef" : "8bfcf211-e27a-40fe-990a-c920ae21aa86",
+          "relatedCryptographicAssets" : [
+            {
+              "type" : "algorithm",
+              "ref" : "8bfcf211-e27a-40fe-990a-c920ae21aa86"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type" : "cryptographic-asset",
+      "bom-ref" : "54cdfe4d-79f5-4502-ac88-0a230c2ea5d2",
+      "name" : "private-key@54cdfe4d-79f5-4502-ac88-0a230c2ea5d2",
+      "properties" : [
+        {
+          "name" : "cbomkit:library",
+          "value" : "cryptography@*"
+        }
+      ],
+      "evidence" : {
+        "occurrences" : [
+          {
+            "location" : "paramiko/rsakey.py",
+            "line" : 215,
+            "offset" : 18,
+            "additionalContext" : "RSAPrivateNumbers"
+          }
+        ]
+      },
+      "cryptoProperties" : {
+        "assetType" : "related-crypto-material",
+        "relatedCryptoMaterialProperties" : {
+          "type" : "private-key",
+          "algorithmRef" : "8bfcf211-e27a-40fe-990a-c920ae21aa86",
+          "relatedCryptographicAssets" : [
+            {
+              "type" : "algorithm",
+              "ref" : "8bfcf211-e27a-40fe-990a-c920ae21aa86"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "dependencies" : [
+    {
+      "ref" : "6146662a-3818-4391-b7a5-28a5fd76dd39",
+      "dependsOn" : [
+        "8ddde0fb-0386-4629-89d5-7a25a5ab13fb"
+      ]
+    },
+    {
+      "ref" : "8ddde0fb-0386-4629-89d5-7a25a5ab13fb",
+      "dependsOn" : [
+        "660980fc-e713-4ee6-9485-cbbf89a10e3b"
+      ]
+    },
+    {
+      "ref" : "09df9436-f11b-4d5f-bd41-d9540d02f89e",
+      "dependsOn" : [
+        "801481c6-d7f5-4ba4-8a73-64105ac9a9e4"
+      ]
+    },
+    {
+      "ref" : "801481c6-d7f5-4ba4-8a73-64105ac9a9e4",
+      "dependsOn" : [
+        "8fbb7ae9-d119-4f9e-9248-47925a412d78"
+      ]
+    },
+    {
+      "ref" : "ebb1e285-5107-4bb4-9fe2-c626f9e77c50",
+      "dependsOn" : [
+        "8ddde0fb-0386-4629-89d5-7a25a5ab13fb"
+      ]
+    },
+    {
+      "ref" : "093413f9-6018-4bfc-967f-612d1733f975",
+      "dependsOn" : [
+        "801481c6-d7f5-4ba4-8a73-64105ac9a9e4"
+      ]
+    },
+    {
+      "ref" : "53a349f0-e7f0-486f-a753-d229cebc6723",
+      "dependsOn" : [
+        "8bfcf211-e27a-40fe-990a-c920ae21aa86"
+      ]
+    },
+    {
+      "ref" : "b9fb537a-0bdb-42ed-bb04-bc488151cfed",
+      "dependsOn" : [
+        "8bfcf211-e27a-40fe-990a-c920ae21aa86"
+      ]
+    },
+    {
+      "ref" : "54cdfe4d-79f5-4502-ac88-0a230c2ea5d2",
+      "dependsOn" : [
+        "8bfcf211-e27a-40fe-990a-c920ae21aa86"
+      ]
+    }
+  ]
+}

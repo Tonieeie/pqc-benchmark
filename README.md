@@ -31,7 +31,7 @@ question for that migration: *what does switching cost, in bytes and in time?*
 | Signature | ECDSA P-256: 64 B | ML-DSA-65: 3,309 B | **52×** |
 | Signing public key | ECDSA P-256: 65 B | ML-DSA-65: 1,952 B | 30× |
 | Public-key bytes in a TLS 1.3 handshake¹ | X25519 + ECDSA: 514 B | X25519+ML-KEM-768 + ML-DSA-65: 22,785 B | 44× |
-| Whole TLS 1.3 handshake, measured³ | X25519 + ECDSA: 2,002 B | X25519MLKEM768 + ML-DSA-65: 17,753 B | 8.9× |
+| Whole TLS 1.3 handshake, measured³ | X25519 + ECDSA: 2,003 B | X25519MLKEM768 + ML-DSA-65: 17,753 B | 8.9× |
 | Handshake time with a 50 ms round trip³ | 51 ms (1 round trip) | 101 ms (2 round trips) | **+1 round trip** |
 | Full key exchange (keygen + encaps + decaps)² | X25519: 150 µs | ML-KEM-768: 61 µs | **2.5× faster** |
 | Sign / verify² | Ed25519: 36 / 115 µs | ML-DSA-65: 121 / 57 µs | 3.4× slower / 2× faster |
@@ -90,17 +90,18 @@ pitfalls are in [`tls-demo/`](tls-demo/README.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/handshake-dark.svg">
-  <img src="docs/img/handshake-light.svg" alt="Stacked bars of measured TLS 1.3 handshake bytes for seven configurations, split into key shares, certificate keys and signatures, other certificate fields, and TLS framing; ML-DSA-65 and ML-DSA-87 need an extra round trip" width="100%">
+  <img src="docs/img/handshake-light.svg" alt="Stacked bars of measured TLS 1.3 handshake bytes for eight configurations, split into key shares, certificate keys and signatures, other certificate fields, and TLS framing; ML-DSA-65 and ML-DSA-87 need an extra round trip" width="100%">
 </picture>
 
 | Key exchange + certificates | Whole handshake | Calculator estimate | Server's first flight | 50 ms RTT |
 |---|---:|---:|---:|---:|
-| X25519 + ECDSA P-256 | 2,002 B | 386 B (19%) | 2 packets | 51 ms |
-| X25519 + RSA-2048 | 2,978 B | 1,372 B (46%) | 2 packets | 51 ms |
-| X25519MLKEM768 + ECDSA P-256 | 4,265 B | 2,658 B (62%) | 2 packets | 51 ms |
-| X25519MLKEM768 + ML-DSA-44 | 13,806 B | 12,220 B (89%) | 9 packets | 51 ms |
+| X25519 + ECDSA P-256 | 2,003 B | 386 B (19%) | 2 packets | 51 ms |
+| X25519 + RSA-2048 | 2,978 B | 1,372 B (46%) | 2 packets | 52 ms |
+| X25519MLKEM768 + ECDSA P-256 | 4,266 B | 2,658 B (62%) | 2 packets | 52 ms |
+| X25519MLKEM768 + ML-DSA-44 | 13,805 B | 12,220 B (89%) | 9 packets | 52 ms |
 | X25519MLKEM768 + ML-DSA-65 | 17,753 B | 16,167 B (91%) | 13 packets | 101 ms |
-| X25519MLKEM768 + ML-DSA-87 | 22,987 B | 21,401 B (93%) | 17 packets | 101 ms |
+| X25519MLKEM768 + ML-DSA-87 | 22,987 B | 21,401 B (93%) | 17 packets | 103 ms |
+| ML-KEM-1024 + ML-DSA-87 | 23,787 B | 22,201 B (93%) | 18 packets | 102 ms |
 
 - **The calculator is exact for what it counts**, and everything it leaves out (names, validity, extensions,
   algorithm identifiers and DER encoding in two certificates, plus TLS's own messages and framing) is about
@@ -113,7 +114,10 @@ pitfalls are in [`tls-demo/`](tls-demo/README.md).
   and -87 overflow it, the server waits for an acknowledgement, and the handshake takes two round trips. Real
   certificates also carry Certificate Transparency signatures; if those were ML-DSA too, ML-DSA-44 would overflow
   as well.
-- CPU time is not the problem: over loopback a full ML-DSA-65 handshake took 1.3 ms against 0.7 ms for
+- **ASD's 2030 target, ML-KEM-1024 with ML-DSA-87, is 23,787 B**, about 12 times a classical handshake. That is only
+  800 bytes more than the hybrid with ML-DSA-87 and the same two round trips, but the ClientHello grows to 1,769 bytes
+  and no longer fits in one packet.
+- CPU time is not the problem: over loopback a full ML-DSA-65 handshake took 2.0 ms against 1.0 ms for
   X25519 + ECDSA.
 
 ## Who is using it in Australia
@@ -159,6 +163,30 @@ Each item checked against its source; reports that could not be traced to one we
 - **To 2030/31, AusPayNet** is moving card payments (1,073,000 terminals, 21,100 ATMs) from Triple DES to AES, the
   symmetric half of being quantum-ready; the public-key side is a separate step.
   [AusPayNet AES Migration](https://auspaynet.com.au/insights/AES_Migration)
+
+## Readiness report
+
+**https://tonieeie.github.io/pqc-benchmark/readiness/** reads a cryptographic bill of materials (CBOM, CycloneDX JSON)
+and compares every algorithm in it with the cryptography section of the Australian
+[Information security manual](https://www.cyber.gov.au/ism) (ISM), release 2026.12.18. Files are read in the browser and
+never uploaded.
+
+- **The 2030 line is stricter than "use post-quantum".** The ISM stops approving RSA, DH, ECDH and ECDSA after 2030, and
+  also ML-KEM-768, ML-DSA-65, SHA-256 and AES-128. ML-KEM-512, ML-DSA-44 and SLH-DSA are not approved at all.
+- **Which system first?** A scan cannot know what matters, so the page asks three questions per system: is it critical,
+  must its data stay secret beyond 2030, is it slow to update.
+- **What it costs.** Bytes for each replacement come from the measurements in this repository.
+- **It says when the scanner is guessing.** In a real [CBOMkit](https://github.com/cbomkit/cbomkit) scan of
+  [paramiko 5.1.0](https://tonieeie.github.io/pqc-benchmark/readiness/?sample=paramiko), the line that calls
+  `MLKEM768PrivateKey.generate()` is reported as X25519, X448, Ed25519 and Ed448, and ML-KEM is missing. Lines like that
+  are listed for checking by hand instead of being counted.
+- **It leaves out what is not yours to replace.** An `nginx:alpine` image carries 118 public root certificates. They are
+  counted and skipped, while a private CA in the same bundle stays in the report. Test files are skipped too, unless you
+  ask for them.
+
+It is a reading aid, not a compliance assessment. The rules are in [`docs/readiness/rules.js`](docs/readiness/rules.js);
+`node --test "tests/*.test.mjs"` tests them, and `node scripts/check_ism.mjs --latest` reports which cited controls
+changed in ASD's newest ISM release.
 
 ## When to migrate, and what it costs
 
@@ -281,14 +309,17 @@ Dockerfile                reproducible environment: liboqs + liboqs-python + cry
 tls-demo/handshake.py     real TLS 1.3 handshakes with OpenSSL 3.5: capture, parse, check, write JSON
 tls-demo/make-certs.sh    root -> issuing CA -> leaf chains (ECDSA, RSA, ML-DSA)
 scan/scan_au.mjs          tests Australian websites for hybrid ML-KEM (sites in scan/sites.json)
-.github/workflows/        the benchmark and the handshake demo, run on GitHub Actions
+.github/workflows/        the benchmark, the handshake demo and the rule tests, run on GitHub Actions
 NOTES.zh-CN.md            study notes in Chinese: why every number looks the way it does
 results/                  raw JSON output of each run
 docs/                     the interactive page (plain HTML, CSS and JavaScript, no dependencies)
+docs/readiness/           the readiness report: rules.js (what the ISM says), page and sample CBOMs
 docs/data/results.json    the run the page shows
 docs/data/tls.json        the handshake measurements the page shows
 docs/img/                 static charts for this README (light and dark), plus a screenshot of the page
 scripts/readme_charts.py  draws those charts from docs/data/*.json
+scripts/check_ism.mjs     compares the controls the rules cite with ASD's machine-readable ISM
+tests/                    tests for the readiness rules
 ```
 
 ## References

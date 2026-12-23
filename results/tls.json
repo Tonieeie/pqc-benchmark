@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-05T13:32:34+00:00",
-  "duration_s": 48.2,
+  "generated_at": "2026-12-22T23:03:11+00:00",
+  "duration_s": 60.6,
   "settings": {
     "runs": 200,
     "rtt_ms": 50.0,
@@ -11,8 +11,8 @@
   },
   "environment": {
     "openssl": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
-    "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
-    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
     "cpu_count": 4,
     "python": "3.12.3",
     "note": "GitHub Actions, ubuntu-24.04 runner",
@@ -40,17 +40,17 @@
       },
       "bytes": {
         "client_hello": 241,
-        "server_flight": 1681,
+        "server_flight": 1682,
         "client_finished": 80,
-        "total": 2002,
-        "ip_total": 2538
+        "total": 2003,
+        "ip_total": 2539
       },
       "messages": {
         "client_hello": 236,
         "server_hello": 122,
         "encrypted_extensions": 6,
         "certificate": 1323,
-        "certificate_verify": 79,
+        "certificate_verify": 80,
         "server_finished": 52,
         "client_finished": 52
       },
@@ -64,7 +64,7 @@
         "key_exchange": 64,
         "keys_signatures": 322,
         "certificate_fields": 1047,
-        "tls_framing": 569
+        "tls_framing": 570
       },
       "certificate_fields": {
         "names": 235,
@@ -79,7 +79,7 @@
         "server_hello_other": 90,
         "encrypted_extensions": 6,
         "certificate_list": 18,
-        "certificate_verify_header": 15,
+        "certificate_verify_header": 16,
         "finished": 104,
         "record_layer": 132
       },
@@ -225,21 +225,21 @@
       ],
       "latency": {
         "loopback": {
-          "median_ms": 0.718,
-          "p25_ms": 0.71,
-          "p75_ms": 0.729,
-          "with_tcp_median_ms": 0.825,
+          "median_ms": 1.035,
+          "p25_ms": 1.007,
+          "p75_ms": 1.073,
+          "with_tcp_median_ms": 1.238,
           "runs": 200
         },
         "rtt": {
-          "median_ms": 50.901,
-          "p25_ms": 50.875,
-          "p75_ms": 50.949,
-          "with_tcp_median_ms": 101.121,
+          "median_ms": 51.492,
+          "p25_ms": 51.425,
+          "p75_ms": 51.555,
+          "with_tcp_median_ms": 101.922,
           "runs": 20,
           "rtt_ms": 50.0,
           "server_flight_bursts": 1,
-          "round_trips": 1.02
+          "round_trips": 1.03
         }
       }
     },
@@ -445,21 +445,21 @@
       ],
       "latency": {
         "loopback": {
-          "median_ms": 0.82,
-          "p25_ms": 0.81,
-          "p75_ms": 0.832,
-          "with_tcp_median_ms": 0.926,
+          "median_ms": 1.522,
+          "p25_ms": 1.495,
+          "p75_ms": 1.544,
+          "with_tcp_median_ms": 1.718,
           "runs": 200
         },
         "rtt": {
-          "median_ms": 51.003,
-          "p25_ms": 50.991,
-          "p75_ms": 51.009,
-          "with_tcp_median_ms": 101.218,
+          "median_ms": 51.96,
+          "p25_ms": 51.933,
+          "p75_ms": 52.042,
+          "with_tcp_median_ms": 102.4,
           "runs": 20,
           "rtt_ms": 50.0,
           "server_flight_bursts": 1,
-          "round_trips": 1.02
+          "round_trips": 1.04
         }
       }
     },
@@ -480,17 +480,17 @@
       },
       "bytes": {
         "client_hello": 1417,
-        "server_flight": 2768,
+        "server_flight": 2769,
         "client_finished": 80,
-        "total": 4265,
-        "ip_total": 4801
+        "total": 4266,
+        "ip_total": 4802
       },
       "messages": {
         "client_hello": 1412,
         "server_hello": 1210,
         "encrypted_extensions": 6,
         "certificate": 1323,
-        "certificate_verify": 78,
+        "certificate_verify": 79,
         "server_finished": 52,
         "client_finished": 52
       },
@@ -504,7 +504,7 @@
         "key_exchange": 2336,
         "keys_signatures": 322,
         "certificate_fields": 1047,
-        "tls_framing": 560
+        "tls_framing": 561
       },
       "certificate_fields": {
         "names": 235,
@@ -519,7 +519,7 @@
         "server_hello_other": 90,
         "encrypted_extensions": 6,
         "certificate_list": 18,
-        "certificate_verify_header": 14,
+        "certificate_verify_header": 15,
         "finished": 104,
         "record_layer": 132
       },
@@ -661,21 +661,21 @@
       ],
       "latency": {
         "loopback": {
-          "median_ms": 0.833,
-          "p25_ms": 0.825,
-          "p75_ms": 0.847,
-          "with_tcp_median_ms": 0.987,
+          "median_ms": 1.213,
+          "p25_ms": 1.176,
+          "p75_ms": 1.243,
+          "with_tcp_median_ms": 1.479,
           "runs": 200
         },
         "rtt": {
-          "median_ms": 51.188,
-          "p25_ms": 51.096,
-          "p75_ms": 51.244,
-          "with_tcp_median_ms": 101.556,
+          "median_ms": 51.702,
+          "p25_ms": 51.676,
+          "p75_ms": 51.723,
+          "with_tcp_median_ms": 102.22,
           "runs": 20,
           "rtt_ms": 50.0,
           "server_flight_bursts": 1,
-          "round_trips": 1.02
+          "round_trips": 1.03
         }
       }
     },
@@ -877,21 +877,21 @@
       ],
       "latency": {
         "loopback": {
-          "median_ms": 0.734,
-          "p25_ms": 0.723,
-          "p75_ms": 0.745,
-          "with_tcp_median_ms": 0.853,
+          "median_ms": 1.063,
+          "p25_ms": 1.04,
+          "p75_ms": 1.086,
+          "with_tcp_median_ms": 1.283,
           "runs": 200
         },
         "rtt": {
-          "median_ms": 50.9,
-          "p25_ms": 50.883,
-          "p75_ms": 50.918,
-          "with_tcp_median_ms": 101.125,
+          "median_ms": 51.542,
+          "p25_ms": 51.5,
+          "p75_ms": 51.551,
+          "with_tcp_median_ms": 101.984,
           "runs": 20,
           "rtt_ms": 50.0,
           "server_flight_bursts": 1,
-          "round_trips": 1.02
+          "round_trips": 1.03
         }
       }
     },
@@ -912,16 +912,16 @@
       },
       "bytes": {
         "client_hello": 1417,
-        "server_flight": 12309,
+        "server_flight": 12308,
         "client_finished": 80,
-        "total": 13806,
-        "ip_total": 15070
+        "total": 13805,
+        "ip_total": 15069
       },
       "messages": {
         "client_hello": 1412,
         "server_hello": 1210,
         "encrypted_extensions": 6,
-        "certificate": 8514,
+        "certificate": 8513,
         "certificate_verify": 2428,
         "server_finished": 52,
         "client_finished": 52
@@ -935,7 +935,7 @@
       "parts": {
         "key_exchange": 2336,
         "keys_signatures": 9884,
-        "certificate_fields": 1032,
+        "certificate_fields": 1031,
         "tls_framing": 554
       },
       "certificate_fields": {
@@ -943,7 +943,7 @@
         "validity": 64,
         "extensions": 557,
         "algorithm_ids": 78,
-        "serial_version": 54,
+        "serial_version": 53,
         "encoding": 44
       },
       "tls_framing": {
@@ -1007,14 +1007,14 @@
           "role": "leaf"
         },
         {
-          "der": 4246,
+          "der": 4245,
           "public_key": 1312,
           "signature": 2420,
           "names": 137,
           "validity": 32,
           "extensions": 257,
           "algorithm_ids": 39,
-          "serial_version": 27,
+          "serial_version": 26,
           "encoding": 22,
           "extensions_list": [
             {
@@ -1093,21 +1093,21 @@
       ],
       "latency": {
         "loopback": {
-          "median_ms": 1.01,
-          "p25_ms": 0.947,
-          "p75_ms": 1.226,
-          "with_tcp_median_ms": 1.167,
+          "median_ms": 1.609,
+          "p25_ms": 1.392,
+          "p75_ms": 1.915,
+          "with_tcp_median_ms": 1.879,
           "runs": 200
         },
         "rtt": {
-          "median_ms": 51.186,
-          "p25_ms": 51.162,
-          "p75_ms": 51.214,
-          "with_tcp_median_ms": 101.543,
+          "median_ms": 51.921,
+          "p25_ms": 51.88,
+          "p75_ms": 51.99,
+          "with_tcp_median_ms": 102.481,
           "runs": 20,
           "rtt_ms": 50.0,
           "server_flight_bursts": 1,
-          "round_trips": 1.02
+          "round_trips": 1.04
         }
       }
     },
@@ -1131,7 +1131,7 @@
         "server_flight": 16256,
         "client_finished": 80,
         "total": 17753,
-        "ip_total": 19225
+        "ip_total": 19433
       },
       "messages": {
         "client_hello": 1412,
@@ -1146,7 +1146,7 @@
         "client_hello": 1,
         "server_flight": 13,
         "client_finished": 1,
-        "packets_total": 28
+        "packets_total": 32
       },
       "parts": {
         "key_exchange": 2336,
@@ -1309,21 +1309,21 @@
       ],
       "latency": {
         "loopback": {
-          "median_ms": 1.346,
-          "p25_ms": 1.199,
-          "p75_ms": 1.711,
-          "with_tcp_median_ms": 1.495,
+          "median_ms": 2.044,
+          "p25_ms": 1.675,
+          "p75_ms": 2.531,
+          "with_tcp_median_ms": 2.313,
           "runs": 200
         },
         "rtt": {
-          "median_ms": 100.664,
-          "p25_ms": 100.654,
-          "p75_ms": 100.701,
-          "with_tcp_median_ms": 150.937,
+          "median_ms": 101.352,
+          "p25_ms": 101.238,
+          "p75_ms": 101.388,
+          "with_tcp_median_ms": 151.917,
           "runs": 20,
           "rtt_ms": 50.0,
           "server_flight_bursts": 2,
-          "round_trips": 2.01
+          "round_trips": 2.03
         }
       }
     },
@@ -1347,7 +1347,7 @@
         "server_flight": 21490,
         "client_finished": 80,
         "total": 22987,
-        "ip_total": 25031
+        "ip_total": 25083
       },
       "messages": {
         "client_hello": 1412,
@@ -1362,7 +1362,7 @@
         "client_hello": 1,
         "server_flight": 17,
         "client_finished": 1,
-        "packets_total": 39
+        "packets_total": 40
       },
       "parts": {
         "key_exchange": 2336,
@@ -1525,21 +1525,237 @@
       ],
       "latency": {
         "loopback": {
-          "median_ms": 1.599,
-          "p25_ms": 1.375,
-          "p75_ms": 1.97,
-          "with_tcp_median_ms": 1.748,
+          "median_ms": 2.452,
+          "p25_ms": 2.058,
+          "p75_ms": 3.02,
+          "with_tcp_median_ms": 2.71,
           "runs": 200
         },
         "rtt": {
-          "median_ms": 101.48,
-          "p25_ms": 101.454,
-          "p75_ms": 101.53,
-          "with_tcp_median_ms": 151.776,
+          "median_ms": 102.531,
+          "p25_ms": 102.46,
+          "p75_ms": 102.668,
+          "with_tcp_median_ms": 153.074,
           "runs": 20,
           "rtt_ms": 50.0,
           "server_flight_bursts": 2,
-          "round_trips": 2.03
+          "round_trips": 2.05
+        }
+      }
+    },
+    {
+      "id": "mlkem1024-mldsa87",
+      "label": "ML-KEM-1024 + ML-DSA-87",
+      "kex": "ML-KEM-1024",
+      "cert": "ML-DSA-87",
+      "role": "ASD's 2030 target, no hybrid",
+      "kem_ref": "ML-KEM-1024",
+      "sig_ref": "ML-DSA-87",
+      "negotiated": {
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "group": "ML-KEM-1024 (0x0202)",
+        "signature_scheme": "mldsa87 (0x0906)",
+        "verification": "OK"
+      },
+      "bytes": {
+        "client_hello": 1769,
+        "server_flight": 21938,
+        "client_finished": 80,
+        "total": 23787,
+        "ip_total": 26091
+      },
+      "messages": {
+        "client_hello": 1764,
+        "server_hello": 1658,
+        "encrypted_extensions": 6,
+        "certificate": 15488,
+        "certificate_verify": 4635,
+        "server_finished": 52,
+        "client_finished": 52
+      },
+      "segments": {
+        "client_hello": 2,
+        "server_flight": 18,
+        "client_finished": 1,
+        "packets_total": 44
+      },
+      "parts": {
+        "key_exchange": 3136,
+        "keys_signatures": 19065,
+        "certificate_fields": 1032,
+        "tls_framing": 554
+      },
+      "certificate_fields": {
+        "names": 235,
+        "validity": 64,
+        "extensions": 557,
+        "algorithm_ids": 78,
+        "serial_version": 54,
+        "encoding": 44
+      },
+      "tls_framing": {
+        "client_hello_other": 196,
+        "server_hello_other": 90,
+        "encrypted_extensions": 6,
+        "certificate_list": 18,
+        "certificate_verify_header": 8,
+        "finished": 104,
+        "record_layer": 132
+      },
+      "certificates": [
+        {
+          "der": 7737,
+          "public_key": 2592,
+          "signature": 4627,
+          "names": 98,
+          "validity": 32,
+          "extensions": 300,
+          "algorithm_ids": 39,
+          "serial_version": 27,
+          "encoding": 22,
+          "extensions_list": [
+            {
+              "name": "basicConstraints",
+              "bytes": 14
+            },
+            {
+              "name": "keyUsage",
+              "bytes": 16
+            },
+            {
+              "name": "extKeyUsage",
+              "bytes": 21
+            },
+            {
+              "name": "subjectKeyIdentifier",
+              "bytes": 31
+            },
+            {
+              "name": "authorityKeyIdentifier",
+              "bytes": 33
+            },
+            {
+              "name": "subjectAltName",
+              "bytes": 41
+            },
+            {
+              "name": "authorityInfoAccess",
+              "bytes": 63
+            },
+            {
+              "name": "cRLDistributionPoints",
+              "bytes": 52
+            },
+            {
+              "name": "certificatePolicies",
+              "bytes": 21
+            }
+          ],
+          "role": "leaf"
+        },
+        {
+          "der": 7733,
+          "public_key": 2592,
+          "signature": 4627,
+          "names": 137,
+          "validity": 32,
+          "extensions": 257,
+          "algorithm_ids": 39,
+          "serial_version": 27,
+          "encoding": 22,
+          "extensions_list": [
+            {
+              "name": "basicConstraints",
+              "bytes": 20
+            },
+            {
+              "name": "keyUsage",
+              "bytes": 16
+            },
+            {
+              "name": "extKeyUsage",
+              "bytes": 21
+            },
+            {
+              "name": "subjectKeyIdentifier",
+              "bytes": 31
+            },
+            {
+              "name": "authorityKeyIdentifier",
+              "bytes": 33
+            },
+            {
+              "name": "authorityInfoAccess",
+              "bytes": 60
+            },
+            {
+              "name": "cRLDistributionPoints",
+              "bytes": 49
+            },
+            {
+              "name": "certificatePolicies",
+              "bytes": 21
+            }
+          ],
+          "role": "issuing CA"
+        }
+      ],
+      "client_hello_extensions": [
+        {
+          "name": "server_name",
+          "bytes": 24
+        },
+        {
+          "name": "supported_groups",
+          "bytes": 8
+        },
+        {
+          "name": "session_ticket",
+          "bytes": 4
+        },
+        {
+          "name": "encrypt_then_mac",
+          "bytes": 4
+        },
+        {
+          "name": "extended_master_secret",
+          "bytes": 4
+        },
+        {
+          "name": "signature_algorithms",
+          "bytes": 46
+        },
+        {
+          "name": "supported_versions",
+          "bytes": 7
+        },
+        {
+          "name": "psk_key_exchange_modes",
+          "bytes": 6
+        },
+        {
+          "name": "key_share",
+          "bytes": 1578
+        }
+      ],
+      "latency": {
+        "loopback": {
+          "median_ms": 2.61,
+          "p25_ms": 2.379,
+          "p75_ms": 3.227,
+          "with_tcp_median_ms": 2.849,
+          "runs": 200
+        },
+        "rtt": {
+          "median_ms": 102.39,
+          "p25_ms": 102.366,
+          "p75_ms": 102.421,
+          "with_tcp_median_ms": 152.871,
+          "runs": 20,
+          "rtt_ms": 50.0,
+          "server_flight_bursts": 2,
+          "round_trips": 2.05
         }
       }
     }
